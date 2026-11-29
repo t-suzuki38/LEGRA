@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>バンマネ！ - アマチュアバンド専用スケジュール＆チケット一元管理アプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <link href="[link removed]" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              orange: '#FF6B00',
+              dark: '#121212',
+              slate: '#1E1E1E',
+              card: '#252525'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #0b0b0c;
+      color: #f3f4f6;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121212;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0b0c] min-h-screen flex justify-center items-center p-0 sm:p-4">
+  <!-- App Container -->
+  <div class="w-full sm:max-w-md bg-[#121212] sm:rounded-3xl sm:border sm:border-zinc-800 shadow-2xl min-h-screen sm:min-h-[850px] flex flex-col justify-between relative overflow-hidden">
+    
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-[#121212]/90 backdrop-blur-md px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-black shadow-lg shadow-orange-500/20">
+          <i class="fa-solid fa-guitar text-sm"></i>
+        </div>
+        <div>
+          <h1 class="font-black text-lg tracking-wider text-white">バンマネ！</h1>
+          <p class="text-[10px] text-zinc-400 -mt-1">アマチュアバンド専用</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <button class="relative w-9 h-9 rounded-full bg-zinc-800/80 hover:bg-zinc-700 flex items-center justify-center text-zinc-300 transition">
+          <i class="fa-solid fa-bell text-sm"></i>
+          <span class="absolute top-2 right-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
+        </button>
+        <a href="#upgrade" class="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md shadow-orange-500/20 hover:opacity-90 transition flex items-center space-x-1">
+          <i class="fa-solid fa-crown text-[10px]"></i>
+          <span>Pro</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Scrollable Area -->
+    <main class="flex-1 overflow-y-auto px-4 py-6 space-y-6 pb-24">
+      
+      <!-- Dashboard Hero Card -->
+      <div class="relative rounded-2xl bg-gradient-to-br from-zinc-900 to-[#1a1a1a] border border-zinc-800 p-5 shadow-xl overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <span class="inline-block bg-orange-500/20 text-orange-400 text-xs font-bold px-2.5 py-1 rounded-md mb-2 border border-orange-500/30">
+              <i class="fa-solid fa-bolt mr-1"></i> 次回ライブ
+            </span>
+            <h2 class="text-xl font-bold text-white">渋谷 CLUB QUATTRO</h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-zinc-400">カウントダウン</span>
+            <div class="text-2xl font-black text-orange-400 tracking-tight">あと 12日</div>
+          </div>
+        </div>
+
+        <!-- Ticket Counter Bar -->
+        <div class="bg-zinc-950/60 rounded-xl p-3.5 border border-zinc-800/60 flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-400">
+              <i class="fa-solid fa-ticket text-lg"></i>
+            </div>
+            <div>
+              <div class="text-xs text-zinc-400">リアルタイム取り置き数</div>
+              <div class="text-lg font-black text-white">38 <span class="text-xs font-normal text-zinc-400">枚</span></div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">目標達成率 95%</span>
+          </div>
+        </div>
+
+        <!-- Status Message Banner -->
+        <div class="flex items-center space-x-2 text-xs text-zinc-300 bg-orange-500/5 border border-orange-500/20 rounded-lg p-2.5">
+          <i class="fa-solid fa-circle-check text-orange-400"></i>
+          <span>「連絡・計算ミスゼロ」でストレスフリーなバンド活動をサポート中</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Grid -->
+      <div>
+        <h3 class="text-xs font-bold text-zinc-400 tracking-wider uppercase mb-3">クイックアクション</h3>
+        <div class="grid grid-cols-3 gap-3">
+          <button onclick="openModal('schedule')" class="bg-zinc-900 hover:bg-zinc-800/80 border border-zinc-800 hover:border-orange-500/50 rounded-2xl p-4 flex flex-col items-center text-center transition group shadow-md">
+            <div class="w-12 h-12 rounded-xl bg-orange-500/10 group-hover:bg-orange-500 group-hover:text-white text-orange-400 flex items-center justify-center mb-2 transition shadow-inner">
+              <i class="fa-solid fa-calendar-plus text-lg"></i>
+            </div>
+            <span class="text-xs font-bold text-zinc-200">スケジュール追加</span>
+          </button>
+          <button onclick="openModal('quota')" class="bg-zinc-900 hover:bg-zinc-800/80 border border-zinc-800 hover:border-orange-500/50 rounded-2xl p-4 flex flex-col items-center text-center transition group shadow-md">
+            <div class="w-12 h-12 rounded-xl bg-orange-500/10 group-hover:bg-orange-500 group-hover:text-white text-orange-400 flex items-center justify-center mb-2 transition shadow-inner">
+              <i class="fa-solid fa-calculator text-lg"></i>
+            </div>
+            <span class="text-xs font-bold text-zinc-200">ノルマ自動計算</span>
+          </button>
+          <button onclick="openModal('ticket')" class="bg-zinc-900 hover:bg-zinc-800/80 border border-zinc-800 hover:border-orange-500/50 rounded-2xl p-4 flex flex-col items-center text-center transition group shadow-md">
+            <div class="w-12 h-12 rounded-xl bg-orange-500/10 group-hover:bg-orange-500 group-hover:text-white text-orange-400 flex items-center justify-center mb-2 transition shadow-inner">
+              <i class="fa-solid fa-ticket text-lg"></i>
+            </div>
+            <span class="text-xs font-bold text-zinc-200">チケット管理</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Schedule & Ticket Management Section -->
+      <div>
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-xs font-bold text-zinc-400 tracking-wider uppercase">ライブスケジュール＆ノルマ</h3>
+          <button class="text-xs text-orange-400 hover:underline font-bold">すべて見る</button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Live Card 1 -->
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-lg hover:border-zinc-700 transition">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded font-bold">2026.12.12 (金)</span>
+                <h4 class="text-base font-bold text-white mt-1">渋谷 CLUB QUATTRO</h4>
+                <p class="text-xs text-zinc-400"><i class="fa-regular fa-clock mr-1"></i> OPEN 18:30 / START 19:00</p>
+              </div>
+              <span class="bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-500/30">
+                <i class="fa-solid fa-check mr-1"></i> 出席確定
+              </span>
+            </div>
+
+            <div class="border-t border-zinc-800 pt-3 mt-3 flex items-center justify-between text-xs">
+              <div>
+                <span class="text-zinc-400">SNS出欠:</span>
+                <span class="font-bold text-white ml-1">出席 12名 / 欠席 1名</span>
+              </div>
+              <div class="text-right">
+                <span class="text-zinc-400">自動ノルマ:</span>
+                <span class="font-black text-orange-400 text-sm ml-1">¥3,500 <span class="text-[10px] text-zinc-400 font-normal">(3枚)</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Card 2 -->
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-lg hover:border-zinc-700 transition">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded font-bold">2026.12.28 (日)</span>
+                <h4 class="text-base font-bold text-white mt-1">下北沢 SHELTER</h4>
+                <p class="text-xs text-zinc-400"><i class="fa-regular fa-clock mr-1"></i> OPEN 17:00 / START 17:30</p>
+              </div>
+              <span class="bg-zinc-800 text-zinc-300 text-xs font-bold px-2.5 py-1 rounded-full border border-zinc-700">
+                未回答
+              </span>
+            </div>
+
+            <div class="border-t border-zinc-800 pt-3 mt-3 flex items-center justify-between text-xs">
+              <div>
+                <span class="text-zinc-400">SNS出欠:</span>
+                <span class="font-bold text-white ml-1">出席 10名 / 欠席 3名</span>
+              </div>
+              <div class="text-right">
+                <span class="text-zinc-400">自動ノルマ:</span>
+                <span class="font-black text-orange-400 text-sm ml-1">¥2,000 <span class="text-[10px] text-zinc-400 font-normal">(2枚)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="absolute bottom-0 left-0 right-0 bg-[#121212]/95 backdrop-blur-lg border-t border-zinc-800 px-6 py-3 flex justify-around items-center z-40">
+      <button class="flex flex-col items-center text-orange-400 space-y-1">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[10px] font-bold">ホーム</span>
+      </button>
+      <button class="flex flex-col items-center text-zinc-500 hover:text-zinc-300 space-y-1 transition">
+        <i class="fa-solid fa-calendar-days text-lg"></i>
+        <span class="text-[10px]">スケジュール</span>
+      </button>
+      <button class="flex flex-col items-center text-zinc-500 hover:text-zinc-300 space-y-1 transition">
+        <i class="fa-solid fa-ticket text-lg"></i>
+        <span class="text-[10px]">チケット</span>
+      </button>
+      <button class="flex flex-col items-center text-zinc-500 hover:text-zinc-300 space-y-1 transition">
+        <i class="fa-solid fa-user text-lg"></i>
+        <span class="text-[10px]">マイページ</span>
+      </button>
+    </nav>
+
+    <!-- Interactive Modal -->
+    <div id="appModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl relative animate-in fade-in zoom-in duration-200">
+        <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="modalContent">
+          <!-- Dynamic Modal Content -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    function openModal(type) {
+      const modal = document.getElementById('appModal');
+      const content = document.getElementById('modalContent');
+      modal.classList.remove('hidden');
+
+      if (type === 'schedule') {
+        content.innerHTML = `
+          <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-calendar-plus text-orange-500 mr-2"></i>ライブスケジュール追加</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">ライブハウス名</label>
+              <input type="text" placeholder="例: 渋谷CLUB QUATTRO" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">日時</label>
+              <input type="datetime-local" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-300 focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">ノルマ枚数 / 金額</label>
+              <input type="text" placeholder="例: 3枚 / 3,500円" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <button onclick="alert('スケジュールを追加しました！'); closeModal();" class="w-full mt-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-2.5 rounded-xl shadow-lg shadow-orange-500/20 hover:opacity-90 transition">
+              登録する
+            </button>
+          </div>
+        `;
+      } else if (type === 'quota') {
+        content.innerHTML = `
+          <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-calculator text-orange-500 mr-2"></i>ノルマ自動按分計算</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">総ノルマ金額</label>
+              <input type="number" value="35000" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">出席メンバー数</label>
+              <input type="number" value="5" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+              <div class="text-xs text-zinc-400">1人あたりの按分金額:</div>
+              <div class="text-xl font-black text-orange-400">¥7,000</div>
+            </div>
+            <button onclick="alert('計算結果をメンバーに共有しました！'); closeModal();" class="w-full mt-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-2.5 rounded-xl shadow-lg shadow-orange-500/20 hover:opacity-90 transition">
+              メンバーに通知する
+            </button>
+          </div>
+        `;
+      } else if (type === 'ticket') {
+        content.innerHTML = `
+          <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-ticket text-orange-500 mr-2"></i>チケット取り置き管理</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">購入者名 / SNSアカウント</label>
+              <input type="text" placeholder="例: ライブ太郎 (@yamataro)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-400 mb-1">枚数</label>
+              <input type="number" value="2" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            </div>
+            <button onclick="alert('チケット取り置きを追加しました！'); closeModal();" class="w-full mt-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-2.5 rounded-xl shadow-lg shadow-orange-500/20 hover:opacity-90 transition">
+              取り置きを登録
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('appModal');
+      modal.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
