@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ローカルコスト＆DIY予算管理クラウド</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#2D5A27',
+              dark: '#1E3C1A',
+              light: '#4A8B42'
+            },
+            earth: {
+              beige: '#F9F8F6',
+              sand: '#EFECE6'
+            },
+            coral: {
+              DEFAULT: '#FF6F59',
+              dark: '#E05A43'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-earth-beige text-gray-800 antialiased selection:bg-forest selection:text-white">
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-earth-sand shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-forest flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-house-chimney text-lg"></i>
+        </div>
+        <span class="font-bold text-lg sm:text-xl text-forest-dark tracking-tight">ローカルコスト＆DIY予算管理クラウド</span>
+      </div>
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-600">
+        <a href="#features" class="hover:text-forest transition-colors">機能紹介</a>
+        <a href="#simulator" class="hover:text-forest transition-colors">シミュレーター</a>
+        <a href="#pricing" class="hover:text-forest transition-colors">料金プラン</a>
+      </nav>
+      <div class="flex items-center space-x-4">
+        <a href="#login" class="text-sm font-medium text-gray-600 hover:text-forest hidden sm:inline-block">ログイン</a>
+        <a href="#simulator" class="bg-forest hover:bg-forest-dark text-white px-5 py-2.5 rounded-xl font-medium shadow-md shadow-forest/20 transition-all transform hover:-translate-y-0.5">無料ではじめる</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインビジュアル（ファーストビュー） -->
+  <section class="relative overflow-hidden py-20 lg:py-32 bg-gradient-to-b from-earth-beige to-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+          <div class="inline-flex items-center space-x-2 bg-forest/10 text-forest px-4 py-2 rounded-full text-xs sm:text-sm font-semibold tracking-wide">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>金銭的リスクを防ぐBtoCプラットフォーム</span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-tight">
+            古民家・二拠点生活の予期せぬ追加費用を<span class="text-forest">リアルタイム予測</span>
+          </h1>
+          <p class="text-lg sm:text-xl text-gray-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            過去の移住者データとレシート読み取りで、金銭的リスクを防ぎます。予算オーバーの不安を解消し、DIYや移住生活における金銭的ストレスを大幅に軽減します。
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-4">
+            <a href="#simulator" class="w-full sm:w-auto bg-forest hover:bg-forest-dark text-white text-center px-8 py-4 rounded-xl font-semibold shadow-lg shadow-forest/30 transition-all transform hover:-translate-y-0.5 text-base flex items-center justify-center space-x-2">
+              <span>無料でコストシミュレーションを試す</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="#features" class="w-full sm:w-auto bg-white hover:bg-earth-sand/50 text-gray-700 border border-gray-200 text-center px-8 py-4 rounded-xl font-semibold transition-all text-base">
+              機能を見る
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl border border-earth-sand relative">
+            <div class="absolute -top-4 -right-4 bg-coral text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i> リアルタイムアラート
+            </div>
+            <h3 class="font-bold text-lg text-gray-900 mb-6 flex items-center">
+              <i class="fa-solid fa-chart-pie text-forest mr-2"></i> 予算シミュレーション例
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-sm font-medium mb-1">
+                  <span>基礎・構造補強工事</span>
+                  <span class="text-forest font-bold">1,250,000円</span>
+                </div>
+                <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                  <div class="bg-forest h-full rounded-full" style="width: 75%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm font-medium mb-1">
+                  <span>水回りリノベーション</span>
+                  <span class="text-coral font-bold">880,000円 (予測+15%)</span>
+                </div>
+                <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                  <div class="bg-coral h-full rounded-full" style="width: 90%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm font-medium mb-1">
+                  <span>DIY資材費（レシート読取）</span>
+                  <span class="text-gray-700 font-bold">320,000円</span>
+                </div>
+                <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                  <div class="bg-forest-light h-full rounded-full" style="width: 45%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-gray-100 bg-earth-beige/50 -mx-6 sm:-mx-8 -mb-6 sm:-mb-8 p-6 rounded-b-3xl">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600">想定追加リスク</span>
+                <span class="text-coral font-bold text-base">▲ 150,000円</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- コアバリューセクション -->
+  <section id="features" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+          移住・DIYの不安を解消する2つのコア機能
+        </h2>
+        <p class="text-lg text-gray-600">
+          古民家特有の隠れたリスクを見える化し、日々のコスト管理を圧倒的にシンプルにします。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <!-- 特徴1 -->
+        <div class="bg-earth-beige p-8 sm:p-10 rounded-3xl border border-earth-sand relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-forest text-white flex items-center justify-center text-xl shadow-lg mb-6">
+              <i class="fa-solid fa-database"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">過去の移住者データを活用した正確な追加費用シミュレーション</h3>
+            <p class="text-gray-600 leading-relaxed mb-6">
+              全国の古民家リノベーション・二拠点生活のビッグデータに基づき、着工後に出てきがちな「想定外の修繕費」や「断熱・水回りの追加コスト」を自動で予測します。
+            </p>
+          </div>
+          <ul class="space-y-3 text-sm font-medium text-gray-700">
+            <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> 地域ごとの相場変動をリアルタイム反映</li>
+            <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> 築年数や構造に応じたリスク自動算出</li>
+          </ul>
+        </div>
+
+        <!-- 特徴2 -->
+        <div class="bg-earth-beige p-8 sm:p-10 rounded-3xl border border-earth-sand relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-forest text-white flex items-center justify-center text-xl shadow-lg mb-6">
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">レシート読み取りによる直感的なコスト管理</h3>
+            <p class="text-gray-600 leading-relaxed mb-6">
+              ホームセンターや材木店での買い出しレシートをスマホで撮影するだけで、品目ごとに自動分類・予算へ即時反映。面倒な記帳作業から解放されます。
+            </p>
+          </div>
+          <ul class="space-y-3 text-sm font-medium text-gray-700">
+            <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> AIによる高精度な品目・金額自動認識</li>
+            <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> DIY資材の提携アフィリエイトでお得に購入</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- シミュレーターセクション -->
+  <section id="simulator" class="py-24 bg-earth-beige border-t border-b border-earth-sand">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center space-y-4 mb-12">
+        <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">簡易コストシミュレーター</h2>
+        <p class="text-gray-600">簡単な条件を入力して、想定される追加費用のリスクを今すぐチェックできます。</p>
+      </div>
+
+      <div class="bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-earth-sand space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">物件タイプ</label>
+            <select id="propertyType" class="w-full bg-earth-beige border border-earth-sand rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-forest">
+              <option value="1.2">古民家フルリノベーション（築50年以上）</option>
+              <option value="1.1">古民家部分改修（築30〜50年）</option>
+              <option value="1.05">二拠点生活向け戸建て（比較的築浅）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">DIY予定割合</label>
+            <select id="diyRatio" class="w-full bg-earth-beige border border-earth-sand rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-forest">
+              <option value="0.8">フルDIY（半セルフビルド）</option>
+              <option value="0.9">部分DIY（内装・塗装中心）</option>
+              <option value="1.0">プロに全面依頼</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">基本予算（万円）: <span id="budgetValue" class="text-forest font-bold">500</span>万円</label>
+          <input type="range" id="baseBudget" min="100" max="2000" step="50" value="500" class="w-full accent-forest cursor-pointer">
+        </div>
+
+        <div class="bg-earth-beige p-6 rounded-2xl border border-earth-sand flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
+          <div>
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">予測される総額（追加リスク込み）</span>
+            <div id="resultTotal" class="text-3xl font-extrabold text-forest mt-1">625万円</div>
+          </div>
+          <button onclick="calculateCost()" class="w-full sm:w-auto bg-forest hover:bg-forest-dark text-white px-8 py-3.5 rounded-xl font-semibold shadow-md transition-all">
+            シミュレーション実行
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 料金プランセクション -->
+  <section id="pricing" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">料金プラン</h2>
+        <p class="text-lg text-gray-600">あなたに合わせた最適なプランで、安心の移住・DIYライフをサポートします。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+        <!-- フリープラン -->
+        <div class="bg-earth-beige p-8 rounded-3xl border border-earth-sand flex flex-col justify-between">
+          <div>
+            <div class="text-sm font-bold text-forest uppercase tracking-wider mb-2">フリープラン</div>
+            <div class="text-3xl font-extrabold text-gray-900 mb-4">0円<span class="text-sm font-normal text-gray-500">/永遠に無料</span></div>
+            <p class="text-gray-600 text-sm mb-6">基本的なコスト管理とレシート読み取りを試したい方に。</p>
+            <ul class="space-y-3 text-sm text-gray-700 mb-8">
+              <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> レシート読み取り（月30枚まで）</li>
+              <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> 基本予算管理機能</li>
+              <li class="flex items-center text-gray-400"><i class="fa-solid fa-xmark mr-2"></i> 高度な資金シミュレーション</li>
+            </ul>
+          </div>
+          <a href="#simulator" class="w-full bg-white hover:bg-gray-50 text-forest border border-forest text-center py-3 rounded-xl font-semibold transition-all">
+            無料で始める
+          </a>
+        </div>
+
+        <!-- プレミアムプラン -->
+        <div class="bg-forest text-white p-8 rounded-3xl shadow-2xl relative flex flex-col justify-between transform lg:-translate-y-2">
+          <div class="absolute -top-4 right-8 bg-coral text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+            人気
+          </div>
+          <div>
+            <div class="text-sm font-bold text-earth-beige uppercase tracking-wider mb-2">プレミアムプラン</div>
+            <div class="text-3xl font-extrabold mb-4">1,480円<span class="text-sm font-normal text-earth-beige/85">/月（サブスクリプション課金）</span></div>
+            <p class="text-earth-beige/85 text-sm mb-6">予期せぬ追加費用を防ぐ高度シミュレーションと全機能が無制限に。</p>
+            <ul class="space-y-3 text-sm text-white mb-8">
+              <li class="flex items-center"><i class="fa-solid fa-check text-coral mr-2"></i> 過去データに基づく高度な資金シミュレーション</li>
+              <li class="flex items-center"><i class="fa-solid fa-check text-coral mr-2"></i> レシート読み取り無制限</li>
+              <li class="flex items-center"><i class="fa-solid fa-check text-coral mr-2"></i> DIY資材の提携アフィリエイト割引特典</li>
+            </ul>
+          </div>
+          <a href="#simulator" class="w-full bg-coral hover:bg-coral-dark text-white text-center py-3 rounded-xl font-semibold shadow-lg transition-all">
+            プレミアムを試す
+          </a>
+        </div>
+
+        <!-- 専門家相談オプション -->
+        <div class="bg-earth-beige p-8 rounded-3xl border border-earth-sand flex flex-col justify-between">
+          <div>
+            <div class="text-sm font-bold text-forest uppercase tracking-wider mb-2">専門家相談オプション</div>
+            <div class="text-3xl font-extrabold text-gray-900 mb-4">4,980円<span class="text-sm font-normal text-gray-500">/回</span></div>
+            <p class="text-gray-600 text-sm mb-6">建築士やファイナンシャルプランナーへの個別相談。</p>
+            <ul class="space-y-3 text-sm text-gray-700 mb-8">
+              <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> 建築士・FPによるオンライン個別相談</li>
+              <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> 見積書・予算計画のプロチェック</li>
+              <li class="flex items-center"><i class="fa-solid fa-check text-forest mr-2"></i> プレミアムプラン全機能込み</li>
+            </ul>
+          </div>
+          <a href="#simulator" class="w-full bg-white hover:bg-gray-50 text-forest border border-forest text-center py-3 rounded-xl font-semibold transition-all">
+            相談オプションを追加
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer class="bg-gray-900 text-gray-400 py-12 border-t border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between space-y-6 md:space-y-0">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-forest flex items-center justify-center text-white">
+          <i class="fa-solid fa-house-chimney text-sm"></i>
+        </div>
+        <span class="font-bold text-white tracking-tight">ローカルコスト＆DIY予算管理クラウド</span>
+      </div>
+      <div class="flex flex-wrap justify-center space-x-6 text-sm">
+        <a href="#terms" class="hover:text-white transition-colors">利用規約</a>
+        <a href="#privacy" class="hover:text-white transition-colors">プライバシーポリシー</a>
+        <a href="#affiliate" class="hover:text-white transition-colors">提携アフィリエイトリンクについて</a>
+      </div>
+      <div class="text-xs text-gray-500">
+        &copy; 2026 Local Cost & DIY Budget Management Cloud. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const baseBudgetInput = document.getElementById('baseBudget');
+    const budgetValueSpan = document.getElementById('budgetValue');
+    const propertyTypeSelect = document.getElementById('propertyType');
+    const diyRatioSelect = document.getElementById('diyRatio');
+    const resultTotalDiv = document.getElementById('resultTotal');
+
+    function calculateCost() {
+      const base = parseInt(baseBudgetInput.value);
+      const propMultiplier = parseFloat(propertyTypeSelect.value);
+      const diyMultiplier = parseFloat(diyRatioSelect.value);
+      
+      const calculated = Math.round(base * propMultiplier * diyMultiplier);
+      resultTotalDiv.textContent = calculated + '万円';
+    }
+
+    baseBudgetInput.addEventListener('input', (e) => {
+      budgetValueSpan.textContent = e.target.value;
+      calculateCost();
+    });
+
+    propertyTypeSelect.addEventListener('change', calculateCost);
+    diyRatioSelect.addEventListener('change', calculateCost);
+
+    // Initial calculation
+    calculateCost();
+  </script>
+</body>
+</html>
