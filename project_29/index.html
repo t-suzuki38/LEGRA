@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoPort - 自動同期型クリエイターポートフォリオ</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="[link removed]">
+  <link rel="preconnect" href="[link removed]" crossorigin>
+  <link href="[link removed]" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#0F172A',
+            neonPurple: '#A855F7',
+            deepDark: '#0B0F19',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="[link removed]">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #0F172A;
+      color: #FFFFFF;
+    }
+    .glass-nav {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(12px);
+    }
+    .glow-effect {
+      box-shadow: 0 0 50px -10px rgba(168, 85, 247, 0.15);
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 10px 30px -10px rgba(168, 85, 247, 0.3);
+    }
+  </style>
+</head>
+<body class="bg-charcoal text-white antialiased selection:bg-neonPurple selection:text-white">
+
+  <!-- ヘッダー -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonPurple to-indigo-600 flex items-center justify-center shadow-lg shadow-neonPurple/20">
+          <i class="fa-solid fa-layer-group text-white text-lg"></i>
+        </div>
+        <span class="text-xl font-bold tracking-tight text-white">AutoPort</span>
+      </div>
+      
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
+        <a href="#features" class="hover:text-neonPurple transition-colors">機能紹介</a>
+        <a href="#templates" class="hover:text-neonPurple transition-colors">テンプレート</a>
+        <a href="#pricing" class="hover:text-neonPurple transition-colors">料金プラン</a>
+      </nav>
+
+      <div class="flex items-center space-x-4">
+        <a href="#login" class="hidden sm:inline-block text-sm font-medium text-slate-300 hover:text-white transition-colors">ログイン</a>
+        <a href="#get-started" class="bg-neonPurple hover:bg-neonPurple/90 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg shadow-neonPurple/25 transition-all transform hover:scale-105">
+          無料で始める
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ヒーローセクション -->
+    <section class="relative pt-32 pb-20 md:pt-44 md:pb-32 overflow-hidden">
+      <!-- 背景装飾光 -->
+      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-neonPurple/10 rounded-full blur-[120px] pointer-events-none"></div>
+      
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-neonPurple text-xs font-semibold mb-8 animate-pulse">
+          <i class="fa-solid fa-bolt"></i>
+          <span>新次元のポートフォリオ自動構築システム</span>
+        </div>
+        
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+          自動同期で、<br class="hidden sm:inline">
+          <span class="bg-gradient-to-r from-neonPurple via-purple-400 to-indigo-300 bg-clip-text text-transparent">魅せるポートフォリオ</span>を最速で。
+        </h1>
+        
+        <p class="max-w-2xl mx-auto text-lg sm:text-xl text-slate-400 mb-10 leading-relaxed">
+          クラウドストレージやSNSから成果物を自動インポート。日々の忙しい案件の合間でも、最新の実績が反映された洗練されたポートフォリオを常に維持します。
+        </p>
+
+        <!-- メールアドレス入力CTAフォーム -->
+        <div id="get-started" class="max-w-xl mx-auto mb-16">
+          <form onsubmit="handleFormSubmit(event)" class="flex flex-col sm:flex-row items-center gap-3 p-2 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl glow-effect">
+            <div class="relative w-full flex items-center pl-3">
+              <i class="fa-regular fa-envelope text-slate-500 mr-3"></i>
+              <input type="email" required placeholder="メールアドレスを入力 (例: creator@example.com)" class="w-full bg-transparent py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+            </div>
+            <button type="submit" class="w-full sm:w-auto whitespace-nowrap bg-neonPurple hover:bg-neonPurple/90 text-white font-semibold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-neonPurple/30">
+              今すぐ無料で始める
+            </button>
+          </form>
+          <p class="text-xs text-slate-500 mt-3">※ クレジットカード登録不要。基本機能はずっと無料です。</p>
+        </div>
+
+        <!-- モックアップ画像表示エリア -->
+        <div class="max-w-5xl mx-auto rounded-2xl border border-slate-800 bg-slate-900/50 p-2 sm:p-4 shadow-2xl glow-effect">
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 aspect-[16/9] relative flex items-center justify-center group">
+            <img src="[link removed]" alt="AutoPort Dashboard Mockup" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent opacity-80"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+              <div class="w-16 h-16 rounded-2xl bg-neonPurple/20 border border-neonPurple/40 flex items-center justify-center backdrop-blur-md mb-4 text-neonPurple text-2xl shadow-lg">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">ハイクオリティなUI/UXをあなたに</h3>
+              <p class="text-slate-400 text-sm max-w-md">ミニマルかつ洗練されたダークモード基調のデザインで、あなたのクリエイティビティを最大限に引き立てます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- データ自動インポートセクション -->
+    <section id="features" class="py-24 bg-slate-950/50 border-t border-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+            あらゆるプラットフォームから、<br>ワンクリックで高速インポート
+          </h2>
+          <p class="text-slate-400 text-base sm:text-lg">
+            日々の制作物をバラバラに管理する必要はありません。主要なクラウドストレージやSNSとシームレスに連携。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <!-- 連携サービスカード 1 -->
+          <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 card-hover text-center">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mx-auto mb-4 text-xl">
+              <i class="fa-brands fa-cloudflare"></i>
+            </div>
+            <h3 class="font-semibold text-white mb-1">Cloud Storage</h3>
+            <p class="text-xs text-slate-400">高解像度画像を自動同期</p>
+          </div>
+          <!-- 連携サービスカード 2 -->
+          <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 card-hover text-center">
+            <div class="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center mx-auto mb-4 text-xl">
+              <i class="fa-brands fa-figma"></i>
+            </div>
+            <h3 class="font-semibold text-white mb-1">Figma / Design</h3>
+            <p class="text-xs text-slate-400">UIデザインをリアルタイム反映</p>
+          </div>
+          <!-- 連携サービスカード 3 -->
+          <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 card-hover text-center">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mx-auto mb-4 text-xl">
+              <i class="fa-brands fa-github"></i>
+            </div>
+            <h3 class="font-semibold text-white mb-1">GitHub / Code</h3>
+            <p class="text-xs text-slate-400">コミット実績とリポジトリ表示</p>
+          </div>
+          <!-- 連携サービスカード 4 -->
+          <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 card-hover text-center">
+            <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto mb-4 text-xl">
+              <i class="fa-brands fa-behance"></i>
+            </div>
+            <h3 class="font-semibold text-white mb-1">SNS & Communities</h3>
+            <p class="text-xs text-slate-400">主要SNSの作品を自動収集</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- テンプレートショーケース -->
+    <section id="templates" class="py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-16">
+          <div>
+            <span class="text-neonPurple text-sm font-semibold tracking-wider uppercase mb-2 block">Templates</span>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">デザインの美しさを損なわない<br>自動レイアウトエンジン</h2>
+          </div>
+          <p class="text-slate-400 mt-4 md:mt-0 max-w-md text-sm">
+            プロフェッショナルなクリエイターのために厳選された、洗練されたポートフォリオギャラリーテンプレートを多数用意。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- プレビューカード 1 -->
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden card-hover">
+            <div class="aspect-[4/3] bg-slate-800 relative overflow-hidden">
+              <img src="[link removed]" alt="Template 1" class="w-full h-full object-cover">
+            </div>
+            <div class="p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-neonPurple/10 text-neonPurple mb-3 inline-block">Minimal Dark</span>
+              <h3 class="text-lg font-bold text-white mb-1">Noir Monolith</h3>
+              <p class="text-sm text-slate-400">静寂を感じさせるダーク基調のグリッドレイアウト。</p>
+            </div>
+          </div>
+          <!-- プレビューカード 2 -->
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden card-hover">
+            <div class="aspect-[4/3] bg-slate-800 relative overflow-hidden">
+              <img src="[link removed]" alt="Template 2" class="w-full h-full object-cover">
+            </div>
+            <div class="p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-neonPurple/10 text-neonPurple mb-3 inline-block">Bento Grid</span>
+              <h3 class="text-lg font-bold text-white mb-1">Bento Creative</h3>
+              <p class="text-sm text-slate-400">トレンドの弁当箱型レイアウトで情報をスタイリッシュに表現。</p>
+            </div>
+          </div>
+          <!-- プレビューカード 3 -->
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden card-hover">
+            <div class="aspect-[4/3] bg-slate-800 relative overflow-hidden">
+              <img src="[link removed]" alt="Template 3" class="w-full h-full object-cover">
+            </div>
+            <div class="p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-neonPurple/10 text-neonPurple mb-3 inline-block">Typography Focus</span>
+              <h3 class="text-lg font-bold text-white mb-1">Typo Kinetic</h3>
+              <p class="text-sm text-slate-400">文字と余白の美しさを極限まで高めたデザイン。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- プレミアムプラン紹介セクション -->
+    <section id="pricing" class="py-24 bg-slate-950/50 border-t border-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span class="text-neonPurple text-sm font-semibold tracking-wider uppercase mb-2 block">Pricing</span>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+            シンプルで透明性のある料金プラン
+          </h2>
+          <p class="text-slate-400 text-base sm:text-lg">
+            基本機能は永久無料。より高度なブランディングと分析機能をお求めの方へ。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <!-- フリープラン -->
+          <div class="p-8 rounded-3xl bg-slate-900/40 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-bold text-white mb-2">フリープラン</h3>
+              <p class="text-sm text-slate-400 mb-6">個人クリエイターの基本ポートフォリオに最適</p>
+              <div class="text-4xl font-extrabold text-white mb-6">¥0 <span class="text-sm font-normal text-slate-400">/ 永久無料</span></div>
+              <ul class="space-y-4 text-sm text-slate-300 mb-8">
+                <li class="flex items-center"><i class="fa-solid fa-check text-neonPurple mr-3"></i>基本自動インポート機能</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-neonPurple mr-3"></i>標準テンプレート利用</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-neonPurple mr-3"></i>AutoPortサブドメイン提供</li>
+              </ul>
+            </div>
+            <a href="#get-started" class="w-full py-3.5 rounded-xl border border-slate-700 hover:border-neonPurple text-center font-semibold text-sm transition-colors">
+              無料で始める
+            </a>
+          </div>
+
+          <!-- プレミアムプラン -->
+          <div class="p-8 rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-neonPurple relative flex flex-col justify-between glow-effect">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-neonPurple text-white text-xs font-bold px-4 py-1 rounded-full uppercase tracking-wider">
+              Most Popular
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-white mb-2">プレミアムプラン</h3>
+              <p class="text-sm text-slate-400 mb-6">本格的な営業活動やブランド構築を行うプロ向け</p>
+              <div class="text-4xl font-extrabold text-white mb-6">¥1,480 <span class="text-sm font-normal text-slate-400">/ 月</span></div>
+              <ul class="space-y-4 text-sm text-slate-300 mb-8">
+                <li class="flex items-center"><i class="fa-solid fa-check text-neonPurple mr-3"></i>カスタムドメイン完全対応</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-neonPurple mr-3"></i>高度なアクセス解析ダッシュボード</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-neonPurple mr-3"></i>複数テンプレート利用制限解除</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-neonPurple mr-3"></i>優先サポート & ブランディング非表示</li>
+              </ul>
+            </div>
+            <a href="#get-started" class="w-full py-3.5 rounded-xl bg-neonPurple hover:bg-neonPurple/90 text-center font-semibold text-sm transition-all shadow-lg shadow-neonPurple/25">
+              プレミアムを試す
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- フッター -->
+  <footer class="border-t border-slate-800 py-12 bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-neonPurple flex items-center justify-center text-white text-sm font-bold">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <span class="font-bold text-white">AutoPort</span>
+      </div>
+      
+      <div class="flex flex-wrap justify-center gap-6 text-sm text-slate-400">
+        <a href="#terms" class="hover:text-white transition-colors">利用規約</a>
+        <a href="#privacy" class="hover:text-white transition-colors">プライバシーポリシー</a>
+        <a href="#contact" class="hover:text-white transition-colors">運営元情報</a>
+      </div>
+
+      <p class="text-xs text-slate-500">
+        &copy; 2026 AutoPort Inc. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const emailInput = event.target.querySelector('input[type="email"]');
+      if (emailInput && emailInput.value) {
+        alert('ご登録ありがとうございます！確認メールを送信しました: ' + emailInput.value);
+        emailInput.value = '';
+      }
+    }
+  </script>
+</body>
+</html>
