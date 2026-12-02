@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>秒速連絡帳 - スワイプ＆音声だけで1秒で終わる連絡帳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              500: '#10B981',
+              fresh: '#2DD4BF',
+              dark: '#059669'
+            },
+            coral: {
+              DEFAULT: '#FF6B6B',
+              light: '#FFF1F1',
+              hover: '#FA5252'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .pulse-ring {
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    /* スクロールバー非表示（きょうだいタブ用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex justify-center items-center min-h-screen p-0 sm:p-4">
+
+  <!-- モバイルフレーム（スマホアプリ風コンテナ） -->
+  <div class="w-full max-w-md bg-white sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-screen sm:h-[844px] relative">
+
+    <!-- ヘッダー部 -->
+    <header class="px-6 py-4 bg-white border-b border-gray-100 flex justify-between items-center z-10">
+      <div class="flex items-center space-x-2">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-mint-fresh to-mint-500 flex items-center justify-center text-white shadow-md shadow-mint-500/20">
+          <i class="fa-solid fa-bolt text-sm"></i>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-gray-900">秒速連絡帳</span>
+      </div>
+      <button onclick="openModal('premiumModal')" class="flex items-center space-x-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:opacity-90 transition">
+        <i class="fa-solid fa-crown text-[10px]"></i>
+        <span>プレミアム</span>
+      </button>
+    </header>
+
+    <!-- ステータス切替部（複数児対応タブ） -->
+    <div class="bg-white px-6 py-3 border-b border-gray-100">
+      <div class="flex space-x-3 overflow-x-auto no-scrollbar py-1">
+        <button onclick="switchChild(this, 'とうま (1歳児クラス)')" class="child-tab flex items-center space-x-2 px-4 py-2 rounded-2xl bg-mint-500 text-white font-medium text-sm shadow-sm transition flex-shrink-0">
+          <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">長</div>
+          <span>とうま</span>
+          <span class="text-xs bg-white/20 px-1.5 py-0.5 rounded-md">1歳</span>
+        </button>
+        <button onclick="switchChild(this, 'ひまり (3歳児クラス)')" class="child-tab flex items-center space-x-2 px-4 py-2 rounded-2xl bg-gray-100 text-gray-600 font-medium text-sm hover:bg-gray-200 transition flex-shrink-0">
+          <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600">次</div>
+          <span>ひまり</span>
+          <span class="text-xs bg-gray-200 px-1.5 py-0.5 rounded-md">3歳</span>
+        </button>
+        <button onclick="openModal('premiumModal')" class="flex items-center space-x-1 px-3 py-2 rounded-2xl border border-dashed border-gray-300 text-gray-400 text-sm hover:border-mint-500 hover:text-mint-500 transition flex-shrink-0">
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span>追加</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- メインコンテンツ領域（スクロール可能） -->
+    <main class="flex-1 overflow-y-auto px-6 py-4 space-y-5 bg-gradient-to-b from-gray-50/50 to-white">
+
+      <!-- 現在の対象児表示 -->
+      <div class="flex justify-between items-center text-xs text-gray-400 px-1">
+        <span id="currentTarget" class="font-medium text-gray-500">とうま (1歳児クラス) の連絡帳</span>
+        <span>本日 07:16</span>
+      </div>
+
+      <!-- メインビジュアル / 入力エリア（円形マイクボタン） -->
+      <div class="flex flex-col items-center justify-center py-6 relative">
+        <!-- パルスアニメーション背景 -->
+        <div id="micPulse" class="absolute w-44 h-44 rounded-full bg-mint-500/10 pulse-ring pointer-events-none hidden"></div>
+        
+        <!-- マイクボタン -->
+        <button id="micButton" onclick="toggleRecord()" class="w-28 h-28 rounded-full bg-gradient-to-tr from-mint-fresh to-mint-500 flex flex-col items-center justify-center text-white shadow-xl shadow-mint-500/30 hover:scale-105 active:scale-95 transition relative z-10 group">
+          <i id="micIcon" class="fa-solid fa-microphone text-3xl mb-1 group-hover:animate-bounce"></i>
+          <span id="micText" class="text-xs font-bold tracking-wider">タップして話す</span>
+        </button>
+        <p class="text-xs text-gray-400 mt-4 text-center">「昨夜は21時就寝、朝食は完食、元気です」のようにどうぞ</p>
+      </div>
+
+      <!-- 主要項目カードUI（スワイプ切替風グリッド） -->
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">ステータスカード（自動判定）</h3>
+          <span class="text-xs text-mint-dark font-medium"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AI自動入力中</span>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-3">
+          <!-- 体調 -->
+          <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs text-gray-400 font-medium">体調</span>
+              <i class="fa-solid fa-face-smile text-mint-500 text-sm"></i>
+            </div>
+            <span class="text-sm font-bold text-gray-800">平熱・良好</span>
+          </div>
+          <!-- 睡眠 -->
+          <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs text-gray-400 font-medium">睡眠</span>
+              <i class="fa-solid fa-moon text-indigo-400 text-sm"></i>
+            </div>
+            <span class="text-sm font-bold text-gray-800">21:00〜7:00</span>
+          </div>
+          <!-- 食事 -->
+          <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs text-gray-400 font-medium">食事</span>
+              <i class="fa-solid fa-utensils text-amber-500 text-sm"></i>
+            </div>
+            <span class="text-sm font-bold text-gray-800">朝食完食</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- プレビューカード（AI自動要約結果） -->
+      <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-2 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-mint-500"></div>
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-mint-dark flex items-center">
+            <i class="fa-solid fa-file-lines mr-1.5"></i>園提出用フォーマット変換プレビュー
+          </span>
+          <button onclick="editPreview()" class="text-xs text-gray-400 hover:text-gray-600"><i class="fa-solid fa-pen"></i></button>
+        </div>
+        <p id="previewText" class="text-sm text-gray-700 leading-relaxed font-normal bg-gray-50 p-3 rounded-xl">
+          おはようございます。昨夜は21:00に就寝し、今朝の検温は36.5度で平熱、機嫌も良好です。朝食は主食・副菜ともに完食いたしました。本日はお散歩を楽しみにしています。よろしくお願いいたします。
+        </p>
+      </div>
+
+      <!-- サブ画面・履歴セクションへのクイックアクセス -->
+      <div class="pt-2 pb-6 flex items-center justify-between">
+        <button onclick="openModal('historyModal')" class="flex items-center space-x-2 text-xs font-medium text-gray-600 bg-white px-4 py-2.5 rounded-xl border border-gray-100 shadow-sm hover:bg-gray-50 transition">
+          <i class="fa-solid fa-calendar-days text-mint-500"></i>
+          <span>過去の記録・成長まとめ</span>
+        </button>
+        <button onclick="openModal('pdfModal')" class="flex items-center space-x-2 text-xs font-medium text-gray-600 bg-white px-4 py-2.5 rounded-xl border border-gray-100 shadow-sm hover:bg-gray-50 transition">
+          <i class="fa-solid fa-file-pdf text-coral"></i>
+          <span>PDF一括出力</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- アクション部（画面最下部の固定送信ボタン） -->
+    <footer class="p-4 bg-white border-t border-gray-100 z-10">
+      <button onclick="sendContact()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-coral to-coral-hover text-white font-bold text-base shadow-lg shadow-coral/30 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center space-x-2">
+        <span>1秒送信する</span>
+        <i class="fa-solid fa-paper-plane text-sm"></i>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- プレミアムモーダル -->
+  <div id="premiumModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative animate-in fade-in zoom-in duration-200">
+      <button onclick="closeModal('premiumModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 bg-amber-100 text-amber-500 rounded-2xl mx-auto flex items-center justify-center text-xl shadow-inner">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <h3 class="font-bold text-lg text-gray-900">プレミアムプラン</h3>
+        <p class="text-xs text-gray-500">毎日の連絡帳作成時間を完全にゼロに近づける全機能が解放されます。</p>
+      </div>
+      <div class="space-y-2.5 text-xs text-gray-600 bg-amber-50/50 p-4 rounded-2xl border border-amber-100">
+        <div class="flex items-center space-x-2"><i class="fa-solid fa-check text-amber-500"></i><span>複数児（きょうだいで何人でも）対応</span></div>
+        <div class="flex items-center space-x-2"><i class="fa-solid fa-check text-amber-500"></i><span>過去の成長記録自動まとめ（AIレポート）</span></div>
+        <div class="flex items-center space-x-2"><i class="fa-solid fa-check text-amber-500"></i><span>園へのPDF一括出力・データバックアップ</span></div>
+      </div>
+      <div class="text-center pt-2">
+        <span class="text-2xl font-black text-gray-900">月額300円</span>
+        <span class="text-xs text-gray-400 block mt-0.5">いつでも解約可能です</span>
+      </div>
+      <button onclick="alert('プレミアムプランに加入しました！（デモ）'); closeModal('premiumModal');" class="w-full py-3.5 bg-gradient-to-r from-amber-400 to-amber-500 text-white font-bold rounded-xl shadow-md hover:opacity-95 transition text-sm">
+        プレミアムを体験する
+      </button>
+    </div>
+  </div>
+
+  <!-- 履歴モーダル -->
+  <div id="historyModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative">
+      <button onclick="closeModal('historyModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <h3 class="font-bold text-base text-gray-900 flex items-center"><i class="fa-solid fa-calendar-days text-mint-500 mr-2"></i>過去の記録・成長まとめ</h3>
+      <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+        <div class="p-3 bg-gray-50 rounded-xl text-xs space-y-1">
+          <div class="text-gray-400 font-medium">昨日 12月2日（火）</div>
+          <div class="text-gray-700">体調良好、園の給食も完食。お昼寝は2時間ぐっすり。</div>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl text-xs space-y-1">
+          <div class="text-gray-400 font-medium">12月1日（月）</div>
+          <div class="text-gray-700">少し鼻水があったが元気いっぱい。早めの就寝。</div>
+        </div>
+      </div>
+      <button onclick="closeModal('historyModal')" class="w-full py-3 bg-gray-900 text-white font-bold rounded-xl text-xs hover:bg-gray-800 transition">閉じる</button>
+    </div>
+  </div>
+
+  <!-- PDF出力モーダル -->
+  <div id="pdfModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative text-center">
+      <button onclick="closeModal('pdfModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <div class="w-12 h-12 bg-coral-light text-coral rounded-2xl mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-file-pdf"></i>
+      </div>
+      <h3 class="font-bold text-base text-gray-900">PDF一括出力</h3>
+      <p class="text-xs text-gray-500">今月分の連絡帳データを園への提出用フォーマットにまとめ、PDFとして一括出力します。</p>
+      <button onclick="alert('PDFファイルをダウンロードしました（デモ）'); closeModal('pdfModal');" class="w-full py-3.5 bg-gradient-to-r from-coral to-coral-hover text-white font-bold rounded-xl shadow-md text-xs hover:opacity-95 transition">
+        PDFをダウンロード
+      </button>
+    </div>
+  </div>
+
+  <!-- 送信完了トースト -->
+  <div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-gray-900/90 backdrop-blur text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-medium z-50 flex items-center space-x-2 opacity-0 pointer-events-none transition-all duration-300">
+    <i class="fa-solid fa-circle-check text-mint-fresh text-sm"></i>
+    <span>園への連絡帳送信が完了しました！</span>
+  </div>
+
+  <!-- スクリプト -->
+  <script>
+    let isRecording = false;
+
+    function toggleRecord() {
+      isRecording = !isRecording;
+      const micButton = document.getElementById('micButton');
+      const micIcon = document.getElementById('micIcon');
+      const micText = document.getElementById('micText');
+      const micPulse = document.getElementById('micPulse');
+      const previewText = document.getElementById('previewText');
+
+      if (isRecording) {
+        micButton.classList.remove('from-mint-fresh', 'to-mint-500');
+        micButton.classList.add('from-coral', 'to-coral-hover', 'shadow-coral/40');
+        micIcon.classList.remove('fa-microphone');
+        micIcon.classList.add('fa-stop');
+        micText.textContent = '録音中... (タップで停止)';
+        micPulse.classList.remove('hidden');
+        previewText.textContent = '声を認識中... 音声からAI要約を作成しています...';
+      } else {
+        micButton.classList.remove('from-coral', 'to-coral-hover', 'shadow-coral/40');
+        micButton.classList.add('from-mint-fresh', 'to-mint-500', 'shadow-mint-500/30');
+        micIcon.classList.remove('fa-stop');
+        micIcon.classList.add('fa-microphone');
+        micText.textContent = 'タップして話す';
+        micPulse.classList.add('hidden');
+        previewText.textContent = 'おはようございます。昨夜はよく眠れ、今朝の検温も問題ありません。元気におはようと挨拶して登園しました。';
+      }
+    }
+
+    function switchChild(button, targetName) {
+      document.querySelectorAll('.child-tab').forEach(tab => {
+        tab.classList.remove('bg-mint-500', 'text-white');
+        tab.classList.add('bg-gray-100', 'text-gray-600');
+      });
+      button.classList.remove('bg-gray-100', 'text-gray-600');
+      button.classList.add('bg-mint-500', 'text-white');
+      document.getElementById('currentTarget').textContent = targetName + ' の連絡帳';
+    }
+
+    function sendContact() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-2');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-2');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function editPreview() {
+      const currentText = document.getElementById('previewText').textContent;
+      const newText = prompt('要約テキストを編集:', currentText);
+      if (newText !== null) {
+        document.getElementById('previewText').textContent = newText;
+      }
+    }
+  </script>
+</body>
+</html>
