@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ハンドメイド原価＆在庫お助けアプリ『ツクツクメイト』</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="[link removed]">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: {
+              DEFAULT: '#FF6F61',
+              light: '#FF8E82',
+              dark: '#E05A4D'
+            },
+            mint: {
+              DEFAULT: '#4ECAAD',
+              light: '#E6F8F4',
+              dark: '#3AB598'
+            },
+            charcoal: '#2D3748',
+            offwhite: '#F9FAFB'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F9FAFB;
+      color: #2D3748;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+    /* Custom Scrollbar for smooth modern craft UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F9FAFB;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-offwhite text-charcoal antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
+    <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+      <!-- 左側：メニューアイコン -->
+      <button aria-label="メニュー" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal hover:bg-gray-100 transition">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+      
+      <!-- 中央：タイトルロゴ -->
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-full bg-coral/10 flex items-center justify-center text-coral">
+          <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+        </div>
+        <h1 class="font-bold text-base tracking-tight text-charcoal">ツクツクメイト</h1>
+      </div>
+      
+      <!-- 右側：プレミアムプランアップグレードバッジ -->
+      <button onclick="openModal()" class="bg-gradient-to-r from-coral to-coral-light text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm hover:opacity-95 transition flex items-center space-x-1">
+        <i class="fa-solid fa-crown text-[10px]"></i>
+        <span>PRO</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-md mx-auto w-full px-4 py-6 space-y-6 mb-20">
+
+    <!-- ファーストビュー / メインビジュアル -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-mint-light via-white to-coral/5 rounded-3xl p-6 border border-gray-100 shadow-sm">
+      <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-mint/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 space-y-4">
+        <div class="inline-flex items-center space-x-1.5 bg-mint/20 text-mint-dark text-xs font-medium px-2.5 py-1 rounded-full">
+          <i class="fa-solid fa-check text-[10px]"></i>
+          <span>個人作家支援アプリ</span>
+        </div>
+        <h2 class="text-xl font-bold leading-snug tracking-tight text-charcoal">
+          創作活動に100%集中できる世界へ
+        </h2>
+        <p class="text-xs text-gray-600 leading-relaxed">
+          数ミリ単位の手芸パーツ在庫と複雑な原価計算をスマホで一元管理し、適正価格を導きます。
+        </p>
+        <!-- プライマリーボタン -->
+        <button onclick="triggerCamera()" class="w-full bg-charcoal text-white font-medium py-3.5 px-4 rounded-2xl shadow-md hover:bg-gray-800 transition flex items-center justify-center space-x-2 text-sm group">
+          <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center group-hover:scale-105 transition">
+            <i class="fa-solid fa-camera text-xs text-coral-light"></i>
+          </span>
+          <span>スマホカメラでパーツを認識・登録</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- クイック機能セクション -->
+    <section class="grid grid-cols-2 gap-3">
+      <!-- 販売価格シミュレーション -->
+      <div onclick="openSimulator()" class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between space-y-3 group">
+        <div class="w-10 h-10 rounded-xl bg-coral/10 text-coral flex items-center justify-center group-hover:bg-coral group-hover:text-white transition">
+          <i class="fa-solid fa-calculator text-base"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-xs text-charcoal mb-0.5">価格シミュレーション</h3>
+          <p class="text-[10px] text-gray-500">微細な数量・重量計算</p>
+        </div>
+      </div>
+
+      <!-- 手芸パーツ在庫一元管理 -->
+      <div onclick="openInventory()" class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between space-y-3 group">
+        <div class="w-10 h-10 rounded-xl bg-mint/20 text-mint-dark flex items-center justify-center group-hover:bg-mint group-hover:text-white transition">
+          <i class="fa-solid fa-boxes-stacked text-base"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-xs text-charcoal mb-0.5">在庫一元管理</h3>
+          <p class="text-[10px] text-emerald-600 font-medium">在庫正常・安定稼働</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 最近の計算・在庫リスト -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="font-bold text-sm text-charcoal">最近の計算・在庫リスト</h3>
+        <button class="text-xs text-coral font-medium hover:underline">すべて見る</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- リストアイテム 1 -->
+        <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden relative">
+              <i class="fa-solid fa-gem text-lg text-coral"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-charcoal">チェコガラスビーズ 3mm</h4>
+              <p class="text-[10px] text-gray-500">在庫数: 残り 42個</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-charcoal">¥1,480</span>
+            <div class="text-[9px] text-mint-dark bg-mint-light px-1.5 py-0.5 rounded-md font-medium mt-0.5">適正価格</div>
+          </div>
+        </div>
+
+        <!-- リストアイテム 2 -->
+        <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden relative">
+              <i class="fa-solid fa-ring text-lg text-amber-500"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-charcoal">真鍮ピアスフックパーツ</h4>
+              <p class="text-[10px] text-gray-500">在庫数: 残り 18ペア</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-charcoal">¥850</span>
+            <div class="text-[9px] text-mint-dark bg-mint-light px-1.5 py-0.5 rounded-md font-medium mt-0.5">適正価格</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ボトムナビゲーション -->
+  <nav aria-label="ボトムナビゲーション" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 shadow-lg z-40 max-w-md mx-auto">
+    <div class="grid grid-cols-4 h-16">
+      <button class="flex flex-col items-center justify-center text-coral space-y-1">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[10px] font-medium">ホーム</span>
+      </button>
+      <button onclick="openInventory()" class="flex flex-col items-center justify-center text-gray-400 hover:text-charcoal space-y-1 transition">
+        <i class="fa-solid fa-box text-base"></i>
+        <span class="text-[10px] font-medium">在庫</span>
+      </button>
+      <button onclick="openSimulator()" class="flex flex-col items-center justify-center text-gray-400 hover:text-charcoal space-y-1 transition">
+        <i class="fa-solid fa-calculator text-base"></i>
+        <span class="text-[10px] font-medium">計算</span>
+      </button>
+      <button onclick="openMyPage()" class="flex flex-col items-center justify-center text-gray-400 hover:text-charcoal space-y-1 transition">
+        <i class="fa-solid fa-user text-base"></i>
+        <span class="text-[10px] font-medium">マイページ</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 簡易モーダル (プレミアム・機能案内用) -->
+  <div id="appModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-xl space-y-4 text-center relative animate-fade-in">
+      <div class="w-12 h-12 bg-coral/10 text-coral rounded-2xl flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-crown"></i>
+      </div>
+      <h3 class="font-bold text-base text-charcoal">プレミアムプラン</h3>
+      <p class="text-xs text-gray-600 leading-relaxed">
+        高度な機能やクラウド保存拡張を利用して、さらに快適なハンドメイド管理を実現します。月額サブスクリプション。
+      </p>
+      <div class="space-y-2 pt-2">
+        <button onclick="closeModal()" class="w-full bg-coral text-white font-medium py-3 rounded-xl text-xs shadow-md hover:bg-coral-dark transition">
+          アップグレードする
+        </button>
+        <button onclick="closeModal()" class="w-full bg-gray-100 text-gray-600 font-medium py-2.5 rounded-xl text-xs hover:bg-gray-200 transition">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    function triggerCamera() {
+      alert('スマホカメラによるパーツ認識・登録機能が起動します（デモ）');
+    }
+
+    function openSimulator() {
+      alert('販売価格シミュレーター（微細な数量・重量計算）画面を開きます');
+    }
+
+    function openInventory() {
+      alert('手芸パーツ在庫一元管理画面を開きます');
+    }
+
+    function openMyPage() {
+      alert('マイページ画面を開きます');
+    }
+
+    function openModal() {
+      document.getElementById('appModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('appModal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
