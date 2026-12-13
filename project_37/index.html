@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ストリングス＆ブラス サポートAI - 写真で分かるパーツ摩耗診断</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#121212',
+            surface: '#1e1e1e',
+            brass: '#D4AF37',
+            'brass-hover': '#c19b2e',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-charcoal text-white min-h-screen flex flex-col justify-between selection:bg-brass selection:text-black">
+  <!-- ヘッダー -->
+  <header class="w-full border-b border-neutral-800 bg-[#121212]/90 backdrop-blur-md sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brass to-amber-700 flex items-center justify-center text-black font-bold shadow-lg shadow-brass/20">
+        <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+      </div>
+      <span class="font-bold text-base tracking-wide text-white">Strings & Brass AI</span>
+    </div>
+    <div class="flex items-center space-x-3 text-neutral-400">
+      <button class="hover:text-brass transition-colors p-2 relative">
+        <i class="fa-regular fa-bell text-lg"></i>
+        <span class="absolute top-1 right-1 w-2 h-2 bg-brass rounded-full"></span>
+      </button>
+      <button class="hover:text-brass transition-colors p-2">
+        <i class="fa-regular fa-user text-lg"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-6 pb-28 space-y-6">
+    <!-- カメラファインダー風プレビューエリア -->
+    <section class="relative w-full aspect-[4/3] bg-neutral-900 rounded-2xl border border-neutral-800 overflow-hidden shadow-2xl flex flex-col items-center justify-center group">
+      <!-- 四隅のフレーム装飾 -->
+      <div class="absolute inset-4 border border-brass/30 rounded-lg pointer-events-none flex flex-col justify-between p-3">
+        <div class="flex justify-between text-brass/70 text-xs font-mono">
+          <span>[AI_SCAN_READY]</span>
+          <span>HD_OPTICAL</span>
+        </div>
+        <div class="flex justify-between text-brass/70 text-xs font-mono">
+          <span>ZOOM: 1.0X</span>
+          <span>AUTO_FOCUS</span>
+        </div>
+      </div>
+      
+      <!-- プレビュー内容 -->
+      <div id="viewfinder-content" class="absolute inset-0 flex flex-col items-center justify-center text-neutral-500 px-6 text-center">
+        <div class="w-20 h-20 rounded-full bg-neutral-800/80 border border-neutral-700 flex items-center justify-center mb-3 text-brass shadow-inner">
+          <i class="fa-solid fa-camera text-2xl"></i>
+        </div>
+        <p class="text-sm text-neutral-300 font-medium">楽器の消耗品（リード、弦、バルブ等）を枠内に写してください</p>
+      </div>
+
+      <!-- スキャンアニメーション用オーバーレイ -->
+      <div id="scanning-overlay" class="absolute inset-0 bg-brass/10 backdrop-blur-[2px] hidden flex flex-col items-center justify-center">
+        <div class="w-full h-1 bg-brass absolute top-0 animate-pulse shadow-[0_0_15px_#D4AF37]"></div>
+        <div class="text-brass font-bold text-lg tracking-widest animate-pulse">AI ANALYZING...</div>
+      </div>
+    </section>
+
+    <!-- メインCTAボタン -->
+    <div id="cta-container">
+      <button onclick="startDiagnosis()" class="w-full py-4 bg-gradient-to-r from-brass to-amber-600 hover:from-amber-500 hover:to-amber-700 text-black font-bold rounded-xl shadow-lg shadow-brass/20 transition-all transform active:scale-95 flex items-center justify-center space-x-2 text-base">
+        <i class="fa-solid fa-camera-rotate"></i>
+        <span>写真を撮影して診断を開始</span>
+      </button>
+    </div>
+
+    <!-- 診断結果・提案エリア -->
+    <div id="result-container" class="space-y-6 hidden">
+      <!-- AI劣化度判定メーター -->
+      <div class="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-brass/5 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">AI劣化度判定結果</h2>
+          <span class="px-3 py-1 bg-amber-500/10 text-brass text-xs font-bold rounded-full border border-brass/20">要交換推奨</span>
+        </div>
+        
+        <div class="flex items-center space-x-6 my-4">
+          <div class="relative w-24 h-24 flex items-center justify-center shrink-0">
+            <svg class="w-full h-full transform -rotate-90">
+              <circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" class="text-neutral-800" fill="transparent"></circle>
+              <circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" class="text-brass" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="62.8" stroke-linecap="round"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-2xl font-bold text-white">75%</span>
+              <span class="text-[10px] text-neutral-400">劣化度</span>
+            </div>
+          </div>
+          <div class="flex-1 space-y-1">
+            <h3 class="text-base font-bold text-white">アルトサックス用リード (Bb)</h3>
+            <p class="text-xs text-neutral-300 leading-relaxed">先端の微小な欠けとファイバーの軟化を確認しました。演奏時のレスポンス低下に影響を与えています。</p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs text-neutral-400">
+          <span>最適な交換タイミング:</span>
+          <span class="text-brass font-bold">今すぐの交換を推奨</span>
+        </div>
+      </div>
+
+      <!-- 適合する純正消耗品のEC購入への誘導カード -->
+      <div class="bg-gradient-to-br from-neutral-900 to-neutral-950 border border-neutral-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold text-brass tracking-wider uppercase">公式認定・純正パーツ</span>
+          <span class="text-xs text-neutral-400">送料無料</span>
+        </div>
+        
+        <div class="flex items-center space-x-4 mb-4">
+          <div class="w-16 h-16 bg-neutral-800 rounded-xl flex items-center justify-center text-brass shadow-inner shrink-0 border border-neutral-700">
+            <i class="fa-solid fa-box text-xl"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-white text-sm">プレミアム・ゴールドリード 3.0 (5枚入り)</h4>
+            <p class="text-xs text-neutral-400 mt-0.5">管楽器専門ブランド公式純正品</p>
+            <div class="text-brass font-bold text-base mt-1">¥2,420 <span class="text-xs text-neutral-400 font-normal">(税込)</span></div>
+          </div>
+        </div>
+
+        <button onclick="alert('純正パーツのワンタップ購入機能へ接続します。')" class="w-full py-3 bg-white hover:bg-neutral-200 text-black font-bold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>ワンタップで購入・発送</span>
+        </button>
+      </div>
+
+      <div class="text-center pt-2">
+        <button onclick="resetDiagnosis()" class="text-xs text-neutral-400 hover:text-brass transition-colors underline underline-offset-4">
+          別のパーツを再診断する
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- フッターナビゲーション -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-[#121212]/95 backdrop-blur-lg border-t border-neutral-800 px-6 py-3 flex justify-around items-center z-50 max-w-xl mx-auto">
+    <button class="flex flex-col items-center text-brass space-y-1">
+      <i class="fa-solid fa-house text-lg"></i>
+      <span class="text-[10px] font-medium">ホーム</span>
+    </button>
+    <button class="flex flex-col items-center text-neutral-400 hover:text-brass transition-colors space-y-1">
+      <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+      <span class="text-[10px] font-medium">診断履歴</span>
+    </button>
+    <button class="flex flex-col items-center text-neutral-400 hover:text-brass transition-colors space-y-1">
+      <i class="fa-solid fa-book-open text-lg"></i>
+      <span class="text-[10px] font-medium">パーツカタログ</span>
+    </button>
+    <button class="flex flex-col items-center text-neutral-400 hover:text-brass transition-colors space-y-1">
+      <i class="fa-solid fa-gear text-lg"></i>
+      <span class="text-[10px] font-medium">設定</span>
+    </button>
+  </nav>
+
+  <script>
+    function startDiagnosis() {
+      const ctaContainer = document.getElementById('cta-container');
+      const scanningOverlay = document.getElementById('scanning-overlay');
+      const viewfinderContent = document.getElementById('viewfinder-content');
+      const resultContainer = document.getElementById('result-container');
+
+      scanningOverlay.classList.remove('hidden');
+      
+      setTimeout(() => {
+        scanningOverlay.classList.add('hidden');
+        ctaContainer.classList.add('hidden');
+        
+        viewfinderContent.innerHTML = `
+          <div class="w-16 h-16 rounded-full bg-brass/20 border border-brass flex items-center justify-center mb-2 text-brass shadow-lg">
+            <i class="fa-solid fa-check text-xl"></i>
+          </div>
+          <p class="text-sm text-white font-bold">診断完了</p>
+          <p class="text-xs text-neutral-400 mt-1">アルトサックス用リードを検出しました</p>
+        `;
+        
+        resultContainer.classList.remove('hidden');
+        resultContainer.scrollIntoView({ behavior: 'smooth' });
+      }, 2000);
+    }
+
+    function resetDiagnosis() {
+      const ctaContainer = document.getElementById('cta-container');
+      const viewfinderContent = document.getElementById('viewfinder-content');
+      const resultContainer = document.getElementById('result-container');
+
+      resultContainer.classList.add('hidden');
+      ctaContainer.classList.remove('hidden');
+      
+      viewfinderContent.innerHTML = `
+        <div class="w-20 h-20 rounded-full bg-neutral-800/80 border border-neutral-700 flex items-center justify-center mb-3 text-brass shadow-inner">
+          <i class="fa-solid fa-camera text-2xl"></i>
+        </div>
+        <p class="text-sm text-neutral-300 font-medium">楽器の消耗品（リード、弦、バルブ等）を枠内に写してください</p>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
