@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIゴミ分別スキャナー</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts: Noto Sans JP -->
+  <link href="[link removed]" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            freshGreen: '#10B981',
+            freshGreenDark: '#059669',
+            accentBlue: '#3B82F6',
+            accentOrange: '#F97316',
+            offWhite: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #E2E8F0;
+    }
+    /* スライドアップカードのアニメーション */
+    .slide-up {
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide-up.active {
+      transform: translateY(0);
+    }
+    /* スキャン中のレーザーアニメーション */
+    @keyframes scan {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: #10B981;
+      box-shadow: 0 0 10px #10B981, 0 0 20px #10B981;
+      animation: scan 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="flex justify-center items-center min-h-screen p-0 sm:p-4">
+
+  <!-- スマホフレームコンテナ -->
+  <div class="w-full max-w-md bg-offWhite shadow-2xl sm:rounded-3xl overflow-hidden flex flex-col h-screen sm:h-[844px] relative border border-slate-200">
+    
+    <!-- ヘッダーセクション -->
+    <header class="bg-white/80 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-slate-100 z-10 sticky top-0">
+      <div class="flex items-center space-x-2">
+        <div class="w-9 h-9 rounded-xl bg-freshGreen/10 flex items-center justify-center text-freshGreen">
+          <i class="fa-solid fa-leaf text-lg"></i>
+        </div>
+        <span class="font-bold text-slate-800 text-base tracking-tight">AIゴミ分別スキャナー</span>
+      </div>
+      <div class="flex items-center space-x-3">
+        <button id="region-btn" class="flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-full transition">
+          <i class="fa-solid fa-location-dot text-freshGreen"></i>
+          <span id="current-region">東京都渋谷区</span>
+        </button>
+        <button class="text-slate-500 hover:text-slate-800 transition p-1">
+          <i class="fa-solid fa-gear text-lg"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインビジュアル / カメラファインダーセクション -->
+    <main class="flex-1 relative bg-slate-900 flex flex-col overflow-hidden">
+      
+      <!-- カメラライブビュー背景（ダミー画像 or リアル風プレースホルダー） -->
+      <div class="absolute inset-0 z-0 opacity-80">
+        <img id="camera-feed" src="[link removed]" alt="Camera View" class="w-full h-full object-cover filter brightness-90">
+      </div>
+
+      <!-- スキャンエフェクト（スキャン中のみ表示） -->
+      <div id="scanner-effect" class="absolute inset-0 z-10 pointer-events-none hidden">
+        <div class="scan-line"></div>
+      </div>
+
+      <!-- ファインダーガイドフレーム -->
+      <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-8">
+        <div class="w-64 h-80 border-2 border-white/60 rounded-3xl relative flex flex-col items-center justify-center backdrop-blur-[2px] shadow-[0_0_0_9999px_rgba(15,23,42,0.4)]">
+          <!-- 四隅のコーナースタイリング -->
+          <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-freshGreen rounded-tl-2xl"></div>
+          <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-freshGreen rounded-tr-2xl"></div>
+          <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-freshGreen rounded-bl-2xl"></div>
+          <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-freshGreen rounded-br-2xl"></div>
+
+          <!-- ガイドテキスト / 状態表示 -->
+          <div id="guide-text" class="text-white text-center px-4 transition-opacity duration-300">
+            <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 text-white">
+              <i class="fa-solid fa-camera text-xl"></i>
+            </div>
+            <p class="text-sm font-medium tracking-wide">ここにゴミを写してください</p>
+            <p class="text-[11px] text-slate-300 mt-1">AIが自動で種類を判別します</p>
+          </div>
+
+          <!-- AI認識中のメッセージ -->
+          <div id="ai-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-sm rounded-3xl hidden">
+            <div class="w-10 h-10 border-4 border-freshGreen border-t-transparent rounded-full animate-spin mb-3"></div>
+            <p class="text-white text-xs font-bold tracking-wider">AI解析中...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- アクションボタンセクション -->
+      <div class="relative z-20 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent px-6 pt-6 pb-8 flex items-center justify-center space-x-4">
+        <button id="gallery-btn" class="w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white flex items-center justify-center transition shadow-lg">
+          <i class="fa-regular fa-image text-lg"></i>
+        </button>
+        
+        <button id="scan-btn" class="flex-1 bg-gradient-to-r from-freshGreen to-freshGreenDark hover:from-emerald-500 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-freshGreen/30 flex items-center justify-center space-x-2 transition transform active:scale-95">
+          <i class="fa-solid fa-camera-rotate text-lg"></i>
+          <span class="text-base tracking-wide">スキャンする</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- 判定結果表示エリア（スライドアップカード） -->
+    <div id="result-card" class="absolute inset-x-0 bottom-0 z-30 bg-white rounded-t-[32px] shadow-[0_-10px_25px_rgba(0,0,0,0.15)] p-6 slide-up flex flex-col max-h-[85vh] overflow-y-auto">
+      <!-- ハンドルバー -->
+      <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-5"></div>
+
+      <!-- 分別結果ヘッダー -->
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-block bg-emerald-50 text-freshGreen text-xs font-bold px-3 py-1 rounded-full mb-1 border border-emerald-100">AI高精度判定 (99.4%)</span>
+          <h2 id="result-title" class="text-2xl font-bold text-slate-800 tracking-tight">プラマーク（プラスチック製容器包装）</h2>
+        </div>
+        <button id="close-result" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- 次回の収集日アラートバナー -->
+      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-4 mb-5 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-accentBlue text-white flex items-center justify-center shadow-md shadow-accentBlue/20">
+            <i class="fa-regular fa-calendar-days text-lg"></i>
+          </div>
+          <div>
+            <p class="text-xs text-blue-600 font-bold">次回の収集日</p>
+            <p id="collection-date" class="text-slate-800 font-bold text-sm">明後日 12月17日 (木) 朝8時まで</p>
+          </div>
+        </div>
+        <div class="bg-white px-3 py-1.5 rounded-xl border border-blue-100 shadow-sm text-right">
+          <span class="text-[10px] text-slate-400 block">残り</span>
+          <span class="text-accentBlue font-bold text-xs">あと2日</span>
+        </div>
+      </div>
+
+      <!-- 自治体ルール詳細 -->
+      <div class="space-y-3 mb-6">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">渋谷区の出し方ルール</h3>
+        
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2.5 text-xs text-slate-600">
+          <div class="flex items-start space-x-2.5">
+            <i class="fa-solid fa-circle-check text-freshGreen mt-0.5"></i>
+            <span>中身を使い切り、汚れや残渣を軽く水洗いまたは拭き取ってください。</span>
+          </div>
+          <div class="flex items-start space-x-2.5">
+            <i class="fa-solid fa-circle-check text-freshGreen mt-0.5"></i>
+            <span>チューブ類やキャップなどの付属品もそのまま分別に出せます。</span>
+          </div>
+          <div class="flex items-start space-x-2.5">
+            <i class="fa-solid fa-triangle-exclamation text-accentOrange mt-0.5"></i>
+            <span>汚れが落ちないプラスチックは「燃やせるごみ」へお出しください。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- アクション・導線リンク -->
+      <div class="space-y-3 mt-auto">
+        <a href="#" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-4 rounded-xl text-center block text-sm transition shadow-md">
+          渋谷区のプラマーク分別詳細ルールを見る <i class="fa-solid fa-arrow-up-right-from-square text-xs ml-1 opacity-70"></i>
+        </a>
+        <button id="rescan-btn" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl text-center block text-sm transition">
+          別のゴミをスキャンする
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- インタラクション制御スクリプト -->
+  <script>
+    const scanBtn = document.getElementById('scan-btn');
+    const aiLoading = document.getElementById('ai-loading');
+    const scannerEffect = document.getElementById('scanner-effect');
+    const resultCard = document.getElementById('result-card');
+    const closeResult = document.getElementById('close-result');
+    const rescanBtn = document.getElementById('rescan-btn');
+    const guideText = document.getElementById('guide-text');
+
+    // スキャンボタン押下時の挙動
+    scanBtn.addEventListener('click', () => {
+      // ローディング & エフェクト表示
+      aiLoading.classList.remove('hidden');
+      scannerEffect.classList.remove('hidden');
+      guideText.classList.add('opacity-0');
+      scanBtn.disabled = true;
+
+      // 2秒後にAI判定完了をシミュレート
+      setTimeout(() => {
+        aiLoading.classList.add('hidden');
+        scannerEffect.classList.add('hidden');
+        scanBtn.disabled = false;
+        guideText.classList.remove('opacity-0');
+
+        // 結果カードをスライドアップ表示
+        resultCard.classList.add('active');
+      }, 1800);
+    });
+
+    // 結果カードを閉じる
+    closeResult.addEventListener('click', () => {
+      resultCard.classList.remove('active');
+    });
+
+    // 再スキャンボタン
+    rescanBtn.addEventListener('click', () => {
+      resultCard.classList.remove('active');
+    });
+  </script>
+
+</body>
+</html>
