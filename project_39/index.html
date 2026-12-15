@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telework Stay - ワーケーション・ノマド宿泊地特化型レビュー</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#f0f5f3',
+              100: '#d9e8e2',
+              600: '#2d6a4f',
+              700: '#1b4d3e',
+              800: '#14382d',
+              900: '#0d261f',
+            },
+            coral: {
+              500: '#ff6f59',
+              600: '#e85d47',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', sans-serif],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    /* スムーズスクロールとカスタムスクロールバー */
+    html {
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- ロゴ -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-forest-700 flex items-center justify-center text-white shadow-md shadow-forest-700/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-laptop text-lg"></i>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight text-forest-900 block leading-none">Telework Stay</span>
+          <span class="text-xs text-slate-500 font-medium mt-1 block">作業環境特化型レビュー</span>
+        </div>
+      </a>
+
+      <!-- 簡易検索バー (デスクトップ) -->
+      <div class="hidden md:flex items-center flex-1 max-w-md mx-6">
+        <div class="relative w-full">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </span>
+          <input type="text" id="headerSearch" placeholder="エリア、ホテル名、設備（Wi-Fi、デスク）で検索..." 
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-100/80 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white transition-all">
+        </div>
+      </div>
+
+      <!-- 右側ボタン -->
+      <div class="flex items-center gap-3">
+        <button onclick="openPostModal()" class="hidden sm:inline-flex items-center gap-2 bg-coral-500 hover:bg-coral-600 text-white px-4 py-2.5 rounded-full text-sm font-semibold shadow-sm transition-all hover:shadow">
+          <i class="fa-solid fa-pen-to-square"></i>
+          レビューを投稿
+        </button>
+        <button onclick="toggleAuthModal()" class="flex items-center gap-2 border border-slate-300 hover:bg-slate-50 px-4 py-2.5 rounded-full text-sm font-semibold text-slate-700 transition-all">
+          <i class="fa-regular fa-user"></i>
+          <span class="hidden sm:inline">ログイン</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインビジュアル / ヒーローセクション -->
+  <section class="relative bg-forest-900 text-white overflow-hidden py-16 lg:py-24">
+    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#2d6a4f_1px,transparent_1px)] [background-size:16px_16px]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="max-w-3xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 bg-forest-800 text-emerald-300 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-6 tracking-wide uppercase border border-forest-600/50">
+          <i class="fa-solid fa-bolt text-coral-500"></i> デスク・Wi-Fi・電源に特化
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-6">
+          仕事の生産性を落とさない、<br class="hidden sm:inline">真のノマド宿泊プラットフォーム
+        </h1>
+        <p class="text-slate-300 text-base sm:text-lg mb-10 leading-relaxed">
+          観光重視のサイトでは分からない「実測回線速度」「デスクの広さ・椅子の品質」「電源の配置」を実際の宿泊客のリアルなデータで比較・選択。
+        </p>
+
+        <!-- クイック検索ボックス -->
+        <div class="bg-white p-3 sm:p-4 rounded-2xl shadow-xl text-slate-800 flex flex-col md:flex-row gap-3">
+          <div class="flex-1 flex items-center gap-3 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
+            <i class="fa-solid fa-location-dot text-forest-600"></i>
+            <input type="text" id="quickArea" placeholder="エリア・都市 (例: 京都, 渋谷, 沖縄)" class="w-full bg-transparent text-sm focus:outline-none">
+          </div>
+          <div class="flex-1 flex items-center gap-3 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
+            <i class="fa-solid fa-wifi text-forest-600"></i>
+            <select id="quickSpeed" class="w-full bg-transparent text-sm focus:outline-none cursor-pointer">
+              <option value="0">Wi-Fi速度下限: すべて</option>
+              <option value="50">50 Mbps 以上 (快適)</option>
+              <option value="100">100 Mbps 以上 (超高速)</option>
+            </select>
+          </div>
+          <button onclick="applyFilter()" class="bg-forest-700 hover:bg-forest-600 text-white px-8 py-3.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-md">
+            <i class="fa-solid fa-magnifying-glass"></i> 宿を探す
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- フィルター & 一覧セクション -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- フィルタータブ -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
+        <button onclick="filterCategory('all')" id="cat-all" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition-all bg-forest-700 text-white shadow-sm">すべて</button>
+        <button onclick="filterCategory('high-speed')" id="cat-high-speed" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">高速Wi-Fi (80Mbps+)</button>
+        <button onclick="filterCategory('ergonomic')" id="cat-ergonomic" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">快適デスク環境</button>
+        <button onclick="filterCategory('monitor')" id="cat-monitor" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">モニター完備</button>
+      </div>
+      <div class="flex items-center gap-2 text-sm text-slate-500">
+        <span>並び替え:</span>
+        <select id="sortOrder" onchange="sortAccommodations()" class="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-forest-600">
+          <option value="speed">回線速度が高い順</option>
+          <option value="rating">デスク評価が高い順</option>
+          <option value="popular">口コミ件数順</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 宿カードグリッド -->
+    <div id="accommodationGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- JavaScript動的描画 -->
+    </div>
+  </main>
+
+  <!-- 宿泊詳細ドロワー / モーダル -->
+  <div id="detailModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex justify-end transition-opacity opacity-0">
+    <div id="detailPanel" class="bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl p-6 sm:p-8 flex flex-col justify-between transform translate-x-full transition-transform duration-300">
+      <div>
+        <div class="flex items-center justify-between pb-6 border-b border-slate-200">
+          <div>
+            <span id="modalCategory" class="text-xs font-bold text-forest-700 bg-forest-50 px-3 py-1 rounded-full uppercase tracking-wider">都市型ホテル</span>
+            <h2 id="modalTitle" class="text-2xl font-bold text-slate-900 mt-2">ホテル名</h2>
+            <p id="modalLocation" class="text-sm text-slate-500 flex items-center gap-1 mt-1"><i class="fa-solid fa-location-dot"></i> <span>東京都渋谷区</span></p>
+          </div>
+          <button onclick="closeDetailModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition-colors">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- タブ切り替え -->
+        <div class="flex border-b border-slate-200 mt-6">
+          <button onclick="switchTab('specs')" id="tab-specs-btn" class="flex-1 pb-3 text-sm font-bold text-forest-700 border-b-2 border-forest-700 transition-colors">作業環境スペック</button>
+          <button onclick="switchTab('reviews')" id="tab-reviews-btn" class="flex-1 pb-3 text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-600 transition-colors">宿泊者レビュー (<span id="reviewCountSpan">0</span>)</button>
+        </div>
+
+        <!-- タブコンテンツ: 作業環境スペック -->
+        <div id="tab-specs" class="py-6 space-y-6">
+          <!-- 回線速度バナー -->
+          <div class="bg-forest-50 border border-forest-100 rounded-2xl p-5 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold text-forest-600 uppercase tracking-wider">実測Wi-Fi速度 (直近テスト)</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="modalSpeed" class="text-4xl font-extrabold text-forest-900 tracking-tight">185</span>
+                <span class="text-sm font-semibold text-forest-700">Mbps (下り) / 140 Mbps (上り)</span>
+              </div>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-forest-700 text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fa-solid fa-gauge-high"></i>
+            </div>
+          </div>
+
+          <!-- 独自評価軸グリッド -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="text-xs text-slate-500 font-medium block">デスクの広さ・頑丈さ</span>
+              <div class="flex items-center gap-1 mt-1 text-amber-500" id="modalDeskScore">
+                <!-- 星評価 -->
+              </div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="text-xs text-slate-500 font-medium block">椅子の品質（エルゴノミクス）</span>
+              <div class="flex items-center gap-1 mt-1 text-amber-500" id="modalChairScore"></div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="text-xs text-slate-500 font-medium block">電源・コンセントの利便性</span>
+              <span id="modalPower" class="text-sm font-bold text-slate-800 mt-1 block">デスク周りに3口、延長コード貸出有</span>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="text-xs text-slate-500 font-medium block">周囲の静寂性・集中度</span>
+              <span id="modalQuiet" class="text-sm font-bold text-slate-800 mt-1 block">二重サッシで完全防音</span>
+            </div>
+          </div>
+
+          <!-- 設備タグ -->
+          <div>
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">設備・アメニティ</h4>
+            <div id="modalTags" class="flex flex-wrap gap-2">
+              <!-- 動的生成 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- タブコンテンツ: レビュー -->
+        <div id="tab-reviews" class="py-6 space-y-4 hidden">
+          <div id="modalReviewList" class="space-y-4">
+            <!-- 動的生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- モーダル下部CTA -->
+      <div class="pt-6 border-t border-slate-200 flex items-center gap-4">
+        <a id="modalOtaLink" href="#" target="_blank" class="flex-1 bg-coral-500 hover:bg-coral-600 text-white py-3.5 px-6 rounded-xl font-bold text-center shadow-md transition-all flex items-center justify-center gap-2">
+          <span>宿泊プラン・空室を見る (OTA)</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+        </a>
+        <button onclick="openPostModal()" class="border border-slate-300 hover:bg-slate-50 px-5 py-3.5 rounded-xl font-semibold text-slate-700 transition-all">
+          レビューを書く
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- レビュー投稿モーダル -->
+  <div id="postModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
+        <h3 class="text-lg font-bold text-slate-900">作業環境レビューを投稿</h3>
+        <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="reviewForm" onsubmit="handlePostSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">宿泊先施設名</label>
+          <input type="text" id="postHotelName" required placeholder="例: THE ワーケーションホテル京都" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">実測下り速度 (Mbps)</label>
+            <input type="number" id="postSpeed" required placeholder="例: 120" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">デスク評価 (1-5)</label>
+            <select id="postDesk" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600">
+              <option value="5">★★★★★ (極めて快適)</option>
+              <option value="4">★★★★☆ (十分な広さ)</option>
+              <option value="3">★★★☆☆ (普通)</option>
+              <option value="2">★★☆☆☆ (やや狭い)</option>
+              <option value="1">★☆☆☆☆ (作業困難)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">作業環境の詳細コメント</label>
+          <textarea id="postComment" rows="3" required placeholder="デスクの奥行き、電源の位置、椅子の座り心地、Wi-Fiの安定性など..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-forest-700 hover:bg-forest-600 text-white font-bold py-3.5 rounded-xl transition-all shadow-md">
+          投稿する
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- フッター -->
+  <footer class="bg-forest-900 text-slate-300 mt-auto border-t border-forest-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+        <div class="space-y-4 md:col-span-1">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-forest-700 flex items-center justify-center text-white font-bold">
+              <i class="fa-solid fa-laptop"></i>
+            </div>
+            <span class="text-lg font-bold text-white tracking-tight">Telework Stay</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            観光重視の既存サイトでは分からない「デスク・Wi-Fi・電源」に特化した宿泊レビュープラットフォーム。
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">サービス概要</h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li><a href="#" class="hover:text-white transition-colors">Telework Stayとは</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">独自の評価軸について</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">回線速度テストの仕組み</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">宿泊施設オーナー様へ</h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li><a href="#" class="hover:text-white transition-colors">作業環境PRプランのご案内</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">施設情報掲載の申請</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">管理画面ログイン</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-4">規約・ポリシー</h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li><a href="#" class="hover:text-white transition-colors">利用規約</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">プライバシーポリシー</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">運営会社情報</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 border-t border-forest-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <p>&copy; 2026 Telework Stay Inc. All rights reserved.</p>
+        <p>Supported by LEGRA Frontend Engineering</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript アプリケーションロジック -->
+  <script>
+    // モックデータ
+    let accommodations = [
+      {
+        id: 1,
+        name: "THE ワーケーションホテル京都",
+        category: "都市型ホテル",
+        location: "京都府京都市下京区",
+        speed: 185,
+        uploadSpeed: 140,
+        deskScore: 5,
+        chairScore: 5,
+        power: "デスク周りに3口、延長コード完備",
+        quiet: "二重サッシ・完全防音",
+        tags: ["高速Wi-Fi 180Mbps+", "エルゴヒューマン完備", "24hコワーキング利用可", "モニター貸出"],
+        image: "[link removed]",
+        otaLink: "[link removed]",
+        reviews: [
+          { name: "フリーランスエンジニア A", date: "2日前", comment: "回線が非常に安定しており、Zoomミーティングも全く途切れません。椅子も最高峰のものでした。" },
+          { name: "リモートワーカー B", date: "1週間前", comment: "デスクの奥行きがしっかりあって外付けモニターを置いても余裕です。" }
+        ]
+      },
+      {
+        id: 2,
+        name: "渋谷ノマドロッジ & ホステル",
+        category: "ブティックホテル",
+        location: "東京都渋谷区",
+        speed: 140,
+        uploadSpeed: 110,
+        deskScore: 4,
+        chairScore: 4,
+        power: "壁面および床面コンセント多数",
+        quiet: "落ち着いたBGM、集中しやすい環境",
+        tags: ["高速Wi-Fi 100Mbps+", "電源充実", "駅徒歩3分", "カフェ併設"],
+        image: "[link removed]",
+        otaLink: "[link removed]",
+        reviews: [
+          { name: "Webデザイナー C", date: "3日前", comment: "渋谷駅近なのに驚くほど静かで作業に没頭できます。" }
+        ]
+      },
+      {
+        id: 3,
+        name: "軽井沢フォレスト・ワークリゾート",
+        category: "リゾートホテル",
+        location: "長野県北佐久郡軽井沢町",
+        speed: 95,
+        uploadSpeed: 70,
+        deskScore: 5,
+        chairScore: 4,
+        power: "各デスクに個別電源・USBポート",
+        quiet: "大自然の中で抜群の静寂性",
+        tags: ["リゾートワーケーション", "大型デスク完備", "天然温泉付", "自然光抜群"],
+        image: "[link removed]",
+        otaLink: "[link removed]",
+        reviews: [
+          { name: "プロダクトマネージャー D", date: "5日前", comment: "窓からの緑を眺めながらの仕事は最高のリフレッシュになりました。" }
+        ]
+      },
+      {
+        id: 4,
+        name: "福岡天神クリエイティブステイ",
+        category: "スマートホテル",
+        location: "福岡県福岡市中央区",
+        speed: 210,
+        uploadSpeed: 180,
+        deskScore: 5,
+        chairScore: 5,
+        power: "全席急速充電対応コンセント完備",
+        quiet: "フロア全体のマナーが非常に良好",
+        tags: ["超高速Wi-Fi 200Mbps+", "4Kモニター完備", "Herman Miller椅子", "24時間利用可"],
+        image: "[link removed]",
+        otaLink: "[link removed]",
+        reviews: [
+          { name: "バックエンドエンジニア E", date: "昨日", comment: "九州エリアでここまで作業環境が整った宿は他にありません。" }
+        ]
+      },
+      {
+        id: 5,
+        name: "沖縄・読谷シェアリングヴィラ",
+        category: "一棟貸しヴィラ",
+        location: "沖縄県中頭郡読谷村",
+        speed: 110,
+        uploadSpeed: 90,
+        deskScore: 4,
+        chairScore: 4,
+        power: "リビングおよびベッドルームに多数",
+        quiet: "海の音だけが聞こえる穏やかな環境",
+        tags: ["オーシャンビュー", "専用ワークスペース", "高速Wi-Fi", "長期滞在割引"],
+        image: "[link removed]",
+        otaLink: "[link removed]",
+        reviews: [
+          { name: "シニアコンサルタント F", date: "4日前", comment: "ワーケーションの理想形。海を見ながらのコーディングは最高でした。" }
+        ]
+      },
+      {
+        id: 6,
+        name: "札幌駅前ビジネス・ノマドイン",
+        category: "ビジネスホテル",
+        location: "北海道札幌市中央区",
+        speed: 160,
+        uploadSpeed: 130,
+        deskScore: 4,
+        chairScore: 4,
+        power: "デスクライト一体型コンセント",
+        quiet: "完全個室で集中可能",
+        tags: ["高速Wi-Fi", "大浴場完備", "駅徒歩1分", "全室ワイドデスク"],
+        image: "[link removed]",
+        otaLink: "[link removed]",
+        reviews: [
+          { name: "データサイエンティスト G", date: "6日前", comment: "冬場の滞在でしたが室内暖房も快適で、回線も太く安心でした。" }
+        ]
+      }
+    ];
+
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    // 初期化と描画
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAccommodations(accommodations);
+
+      // 検索バーイベントリスナー
+      document.getElementById('headerSearch').addEventListener('input', (e) => {
+        currentSearch = e.target.value.toLowerCase();
+        applyFiltersAndSearch();
+      });
+    });
+
+    // 宿カードの描画
+    function renderAccommodations(data) {
+      const grid = document.getElementById('accommodationGrid');
+      grid.innerHTML = '';
+
+      if (data.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center text-slate-400">
+            <i class="fa-solid fa-face-meh text-4xl mb-3"></i>
+            <p class="text-base font-medium">条件に一致する宿泊施設が見つかりませんでした。</p>
+          </div>
+        `;
+        return;
+      }
+
+      data.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer";
+        card.onclick = () => openDetailModal(item.id);
+
+        card.innerHTML = `
+          <div class="relative h-48 overflow-hidden bg-slate-100">
+            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-forest-800 shadow-sm">
+              ${item.category}
+            </div>
+            <div class="absolute bottom-3 right-3 bg-forest-900/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md">
+              <i class="fa-solid fa-wifi text-emerald-400"></i>
+              <span>下り ${item.speed} Mbps</span>
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-xs text-slate-500 font-medium flex items-center gap-1 mb-1">
+                <i class="fa-solid fa-location-dot"></i> <span>${item.location}</span>
+              </p>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-forest-700 transition-colors mb-3">${item.name}</h3>
+              
+              <!-- 独自評価スコア表示 -->
+              <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <div>
+                  <span class="text-[10px] text-slate-400 uppercase font-bold block">デスク評価</span>
+                  <div class="text-amber-500 text-xs mt-0.5">
+                    ${getStarHtml(item.deskScore)}
+                  </div>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 uppercase font-bold block">椅子品質</span>
+                  <div class="text-amber-500 text-xs mt-0.5">
+                    ${getStarHtml(item.chairScore)}
+                  </div>
+                </div>
+              </div>
+
+              <!-- タグ -->
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${item.tags.slice(0, 3).map(tag => `<span class="text-[11px] bg-forest-50 text-forest-700 px-2.5 py-1 rounded-lg font-medium">${tag}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span class="flex items-center gap-1"><i class="fa-regular fa-comment-dots"></i> ${item.reviews.length}件のレビュー</span>
+              <span class="font-bold text-forest-700 group-hover:translate-x-1 transition-transform flex items-center gap-1">詳細を見る <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // 星HTMLヘルパー
+    function getStarHtml(score) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= score) {
+          html += '<i class="fa-solid fa-star"></i>';
+        } else {
+          html += '<i class="fa-regular fa-star text-slate-300"></i>';
+        }
+      }
+      return html;
+    }
+
+    // フィルターカテゴリ切替
+    function filterCategory(category) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = "filter-btn px-4 py-2 rounded-full text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+      });
+      document.getElementById(`cat-${category}`).className = "filter-btn px-4 py-2 rounded-full text-sm font-semibold transition-all bg-forest-700 text-white shadow-sm";
+      applyFiltersAndSearch();
+    }
+
+    // クイック検索 & フィルター適用
+    function applyFilter() {
+      const areaInput = document.getElementById('quickArea').value.toLowerCase();
+      const speedSelect = parseInt(document.getElementById('quickSpeed').value);
+
+      let filtered = accommodations.filter(item => {
+        const matchArea = areaInput === '' || item.location.toLowerCase().includes(areaInput) || item.name.toLowerCase().includes(areaInput);
+        const matchSpeed = item.speed >= speedSelect;
+        return matchArea && matchSpeed;
+      });
+
+      renderAccommodations(filtered);
+    }
+
+    function applyFiltersAndSearch() {
+      let filtered = accommodations;
+
+      // カテゴリフィルター
+      if (currentFilter === 'high-speed') {
+        filtered = filtered.filter(i => i.speed >= 80);
+      } else if (currentFilter === 'ergonomic') {
+        filtered = filtered.filter(i => i.deskScore >= 5);
+      } else if (currentFilter === 'monitor') {
+        filtered = filtered.filter(i => i.tags.some(t => t.includes('モニター')));
+      }
+
+      // テキスト検索
+      if (currentSearch) {
+        filtered = filtered.filter(i => 
+          i.name.toLowerCase().includes(currentSearch) || 
+          i.location.toLowerCase().includes(currentSearch) ||
+          i.tags.some(t => t.toLowerCase().includes(currentSearch))
+        );
+      }
+
+      renderAccommodations(filtered);
+    }
+
+    // 並び替え
+    function sortAccommodations() {
+      const sortBy = document.getElementById('sortOrder').value;
+      let sorted = [...accommodations];
+
+      if (sortBy === 'speed') {
+        sorted.sort((a, b) => b.speed - a.speed);
+      } else if (sortBy === 'rating') {
+        sorted.sort((a, b) => b.deskScore - a.deskScore);
+      } else if (sortBy === 'popular') {
+        sorted.sort((a, b) => b.reviews.length - a.reviews.length);
+      }
+
+      renderAccommodations(sorted);
+    }
+
+    // 詳細ドロワー開閉
+    function openDetailModal(id) {
+      const item = accommodations.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('modalCategory').textContent = item.category;
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalLocation').querySelector('span').textContent = item.location;
+      document.getElementById('modalSpeed').textContent = item.speed;
+      document.getElementById('modalDeskScore').innerHTML = getStarHtml(item.deskScore);
+      document.getElementById('modalChairScore').innerHTML = getStarHtml(item.chairScore);
+      document.getElementById('modalPower').textContent = item.power;
+      document.getElementById('modalQuiet').textContent = item.quiet;
+      document.getElementById('modalOtaLink').href = item.otaLink;
+      document.getElementById('reviewCountSpan').textContent = item.reviews.length;
+
+      // タグ
+      const tagsContainer = document.getElementById('modalTags');
+      tagsContainer.innerHTML = item.tags.map(t => `<span class="text-xs bg-forest-50 text-forest-700 px-3 py-1.5 rounded-xl font-medium border border-forest-100">${t}</span>`).join('');
+
+      // レビューリスト
+      const reviewList = document.getElementById('modalReviewList');
+      reviewList.innerHTML = item.reviews.map(r => `
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-800">${r.name}</span>
+            <span class="text-[11px] text-slate-400">${r.date}</span>
+          </div>
+          <p class="text-sm text-slate-600">${r.comment}</p>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('detailModal');
+      const panel = document.getElementById('detailPanel');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      }, 10);
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      const panel = document.getElementById('detailPanel');
+      modal.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    // タブ切り替え (スペック vs レビュー)
+    function switchTab(tabName) {
+      const specsTab = document.getElementById('tab-specs');
+      const reviewsTab = document.getElementById('tab-reviews');
+      const specsBtn = document.getElementById('tab-specs-btn');
+      const reviewsBtn = document.getElementById('tab-reviews-btn');
+
+      if (tabName === 'specs') {
+        specsTab.classList.remove('hidden');
+        reviewsTab.classList.add('hidden');
+        specsBtn.className = "flex-1 pb-3 text-sm font-bold text-forest-700 border-b-2 border-forest-700 transition-colors";
+        reviewsBtn.className = "flex-1 pb-3 text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-600 transition-colors";
+      } else {
+        specsTab.classList.add('hidden');
+        reviewsTab.classList.remove('hidden');
+        reviewsBtn.className = "flex-1 pb-3 text-sm font-bold text-forest-700 border-b-2 border-forest-700 transition-colors";
+        specsBtn.className = "flex-1 pb-3 text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-600 transition-colors";
+      }
+    }
+
+    // 投稿モーダル制御
+    function openPostModal() {
+      document.getElementById('postModal').classList.remove('hidden');
+    }
+
+    function closePostModal() {
+      document.getElementById('postModal').classList.add('hidden');
+    }
+
+    function handlePostSubmit(e) {
+      e.preventDefault();
+      const hotelName = document.getElementById('postHotelName').value;
+      const speed = parseInt(document.getElementById('postSpeed').value);
+      const desk = parseInt(document.getElementById('postDesk').value);
+      const comment = document.getElementById('postComment').value;
+
+      const newAccommodation = {
+        id: accommodations.length + 1,
+        name: hotelName,
+        category: "一般ユーザー投稿",
+        location: "東京都内",
+        speed: speed,
+        uploadSpeed: Math.round(speed * 0.8),
+        deskScore: desk,
+        chairScore: desk,
+        power: "実測レポートに基づく電源あり",
+        quiet: "快適",
+        tags: [`実測Wi-Fi ${speed}Mbps`, "ユーザー投稿"],
+        image: "[link removed]",
+        otaLink: "[link removed]",
+        reviews: [
+          { name: "あなた", date: "たった今", comment: comment }
+        ]
+      };
+
+      accommodations.unshift(newAccommodation);
+      renderAccommodations(accommodations);
+      closePostModal();
+      document.getElementById('reviewForm').reset();
+      alert('作業環境レビューが正常に投稿されました！');
+    }
+
+    function toggleAuthModal() {
+      alert('ログイン / 新規登録モーダルです（デモ）');
+    }
+  </script>
+</body>
+</html>
