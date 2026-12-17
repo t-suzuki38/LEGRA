@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人売買トラブル回避！中古車目利きマスター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="[link removed]">
+  <link rel="preconnect" href="[link removed]" crossorigin>
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      user-select: none;
+    }
+    @keyframes wavePulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-wave {
+      animation: wavePulse 1.5s infinite ease-in-out;
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.4s ease-in-out;
+    }
+    @keyframes flashSuccess {
+      0% { background-color: rgba(16, 185, 129, 0.4); }
+      100% { background-color: transparent; }
+    }
+    .animate-flash-success {
+      animation: flashSuccess 0.6s ease-out;
+    }
+    @keyframes flashErrorBg {
+      0% { background-color: rgba(239, 68, 68, 0.4); }
+      100% { background-color: transparent; }
+    }
+    .animate-flash-error {
+      animation: flashErrorBg 0.6s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-900">
+
+  <!-- ヘッダー -->
+  <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 shadow-md sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-black text-xl shadow-inner flex items-center justify-center w-10 h-10">
+          <i class="fa-solid fa-car-burst"></i>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold tracking-tight text-amber-500 flex items-center gap-2">
+            中古車目利きマスター
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-normal">個人売買防衛編</span>
+          </h1>
+          <p class="text-xs text-slate-400">隠された不具合や改ざんを見抜け！</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4 bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+        <div class="text-center">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider">ハイスコア</div>
+          <div id="header-highscore" class="text-amber-500 font-bold text-base">0 pts</div>
+        </div>
+        <div class="h-6 w-[1px] bg-slate-700"></div>
+        <div class="text-center">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider">プレイ回数</div>
+          <div id="header-playcount" class="text-emerald-500 font-bold text-base">0回</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツエリア -->
+  <main class="flex-grow flex items-center justify-center p-4 max-w-4xl mx-auto w-full">
+    
+    <!-- 1. スタート画面 -->
+    <div id="screen-start" class="w-full bg-slate-800 border border-slate-700 rounded-2xl p-6 md:p-10 shadow-2xl text-center space-y-6">
+      <div class="inline-flex p-4 bg-slate-900 rounded-full border border-amber-500/30 text-amber-500 text-4xl shadow-lg animate-wave">
+        <i class="fa-solid fa-magnifying-glass-chart"></i>
+      </div>
+      <div class="space-y-3">
+        <h2 class="text-2xl md:text-3xl font-black text-slate-100">個人売買トラブル回避査定ミッション</h2>
+        <p class="text-slate-300 text-sm md:text-base max-w-xl mx-auto leading-relaxed">
+          個人間の中古車売買には、メーター戻しや修復歴隠し、消耗品の偽装など危険な罠が潜んでいます。制限時間内に車体各所（エンジン・タイヤ・内装・書類）を調査し、不自然な矛盾点を見つけ出してください！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-left max-w-2xl mx-auto py-2">
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex items-center space-x-3">
+          <div class="text-amber-500 text-xl"><i class="fa-solid fa-gears"></i></div>
+          <div>
+            <div class="text-xs font-bold">エンジン</div>
+            <div class="text-[10px] text-slate-400">異音・オイル漏れ</div>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex items-center space-x-3">
+          <div class="text-amber-500 text-xl"><i class="fa-solid fa-circle-dot"></i></div>
+          <div>
+            <div class="text-xs font-bold">タイヤ</div>
+            <div class="text-[10px] text-slate-400">偏摩耗・製造年</div>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex items-center space-x-3">
+          <div class="text-amber-500 text-xl"><i class="fa-solid fa-chair"></i></div>
+          <div>
+            <div class="text-xs font-bold">内装</div>
+            <div class="text-[10px] text-slate-400">メーター・摩耗</div>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex items-center space-x-3">
+          <div class="text-amber-500 text-xl"><i class="fa-solid fa-file-lines"></i></div>
+          <div>
+            <div class="text-xs font-bold">書類</div>
+            <div class="text-[10px] text-slate-400">車検証・記録簿</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start-game" class="w-full md:w-auto px-8 py-4 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black rounded-xl shadow-lg transition transform active:scale-95 text-lg flex items-center justify-center gap-3 mx-auto">
+        <i class="fa-solid fa-play"></i> 査定ミッション開始（全10問）
+      </button>
+    </div>
+
+    <!-- 2. ゲームプレイ画面 -->
+    <div id="screen-game" class="w-full bg-slate-800 border border-slate-700 rounded-2xl p-4 md:p-6 shadow-2xl hidden space-y-4">
+      <!-- ステータスバー -->
+      <div class="flex justify-between items-center bg-slate-900 px-4 py-3 rounded-xl border border-slate-700">
+        <div class="flex items-center space-x-3">
+          <span class="text-xs uppercase px-2.5 py-1 bg-amber-500/20 text-amber-400 rounded-md font-bold" id="game-stage-badge">ステージ 1/10</span>
+          <span class="text-sm font-bold text-slate-300" id="game-category-label">部位：エンジン</span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="flex items-center space-x-1.5 text-amber-500 font-bold">
+            <i class="fa-solid fa-star"></i>
+            <span id="game-score-display">0</span> pts
+          </div>
+          <div class="flex items-center space-x-1.5 text-emerald-400 font-bold" id="timer-container">
+            <i class="fa-solid fa-stopwatch"></i>
+            <span id="game-timer-display">30</span>秒
+          </div>
+        </div>
+      </div>
+
+      <!-- 問題文と状況説明 -->
+      <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 space-y-2">
+        <div class="text-xs text-amber-400 font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation"></i> 査定依頼者の状況・ヒント
+        </div>
+        <p id="game-question-text" class="text-slate-100 text-sm md:text-base font-medium leading-relaxed">
+          ここに問題文が動的に表示されます。
+        </p>
+      </div>
+
+      <!-- インタラクティブSVG＆パーツ選択エリア -->
+      <div id="interactive-area" class="bg-slate-900 rounded-xl border border-slate-700 p-4 flex flex-col items-center justify-center relative min-h-[240px] overflow-hidden">
+        <!-- SVG車両イラスト -->
+        <div class="w-full max-w-md flex justify-center py-2">
+          <svg viewBox="0 0 500 200" class="w-full h-auto drop-shadow-md">
+            <!-- 車体ベース -->
+            <path d="M 80,130 L 120,90 L 340,90 L 400,130 L 440,130 C 451,130 460,139 460,150 L 460,165 C 460,173 453,180 445,180 L 420,180 C 411,180 404,173 404,165 L 404,150 L 96,150 L 96,165 C 96,173 89,180 81,180 L 55,180 C 47,180 40,173 40,165 L 40,150 C 40,139 49,130 60,130 Z" fill="#334155" stroke="#64748b" stroke-width="3"/>
+            <path d="M 140,90 L 180,45 L 310,45 L 360,90 Z" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+            <!-- フロントガラス -->
+            <path d="M 185,48 L 305,48 L 345,87 L 148,87 Z" fill="#475569" opacity="0.6"/>
+            <!-- タイヤ 1 (前) -->
+            <circle cx="100" cy="165" r="30" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
+            <circle cx="100" cy="165" r="12" fill="#475569"/>
+            <!-- タイヤ 2 (後) -->
+            <circle cx="400" cy="165" r="30" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
+            <circle cx="400" cy="165" r="12" fill="#475569"/>
+            <!-- ヘッドライト -->
+            <path d="M 60,133 L 75,133 L 75,145 L 60,145 Z" fill="#fbbf24"/>
+          </svg>
+        </div>
+
+        <div class="text-xs text-slate-400 mb-3 text-center">以下の4つの部位から、矛盾や不具合がある箇所を選択してください</div>
+
+        <!-- 4大部位選択ボタン -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 w-full">
+          <button onclick="app.checkAnswer('engine')" class="part-btn group bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-amber-500 p-3 rounded-xl transition flex flex-col items-center text-center shadow">
+            <span class="text-amber-500 text-lg mb-1 group-hover:scale-110 transition"><i class="fa-solid fa-gears"></i></span>
+            <span class="text-xs font-bold text-slate-200">エンジンルーム</span>
+          </button>
+          <button onclick="app.checkAnswer('tire')" class="part-btn group bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-amber-500 p-3 rounded-xl transition flex flex-col items-center text-center shadow">
+            <span class="text-amber-500 text-lg mb-1 group-hover:scale-110 transition"><i class="fa-solid fa-circle-dot"></i></span>
+            <span class="text-xs font-bold text-slate-200">タイヤ・足回り</span>
+          </button>
+          <button onclick="app.checkAnswer('interior')" class="part-btn group bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-amber-500 p-3 rounded-xl transition flex flex-col items-center text-center shadow">
+            <span class="text-amber-500 text-lg mb-1 group-hover:scale-110 transition"><i class="fa-solid fa-chair"></i></span>
+            <span class="text-xs font-bold text-slate-200">内装・メーター</span>
+          </button>
+          <button onclick="app.checkAnswer('document')" class="part-btn group bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-amber-500 p-3 rounded-xl transition flex flex-col items-center text-center shadow">
+            <span class="text-amber-500 text-lg mb-1 group-hover:scale-110 transition"><i class="fa-solid fa-file-lines"></i></span>
+            <span class="text-xs font-bold text-slate-200">書類・記録簿</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. リザルト画面 -->
+    <div id="screen-result" class="w-full bg-slate-800 border border-slate-700 rounded-2xl p-6 md:p-8 shadow-2xl hidden space-y-6 text-center">
+      <div id="result-badge-icon" class="inline-flex p-4 bg-slate-900 rounded-full border border-amber-500/40 text-amber-500 text-4xl shadow-lg">
+        <i class="fa-solid fa-award"></i>
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-2xl md:text-3xl font-black text-slate-100">査定ミッション完了！</h2>
+        <p class="text-slate-300 text-sm" id="result-rank-title">あなたの目利きランク：上級中古車査定士</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 max-w-md mx-auto bg-slate-900 p-4 rounded-xl border border-slate-700">
+        <div>
+          <div class="text-xs text-slate-400">最終獲得スコア</div>
+          <div id="result-final-score" class="text-2xl font-black text-amber-500">0 pts</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">正解数</div>
+          <div id="result-correct-count" class="text-2xl font-black text-emerald-400">0 / 10</div>
+        </div>
+      </div>
+
+      <!-- 不具合シナリオの解説リスト -->
+      <div class="space-y-3 text-left max-w-2xl mx-auto">
+        <h3 class="text-sm font-bold text-slate-300 flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-list text-amber-500"></i> 今回出題された不具合・改ざんシナリオの解説
+        </h3>
+        <div id="result-scenario-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <!-- 動的生成 -->
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-3 justify-center pt-2">
+        <button onclick="app.restartGame()" class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i> もう一度挑戦する
+        </button>
+        <button onclick="app.shareScore()" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-share-nodes"></i> スコアを保存・共有
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-slate-800 border-t border-slate-700 py-3 text-center text-xs text-slate-400">
+    &copy; 2026 LEGRA 中古車目利きマスター - 個人売買トラブル回避シミュレーター
+  </footer>
+
+  <!-- アプリケーションロジック -->
+  <script>
+    // 1. 実用データセット定義（全20件のシナリオデータ）
+    const STAGE_DATABASE = [
+      {
+        id: 1,
+        part: "engine",
+        title: "オイルフィラーキャップ裏の白い乳化",
+        description: "エンジンオイルのキャップ裏にマヨネーズ状の白い液体が付着している。冷却水がオイルに混入している兆候。",
+        explanation: "ヘッドガスケットの抜けやシリンダーブロックのクラックなど、致命的なエンジントラブルを示す典型的な証拠です。"
+      },
+      {
+        id: 2,
+        part: "tire",
+        title: "製造年週が5年前のタイヤ装着",
+        description: "溝は一見残っているが、タイヤ側面の刻印（4桁の製造年週）が5年以上前のものでゴムに細かいヒビ割れがある。",
+        explanation: "ゴムの経年劣化によりグリップ力が著しく低下しており、高速走行時のバースト（破裂）危険性が非常に高い状態です。"
+      },
+      {
+        id: 3,
+        part: "interior",
+        title: "ペダルゴムの摩耗と走行距離の大きな乖離",
+        description: "メーターの走行距離は「3万km」と非常に少ないが、アクセル・ブレーキペダルのゴムがすり減って地金が見えている。",
+        explanation: "メーター戻し（改ざん）が行われている可能性が極めて高く、実際の走行距離は10万km以上走っている車体です。"
+      },
+      {
+        id: 4,
+        part: "document",
+        title: "車検証の所有者氏名と売主の身分証の不一致",
+        description: "車検証の「所有者の氏名または名称」が大手リース会社や別名義のままで、売主が本人確認書類と一致しない。",
+        explanation: "勝手に他人の車を勝手に売りに出す無断売買（またはローン残債が残るトラブル車両）の可能性があり、名義変更ができません。"
+      },
+      {
+        id: 5,
+        part: "engine",
+        title: "冷却水リザーバータンクへのオイル混入",
+        description: "エンジンルーム内の冷却水（クーラント）タンクを覗くと、赤や緑の水の中に黒いオイルが浮遊している。",
+        explanation: "エンジン内部のオイルクーラー破損やヘッドガスケットの破損により、オイルと冷却水が混ざり合う重大な故障です。"
+      },
+      {
+        id: 6,
+        part: "tire",
+        title: "外側だけ極端に削れた偏摩耗",
+        description: "4本のうち前輪の左右で、トレッド面の外側だけが極端にツルツルにすり減っている。",
+        explanation: "足回りのアライメントが大きく狂っているか、過去に大きな事故（修復歴）を受けてフレームが歪んでいる可能性があります。"
+      },
+      {
+        id: 7,
+        part: "interior",
+        title: "ステアリングのテカリ・スレと低走行の矛盾",
+        description: "ハンドル全体に強いテカリと革のスレがあるのに、メーター表示は「1.5万km」と不自然に綺麗。",
+        explanation: "ステアリングは手の触れる頻度が最も高いため、10万km以上の使用感が出る部位です。メーター改ざんの証拠となります。"
+      },
+      {
+        id: 8,
+        part: "document",
+        title: "自賠責保険証明書の期間切れ・改ざん痕",
+        description: "提示された自賠責保険証明書の有効期限の日付部分に、修正液や不自然な上書きの跡がある。",
+        explanation: "車検切れや無保険状態を隠すための書類偽造にあたり、公道走行不能な違法車両を売りつけられる詐欺リスクがあります。"
+      },
+      {
+        id: 9,
+        part: "engine",
+        title: "バッテリー端子周辺の激しい粉吹き",
+        description: "バッテリーのプラスマイナス端子に白い結晶状の粉が大量に吹いており、固定ステーもサビている。",
+        explanation: "電気系統のメンテナンスが長期間放置されており、突然のエンジン始動不良やオルタネーター故障を引き起こします。"
+      },
+      {
+        id: 10,
+        part: "tire",
+        title: "残り溝がスリップサイン露出寸前のタイヤ",
+        description: "タイヤの溝の間にある盛り上がり（スリップサイン）とトレッド面がほぼ同じ高さになっている。",
+        explanation: "保安基準不適合であり、雨天時のハイドロプレーニング現象など重大なスリップ事故に直結する危険な状態です。"
+      },
+      {
+        id: 11,
+        part: "interior",
+        title: "シートベルトの製造年月日が車検証より新しい",
+        description: "シートベルトの根元にあるタグの製造年が、車の初度登録年よりも2年後になっている。",
+        explanation: "側面衝突などの大きな事故によりエアバッグが展開し、シートベルトごと新品に交換された「修復歴隠し」の確証です。"
+      },
+      {
+        id: 12,
+        part: "document",
+        title: "整備記録簿のディーラー印が全て同じコピー",
+        description: "過去の点検整備記録簿に押されている各ディーラーのハンコが、すべてカラーコピーのような質感。",
+        explanation: "記録簿を偽造して「ディーラー整備済み」に見せかける詐欺手法です。実際のメンテナンス履歴は一切不明となります。"
+      },
+      {
+        id: 13,
+        part: "engine",
+        title: "エアコンコンプレッサーからの金属異音",
+        description: "エンジン始動中にエアコンをONにすると、エンジンルームから「シャー」という高い金属摩擦音が響く。",
+        explanation: "エアコンコンプレッサー内部の焼き付きが始まっており、修理には10万円以上の高額な費用が発生するリスクがあります。"
+      },
+      {
+        id: 14,
+        part: "tire",
+        title: "4本のタイヤ銘柄がすべてバラバラ",
+        description: "右前、左前、左右後でメーカーやパターンの異なる安価な中古タイヤが寄せ集めで装着されている。",
+        explanation: "前のオーナーがコストを極限までケチってメンテナンスを怠っていた証拠であり、走行安定性や制動性能に悪影響を与えます。"
+      },
+      {
+        id: 15,
+        part: "interior",
+        title: "ダッシュボードの不自然なビス留めと素人配線",
+        description: "センターコンソール周辺にドリルで開けられたようなビス穴があり、社外配線が剥き出しになっている。",
+        explanation: "ずさんな電装系DIYカスタムが行われており、漏電によるショートや原因不明のバッテリー上がりを引き起こす温床です。"
+      },
+      {
+        id: 16,
+        part: "document",
+        title: "リサイクル料金預託証明書の欠品",
+        description: "購入時に「リサイクル券がないので別途支払ってほしい」と自動車税とは別に現金請求される。",
+        explanation: "リサイクル料金は車両価格に含まれているのが一般的です。二重請求や、廃車時の費用トラブルに巻き込まれる原因になります。"
+      },
+      {
+        id: 17,
+        part: "engine",
+        title: "タイミングベルト交換ステッカーの手書き文字",
+        description: "エンジンルーム内のステッカーに「〇万km時交換」とボールペンで手書きされ、業者の印鑑がない。",
+        explanation: "実際には交換されておらず、偽の交換履歴を装って高額なメンテ費用を免れようとした偽装工作の可能性が高いです。"
+      },
+      {
+        id: 18,
+        part: "tire",
+        title: "ホイール内側のクラックと歪み",
+        description: "タイヤを外したホイールの内側リム部分に、大きな衝撃を受けたような歪みとクラック（割れ）がある。",
+        explanation: "縁石への猛烈なヒットや事故車である証拠であり、高速走行中にエア漏れやホイール破損を起こす大変危険な状態です。"
+      },
+      {
+        id: 19,
+        part: "interior",
+        title: "フロアマット下の錆と泥汚れ・水没痕",
+        description: "運転席・助手席のフロアマットをめくると、鉄板部分に大量の錆と独特のカビ臭・泥汚れが残っている。",
+        explanation: "豪雨や台風による「水没車（災害車）」を隠して販売しているケースであり、後々電装系が総崩れになる致命傷です。"
+      },
+      {
+        id: 20,
+        part: "document",
+        title: "点検整備記録簿のページが途中から破り取られている",
+        description: "記録簿の特定の年式部分だけがカッター等できれいに切り取られており、過去の履歴が確認できない。",
+        explanation: "重大な故障履歴や過走行、メーター交換の事実が記載されていたページを隠すための悪質な証拠隠滅工作です。"
+      }
+    ];
+
+    // 2. localStorage 管理モジュール
+    const StorageManager = {
+      PREFIX: "used_car_master_",
+      
+      getHighScore() {
+        try {
+          const val = localStorage.getItem(this.PREFIX + "high_score");
+          return val ? parseInt(val, 10) : 0;
+        } catch (e) {
+          console.error("Storage read error:", e);
+          return 0;
+        }
+      },
+
+      setHighScore(score) {
+        try {
+          const current = this.getHighScore();
+          if (score > current) {
+            localStorage.setItem(this.PREFIX + "high_score", score.toString());
+            return true;
+          }
+        } catch (e) {
+          console.error("Storage write error:", e);
+        }
+        return false;
+      },
+
+      getPlayCount() {
+        try {
+          const val = localStorage.getItem(this.PREFIX + "play_count");
+          return val ? parseInt(val, 10) : 0;
+        } catch (e) {
+          return 0;
+        }
+      },
+
+      incrementPlayCount() {
+        try {
+          const count = this.getPlayCount() + 1;
+          localStorage.setItem(this.PREFIX + "play_count", count.toString());
+          return count;
+        } catch (e) {
+          return 0;
+        }
+      },
+
+      saveHistory(historyData) {
+        try {
+          const history = this.getHistory();
+          history.unshift(historyData);
+          if (history.length > 10) history.pop();
+          localStorage.setItem(this.PREFIX + "history", JSON.stringify(history));
+        } catch (e) {
+          console.error("History save error:", e);
+        }
+      },
+
+      getHistory() {
+        try {
+          const val = localStorage.getItem(this.PREFIX + "history");
+          return val ? JSON.parse(val) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+    };
+
+    // 3. Web Audio API サウンド合成モジュール
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+      }
+      playCorrect() {
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(880.00, now + 0.1); // A5
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } catch (e) {}
+      }
+      playError() {
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.setValueAtTime(100, now + 0.15);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } catch (e) {}
+      }
+      playTick() {
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } catch (e) {}
+      }
+    }
+
+    // 4. ゲームコントローラー
+    class CarMasterGame {
+      constructor() {
+        this.sound = new SoundManager();
+        this.currentStages = [];
+        this.currentIndex = 0;
+        this.score = 0;
+        this.correctCount = 0;
+        this.timer = 25;
+        this.timerInterval = null;
+        this.isAnswering = false;
+
+        this.initUI();
+      }
+
+      initUI() {
+        this.updateHeaderStats();
+
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+          this.startGame();
+        });
+      }
+
+      updateHeaderStats() {
+        document.getElementById('header-highscore').textContent = StorageManager.getHighScore() + " pts";
+        document.getElementById('header-playcount').textContent = StorageManager.getPlayCount() + "回";
+      }
+
+      startGame() {
+        StorageManager.incrementPlayCount();
+        this.updateHeaderStats();
+
+        // 20件からランダムに10問を抽出
+        const shuffled = [...STAGE_DATABASE].sort(() => 0.5 - Math.random());
+        this.currentStages = shuffled.slice(0, 10);
+        this.currentIndex = 0;
+        this.score = 0;
+        this.correctCount = 0;
+
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-result').classList.add('hidden');
+        document.getElementById('screen-game').classList.remove('hidden');
+
+        this.loadStage();
+      }
+
+      loadStage() {
+        if (this.currentIndex >= this.currentStages.length) {
+          this.endGame();
+          return;
+        }
+
+        this.isAnswering = false;
+        const stage = this.currentStages[this.currentIndex];
+
+        // UI反映
+        document.getElementById('game-stage-badge').textContent = `ステージ ${this.currentIndex + 1}/10`;
+        
+        const partNames = {
+          engine: "エンジンルーム",
+          tire: "タイヤ・足回り",
+          interior: "内装・メーター",
+          document: "書類・記録簿"
+        };
+        document.getElementById('game-category-label').textContent = `調査部位：${partNames[stage.part]}`;
+        document.getElementById('game-question-text').textContent = stage.description;
+        document.getElementById('game-score-display').textContent = this.score;
+
+        // タイマーリセット (25秒)
+        this.timer = 25;
+        document.getElementById('game-timer-display').textContent = this.timer;
+        const timerContainer = document.getElementById('timer-container');
+        timerContainer.classList.remove('text-red-500', 'animate-bounce');
+        timerContainer.classList.add('text-emerald-400');
+
+        if (this.timerInterval) clearInterval(this.timerInterval);
+
+        this.timerInterval = setInterval(() => {
+          this.timer--;
+          document.getElementById('game-timer-display').textContent = this.timer;
+
+          if (this.timer <= 5 && this.timer > 0) {
+            this.sound.playTick();
+            timerContainer.classList.remove('text-emerald-400');
+            timerContainer.classList.add('text-red-500', 'animate-bounce');
+          }
+
+          if (this.timer <= 0) {
+            clearInterval(this.timerInterval);
+            this.handleTimeout();
+          }
+        }, 1000);
+      }
+
+      handleTimeout() {
+        if (this.isAnswering) return;
+        this.isAnswering = true;
+        this.sound.playError();
+
+        const interactiveArea = document.getElementById('interactive-area');
+        interactiveArea.classList.add('animate-shake', 'animate-flash-error');
+
+        setTimeout(() => {
+          interactiveArea.classList.remove('animate-shake', 'animate-flash-error');
+          this.currentIndex++;
+          this.loadStage();
+        }, 1000);
+      }
+
+      checkAnswer(selectedPart) {
+        if (this.isAnswering) return;
+        this.isAnswering = true;
+        clearInterval(this.timerInterval);
+
+        const stage = this.currentStages[this.currentIndex];
+        const interactiveArea = document.getElementById('interactive-area');
+
+        if (selectedPart === stage.part) {
+          // 正解
+          this.sound.playCorrect();
+          this.correctCount++;
+          // 残り時間に応じたボーナススコア加算
+          const timeBonus = this.timer * 15;
+          const gained = 100 + timeBonus;
+          this.score += gained;
+          document.getElementById('game-score-display').textContent = this.score;
+
+          interactiveArea.classList.add('animate-flash-success');
+          setTimeout(() => {
+            interactiveArea.classList.remove('animate-flash-success');
+            this.currentIndex++;
+            this.loadStage();
+          }, 900);
+        } else {
+          // 不正解
+          this.sound.playError();
+          interactiveArea.classList.add('animate-shake', 'animate-flash-error');
+          setTimeout(() => {
+            interactiveArea.classList.remove('animate-shake', 'animate-flash-error');
+            this.currentIndex++;
+            this.loadStage();
+          }, 1000);
+        }
+      }
+
+      endGame() {
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-result').classList.remove('hidden');
+
+        // ハイスコア更新判定
+        const isNewRecord = StorageManager.setHighScore(this.score);
+        StorageManager.saveHistory({
+          date: new Date().toLocaleDateString(),
+          score: this.score,
+          correct: this.correctCount
+        });
+
+        this.updateHeaderStats();
+
+        // リザルト表示
+        document.getElementById('result-final-score').textContent = this.score + " pts";
+        document.getElementById('result-correct-count').textContent = `${this.correctCount} / 10`;
+
+        let rankTitle = "見習い査定士";
+        if (this.score >= 2500) rankTitle = "伝説の特級中古車鑑定マスター";
+        else if (this.score >= 1800) rankTitle = "上級中古車査定士";
+        else if (this.score >= 1000) rankTitle = "中級カーセーフティーアドバイザー";
+        
+        document.getElementById('result-rank-title').textContent = `あなたの目利きランク：${rankTitle} ${isNewRecord ? '（🎉ハイスコア更新！）' : ''}`;
+
+        // シナリオ解説リスト描画
+        const listContainer = document.getElementById('result-scenario-list');
+        listContainer.innerHTML = '';
+        this.currentStages.forEach((st, idx) => {
+          const div = document.createElement('div');
+          div.className = "bg-slate-900 p-3 rounded-lg border border-slate-700 text-xs space-y-1";
+          div.innerHTML = `
+            <div class="font-bold text-amber-400 flex items-center justify-between">
+              <span>Q${idx + 1}. ${st.title}</span>
+              <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">部位: ${st.part}</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">${st.explanation}</p>
+          `;
+          listContainer.appendChild(div);
+        });
+      }
+
+      restartGame() {
+        this.startGame();
+      }
+
+      shareScore() {
+        const text = `中古車目利きマスターでスコア「${this.score} pts」を達成しました！個人売買のトラブルを防ぐ目利きスキルを鍛えました。`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => {
+            alert("スコア結果をクリップボードにコピーしました！SNS等でシェアできます。");
+          }).catch(() => {
+            alert(text);
+          });
+        } else {
+          alert(text);
+        }
+      }
+    }
+
+    // アプリケーション起動
+    const app = new CarMasterGame();
+  </script>
+</body>
+</html>
