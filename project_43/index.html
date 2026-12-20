@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英単語コンテキスト・スラッシュアタック</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="[link removed]"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            legra_bg: '#0f172a',    /* bg-slate-900 */
+            legra_card: '#1e293b',  /* bg-slate-800 */
+            legra_primary: '#4f46e5', /* indigo-600 */
+            legra_secondary: '#34d399', /* emerald-400 */
+            legra_text: '#f1f5f9'   /* text-slate-100 */
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="[link removed]">
+  <link rel="preconnect" href="[link removed]" crossorigin>
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    @keyframes legra_shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    @keyframes legra_pulse_green {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 15px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    @keyframes legra_bounce_scale {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .legra_anim_shake {
+      animation: legra_shake 0.4s ease-in-out;
+    }
+    .legra_anim_pulse_green {
+      animation: legra_pulse_green 0.6s ease-out;
+    }
+    .legra_anim_bounce {
+      animation: legra_bounce_scale 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-legra_bg text-legra_text font-sans min-h-screen flex flex-col justify-between selection:bg-legra_primary selection:text-white">
+
+  <!-- ヘッダーパネル -->
+  <header class="w-full bg-legra_card border-b border-slate-700 px-4 py-3 shadow-md">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center shadow-inner text-white font-mono font-bold text-lg">
+          <i class="fa-solid fa-bolt-lightning"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base md:text-lg tracking-wide text-slate-100 flex items-center gap-2">
+            英単語コンテキスト・スラッシュアタック
+          </h1>
+          <p class="text-xs text-slate-400 font-mono">Context Slash Attack v2.4</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4 text-sm font-mono">
+        <div class="bg-slate-900 px-3 py-1.5 rounded-md border border-slate-700 flex items-center space-x-2">
+          <i class="fa-solid fa-trophy text-amber-400"></i>
+          <span class="text-slate-400 text-xs">HI:</span>
+          <span id="legra_headerHighScore" class="font-bold text-slate-200">0</span>
+        </div>
+        <div class="bg-slate-900 px-3 py-1.5 rounded-md border border-slate-700 hidden sm:flex items-center space-x-2">
+          <i class="fa-solid fa-fire text-orange-500"></i>
+          <span class="text-slate-400 text-xs">連続:</span>
+          <span id="legra_headerStreak" class="font-bold text-slate-200">1日</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインビューポートコンテナ -->
+  <main class="flex-grow flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-legra_card border border-slate-700 rounded-2xl shadow-2xl overflow-hidden relative">
+
+      <!-- 1. スタート画面 -->
+      <div id="legra_startScreen" class="p-6 md:p-10 flex flex-col items-center text-center space-y-6">
+        <div class="w-20 h-20 bg-indigo-600/20 border-2 border-indigo-500 rounded-2xl flex items-center justify-center text-indigo-400 text-3xl shadow-lg mb-2">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div class="space-y-3">
+          <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">文脈から単語を瞬時に見抜け！</h2>
+          <p class="text-slate-300 text-sm md:text-base max-w-lg mx-auto leading-relaxed">
+            ビジネスパーソン向け洋書やニュースから抜粋されたリアルな英文。限られた時間の中で、未知のターゲット語句の意味を文脈からダイレクトに推測せよ。
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 w-full max-w-md text-xs font-mono py-2">
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+            <div class="text-indigo-400 font-bold text-sm">制限時間</div>
+            <div class="text-slate-300 mt-1">60秒間</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+            <div class="text-emerald-400 font-bold text-sm">コンボ</div>
+            <div class="text-slate-300 mt-1">連続正解で加速</div>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+            <div class="text-amber-400 font-bold text-sm">問題数</div>
+            <div class="text-slate-300 mt-1">全30問プール</div>
+          </div>
+        </div>
+        <button id="legra_startButton" class="w-full max-w-md bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center space-x-3 text-lg font-mono">
+          <span>ゲームスタート</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- 2. ゲームプレイ画面 -->
+      <div id="legra_gameScreen" class="hidden p-6 md:p-8 flex flex-col space-y-6">
+        <!-- ステータスバー -->
+        <div class="flex items-center justify-between bg-slate-900/90 px-4 py-3 rounded-xl border border-slate-700 font-mono text-sm">
+          <div class="flex items-center space-x-2">
+            <span class="text-slate-400">残り時間:</span>
+            <span id="legra_timerText" class="font-bold text-amber-400 text-lg">60</span><span class="text-xs text-slate-400">秒</span>
+          </div>
+          <div class="flex items-center space-x-4">
+            <div><span class="text-slate-400 text-xs">スコア:</span> <span id="legra_scoreText" class="font-bold text-indigo-400 text-lg">0</span></div>
+            <div><span class="text-slate-400 text-xs">コンボ:</span> <span id="legra_comboText" class="font-bold text-emerald-400 text-lg">0x</span></div>
+          </div>
+        </div>
+
+        <!-- タイムプログレスバー -->
+        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-700">
+          <div id="legra_timerBar" class="bg-indigo-500 h-full w-full transition-all duration-300"></div>
+        </div>
+
+        <!-- 英文およびターゲット語句表示エリア -->
+        <div id="legra_cardContainer" class="bg-slate-900/70 border border-slate-700 p-6 rounded-2xl shadow-inner relative flex flex-col space-y-4">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+            <span id="legra_questionCountBadge" class="bg-indigo-600/30 text-indigo-300 px-2.5 py-1 rounded border border-indigo-500/40">Question 1 / 30</span>
+            <span class="text-emerald-400"><i class="fa-solid fa-crosshairs mr-1"></i>文脈推測ミッション</span>
+          </div>
+          <div id="legra_sentenceBox" class="text-base md:text-lg font-medium text-slate-100 leading-relaxed font-sans min-h-[4rem] flex items-center">
+            <!-- 英文がここに動的挿入されます -->
+          </div>
+          <div class="bg-slate-800/90 px-4 py-3 rounded-lg border border-slate-700 flex items-center justify-between">
+            <span class="text-xs text-slate-400 font-mono uppercase tracking-wider">ターゲット単語:</span>
+            <span id="legra_targetWordDisplay" class="font-mono font-bold text-indigo-400 text-lg tracking-wide">--</span>
+          </div>
+        </div>
+
+        <!-- 4択の選択肢ボタン群 -->
+        <div id="legra_optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- 選択肢がここに動的生成されます -->
+        </div>
+      </div>
+
+      <!-- 3. ゲームオーバー / リザルト画面 -->
+      <div id="legra_gameOverScreen" class="hidden p-6 md:p-10 flex flex-col items-center text-center space-y-6">
+        <div class="w-20 h-20 bg-emerald-500/20 border-2 border-emerald-400 rounded-2xl flex items-center justify-center text-emerald-400 text-3xl shadow-lg mb-1">
+          <i class="fa-solid fa-flag-checkered"></i>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white">タイムアップ！お疲れ様でした</h2>
+          <p id="legra_newRecordBadge" class="hidden text-amber-400 font-mono text-sm font-bold bg-amber-400/10 py-1 px-3 rounded-full border border-amber-400/30 inline-block">
+            <i class="fa-solid fa-crown mr-1"></i>ハイスコア更新！
+          </p>
+        </div>
+
+        <!-- スコア集計カード -->
+        <div class="grid grid-cols-3 gap-3 w-full max-w-md font-mono">
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+            <div class="text-slate-400 text-xs">最終スコア</div>
+            <div id="legra_resultScore" class="text-indigo-400 text-xl md:text-2xl font-bold mt-1">0</div>
+          </div>
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+            <div class="text-slate-400 text-xs">正解数</div>
+            <div id="legra_resultCorrectCount" class="text-emerald-400 text-xl md:text-2xl font-bold mt-1">0問</div>
+          </div>
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+            <div class="text-slate-400 text-xs">ハイスコア</div>
+            <div id="legra_resultHighScore" class="text-amber-400 text-xl md:text-2xl font-bold mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- アクションボタン群 -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full max-w-md">
+          <button id="legra_shareButton" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3.5 px-4 rounded-xl shadow transition flex items-center justify-center space-x-2 font-mono text-sm">
+            <i class="fa-brands fa-x-twitter"></i>
+            <span>結果をシェア</span>
+          </button>
+          <button id="legra_retryButton" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 px-4 rounded-xl shadow transition flex items-center justify-center space-x-2 font-mono text-sm">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>もう一度プレイ</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- フッター -->
+  <footer class="w-full text-center py-4 text-xs text-slate-500 font-mono border-t border-slate-800">
+    &copy; 2026 LEGRA Context Slash Attack. All rights reserved.
+  </footer>
+
+  <script>
+    /* ==========================================================
+       1. 実用データセット定義 (30問)
+       ========================================================== */
+    const legra_questionsData = [
+      {
+        id: 1,
+        sentence: "The sudden shift in market dynamics required a pragmatic approach to mitigate financial risk.",
+        targetWord: "pragmatic",
+        meaning: "実用的な、現実的な",
+        options: ["実用的な、現実的な", "理論的な、空想的な", "一時的な、急激な", "楽観的な、気楽な"],
+        correctIndex: 0
+      },
+      {
+        id: 2,
+        sentence: "Her meticulous attention to detail ensured that no errors slipped into the final audit report.",
+        targetWord: "meticulous",
+        meaning: "細心の、非常にきめ細かい",
+        options: ["大雑把な、粗雑な", "細心の、非常にきめ細かい", "速い、迅速な", "批判的な、厳格な"],
+        correctIndex: 1
+      },
+      {
+        id: 3,
+        sentence: "The CEO's visionary keynote speech galvanized the entire team to tackle the ambitious project.",
+        targetWord: "galvanized",
+        meaning: "活気づけた、刺激して奮起させた",
+        options: ["落胆させた、失望させた", "混乱させた、当惑させた", "活気づけた、刺激して奮起させた", "遅延させた、停滞させた"],
+        correctIndex: 2
+      },
+      {
+        id: 4,
+        sentence: "To remain competitive, the enterprise must embrace innovative technology without hesitation.",
+        targetWord: "enterprise",
+        meaning: "企業、事業組織",
+        options: ["個人事業主", "企業、事業組織", "政府機関", "非営利団体"],
+        correctIndex: 1
+      },
+      {
+        id: 5,
+        sentence: "The ambiguous guidelines caused widespread confusion among the remote development staff.",
+        targetWord: "ambiguous",
+        meaning: "曖昧な、多義的な",
+        options: ["明確な、はっきりした", "詳細な、網羅的な", "曖昧な、多義的な", "厳格な、不可避な"],
+        correctIndex: 2
+      },
+      {
+        id: 6,
+        sentence: "We need to corroborate these sales figures with independent financial statements before submission.",
+        targetWord: "corroborate",
+        meaning: "裏付ける、確証する",
+        options: ["反論する、否定する", "裏付ける、確証する", "変更する、修正する", "隠蔽する、秘匿する"],
+        correctIndex: 1
+      },
+      {
+        id: 7,
+        sentence: "The obsolete software system was replaced with a modern cloud-native architecture last month.",
+        targetWord: "obsolete",
+        meaning: "時代遅れの、すたれた",
+        options: ["最先端の、革新的な", "効率的な、迅速な", "高価な、豪華な", "時代遅れの、すたれた"],
+        correctIndex: 3
+      },
+      {
+        id: 8,
+        sentence: "A robust security infrastructure is vital to protect proprietary client data from cyber threats.",
+        targetWord: "robust",
+        meaning: "頑健な、強固な",
+        options: ["脆弱な、不安定な", "頑健な、強固な", "複雑な、難解な", "一時的な、簡素な"],
+        correctIndex: 1
+      },
+      {
+        id: 9,
+        sentence: "His succinct explanation of the complex algorithm saved valuable time during the board meeting.",
+        targetWord: "succinct",
+        meaning: "簡潔な、要を得た",
+        options: ["冗長な、長い", "抽象的な、曖昧な", "簡潔な、要を得た", "専門的な、難解な"],
+        correctIndex: 2
+      },
+      {
+        id: 10,
+        sentence: "The startup managed to thrive despite the fierce competition in the global fintech sector.",
+        targetWord: "thrive",
+        meaning: "繁栄する、成功して成長する",
+        options: ["破綻する、衰退する", "繁栄する、成功して成長する", "停滞する、足踏みする", "買収される、統合される"],
+        correctIndex: 1
+      },
+      {
+        id: 11,
+        sentence: "Constructive feedback from senior managers is essential for continuous professional growth.",
+        targetWord: "constructive",
+        meaning: "建設的な、有益な",
+        options: ["破壊的な、有害な", "建設的な、有益な", "個人的な、主観的な", "表面的な、形式的な"],
+        correctIndex: 1
+      },
+      {
+        id: 12,
+        sentence: "The board of directors scrutinized the quarterly budget allocation to eliminate unnecessary expenses.",
+        targetWord: "scrutinized",
+        meaning: "詳細に調べ上げた、吟味した",
+        options: ["ざっと見渡した", "承認した、許可した", "詳細に調べ上げた、吟味した", "無視した、見逃した"],
+        correctIndex: 2
+      },
+      {
+        id: 13,
+        sentence: "Implementing automated testing can significantly curtail the time required for software releases.",
+        targetWord: "curtail",
+        meaning: "削減する、短縮する、縮小する",
+        options: ["削減する、短縮する、縮小する", "拡大する、延長する", "複雑化する", "維持する、保持する"],
+        correctIndex: 0
+      },
+      {
+        id: 14,
+        sentence: "She demonstrated exemplary leadership during the difficult organizational restructure.",
+        targetWord: "exemplary",
+        meaning: "模範的な、見本となる",
+        options: ["問題のある、不適切な", "模範的な、見本となる", "一時的な、突発的な", "中立的な、消極的な"],
+        correctIndex: 1
+      },
+      {
+        id: 15,
+        sentence: "Diversifying our investment portfolio helps mitigate potential losses during market downturns.",
+        targetWord: "mitigate",
+        meaning: "和らげる、軽減する",
+        options: ["増大させる、悪化させる", "和らげる、軽減する", "無視する、放置する", "予測する、予見する"],
+        correctIndex: 1
+      },
+      {
+        id: 16,
+        sentence: "The consultant advocated a radical overhaul of the legacy supply chain management process.",
+        targetWord: "advocated",
+        meaning: "推奨した、支持した",
+        options: ["批判した、反対した", "推奨した、支持した", "秘密にした", "先送りした"],
+        correctIndex: 1
+      },
+      {
+        id: 17,
+        sentence: "Transparent communication builds enduring trust between executive leadership and frontline employees.",
+        targetWord: "enduring",
+        meaning: "永続的な、長続きする",
+        options: ["一時的な、束の間の", "不安定な、揺らぎやすい", "永続的な、長続きする", "表面的な、見せかけの"],
+        correctIndex: 2
+      },
+      {
+        id: 18,
+        sentence: "We must deliberate on all potential risks before signing the international partnership agreement.",
+        targetWord: "deliberate",
+        meaning: "熟考する、慎重に討議する",
+        options: ["即座に決定する", "熟考する、慎重に討議する", "放棄する、諦める", "楽観視する"],
+        correctIndex: 1
+      },
+      {
+        id: 19,
+        sentence: "An unprecedented surge in online orders overwhelmed our current logistics fulfillment capacity.",
+        targetWord: "unprecedented",
+        meaning: "前例のない、空前の",
+        options: ["日常的な、ありふれた", "予測通りの、計画的な", "前例のない、空前の", "わずかな、微小な"],
+        correctIndex: 2
+      },
+      {
+        id: 20,
+        sentence: "The facilitator encouraged every participant to share their perspectives during the brainstorming session.",
+        targetWord: "facilitator",
+        meaning: "ファシリテーター、進行役、促進者",
+        options: ["記録係、書記", "ファシリテーター、進行役、促進者", "最高経営責任者", "監査役、オブザーバー"],
+        correctIndex: 1
+      },
+      {
+        id: 21,
+        sentence: "Acquiring smaller tech firms is a strategic shortcut to accelerate product diversification.",
+        targetWord: "acquiring",
+        meaning: "買収すること、獲得すること",
+        options: ["売却すること、手放すこと", "外注すること、委託すること", "買収すること、獲得すること", "開発すること、創造すること"],
+        correctIndex: 2
+      },
+      {
+        id: 22,
+        sentence: "The stagnant economic conditions forced many retail businesses to restructure their operations.",
+        targetWord: "stagnant",
+        meaning: "停滞した、不活発な",
+        options: ["急成長している、活発な", "停滞した、不活発な", "国際的な、グローバルな", "規制された、統制された"],
+        correctIndex: 1
+      },
+      {
+        id: 23,
+        sentence: "A comprehensive review of the codebase revealed several critical security vulnerabilities.",
+        targetWord: "comprehensive",
+        meaning: "包括的な、総合的な",
+        options: ["部分的な、限定的な", "包括的な、総合的な", "表面的な、簡単な", "一時的な、応急的な"],
+        correctIndex: 1
+      },
+      {
+        id: 24,
+        sentence: "Her pragmatic negotiation skills enabled the team to close the lucrative deal successfully.",
+        targetWord: "lucrative",
+        meaning: "利益の上がる、儲かる",
+        options: ["赤字の、不採算の", "利益の上がる、儲かる", "リスクの高い、危険な", "複雑な、厄介な"],
+        correctIndex: 1
+      },
+      {
+        id: 25,
+        sentence: "The seamless integration of AI tools boosted overall office productivity by nearly forty percent.",
+        targetWord: "seamless",
+        meaning: "シームレスな、継ぎ目のない、スムーズな",
+        options: ["中断だらけの、分断された", "シームレスな、継ぎ目のない、スムーズな", "複雑怪奇な", "手動の、アナログな"],
+        correctIndex: 1
+      },
+      {
+        id: 26,
+        sentence: "We should prioritize tasks based on their immediate impact on customer satisfaction and retention.",
+        targetWord: "prioritize",
+        meaning: "優先順位をつける",
+        options: ["後回しにする", "先送りする", "分散させる", "優先順位をつける"],
+        correctIndex: 3
+      },
+      {
+        id: 27,
+        sentence: "The pivotal moment of the pitch occurred when the founder demonstrated the working prototype.",
+        targetWord: "pivotal",
+        meaning: "極めて重要な、旋回の要となる",
+        options: ["取るに足りない、些細な", "極めて重要な、旋回の要となる", "最初の、予備的な", "退屈な、単調な"],
+        correctIndex: 1
+      },
+      {
+        id: 28,
+        sentence: "Rigorous quality assurance protocols prevent defective hardware units from reaching customers.",
+        targetWord: "rigorous",
+        meaning: "厳格な、綿密な、厳しい",
+        options: ["緩い、いい加減な", "迅速な、簡単な", "厳格な、綿密な、厳しい", "高価な、贅沢な"],
+        correctIndex: 2
+      },
+      {
+        id: 29,
+        sentence: "Fostering an inclusive workplace culture encourages diverse talent to contribute innovative ideas.",
+        targetWord: "fostering",
+        meaning: "育成すること、促進すること",
+        options: ["阻害すること、排除すること", "育成すること、促進すること", "管理すること、統制すること", "評価すること、査定すること"],
+        correctIndex: 1
+      },
+      {
+        id: 30,
+        sentence: "The lucrative acquisition positioned the corporation as a dominant player in the digital media market.",
+        targetWord: "dominant",
+        meaning: "優勢な、支配的な、主要な",
+        options: ["劣勢な、従属的な", "優勢な、支配的な、主要な", "新興の、小規模な", "孤立した、独立した"],
+        correctIndex: 1
+      }
+    ];
+
+    /* ==========================================================
+       2. localStorage 管理モジュール
+       ========================================================== */
+    const legra_storage = {
+      prefix: 'legra_slash_attack_',
+      getHighScore() {
+        try {
+          const val = localStorage.getItem(this.prefix + 'high_score');
+          return val ? parseInt(val, 10) : 0;
+        } catch (e) {
+          return 0;
+        }
+      },
+      setHighScore(score) {
+        try {
+          localStorage.setItem(this.prefix + 'high_score', score.toString());
+        } catch (e) {}
+      },
+      getPlayCount() {
+        try {
+          const val = localStorage.getItem(this.prefix + 'play_count');
+          return val ? parseInt(val, 10) : 0;
+        } catch (e) {
+          return 0;
+        }
+      },
+      incrementPlayCount() {
+        try {
+          const count = this.getPlayCount() + 1;
+          localStorage.setItem(this.prefix + 'play_count', count.toString());
+        } catch (e) {}
+      },
+      getStreak() {
+        try {
+          const lastDate = localStorage.getItem(this.prefix + 'last_date');
+          const streakVal = localStorage.getItem(this.prefix + 'streak');
+          const todayStr = new Date().toISOString().slice(0, 10);
+          
+          if (!lastDate) {
+            localStorage.setItem(this.prefix + 'last_date', todayStr);
+            localStorage.setItem(this.prefix + 'streak', '1');
+            return 1;
+          }
+          
+          if (lastDate === todayStr) {
+            return streakVal ? parseInt(streakVal, 10) : 1;
+          } else {
+            const last = new Date(lastDate);
+            const today = new Date(todayStr);
+            const diffTime = Math.abs(today - last);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            let currentStreak = streakVal ? parseInt(streakVal, 10) : 1;
+            if (diffDays === 1) {
+              currentStreak += 1;
+            } else {
+              currentStreak = 1;
+            }
+            localStorage.setItem(this.prefix + 'last_date', todayStr);
+            localStorage.setItem(this.prefix + 'streak', currentStreak.toString());
+            return currentStreak;
+          }
+        } catch (e) {
+          return 1;
+        }
+      }
+    };
+
+    /* ==========================================================
+       3. Web Audio API サウンド合成モジュール
+       ========================================================== */
+    let legra_audioCtx = null;
+    function legra_initAudio() {
+      if (!legra_audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          legra_audioCtx = new AudioContext();
+        }
+      }
+    }
+
+    function legra_playSound(type) {
+      try {
+        legra_initAudio();
+        if (!legra_audioCtx) return;
+        if (legra_audioCtx.state === 'suspended') {
+          legra_audioCtx.resume();
+        }
+
+        const osc = legra_audioCtx.createOscillator();
+        const gain = legra_audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(legra_audioCtx.destination);
+
+        const now = legra_audioCtx.currentTime;
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(200, now + 0.05);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.setValueAtTime(120, now + 0.15);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'gameover') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.exponentialRampToValueAtTime(80, now + 0.6);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        }
+      } catch (e) {
+        // Audio error suppression
+      }
+    }
+
+    /* ==========================================================
+       4. ゲーム状態管理＆UIロジック
+       ========================================================== */
+    let legra_gameState = {
+      score: 0,
+      combo: 0,
+      correctCount: 0,
+      timeLeft: 60,
+      timerInterval: null,
+      currentQuestionIndex: 0,
+      shuffledQuestions: [],
+      isAnswerLocked: false
+    };
+
+    // DOM要素の取得
+    const legra_elHeaderHighScore = document.getElementById('legra_headerHighScore');
+    const legra_elHeaderStreak = document.getElementById('legra_headerStreak');
+    const legra_elStartScreen = document.getElementById('legra_startScreen');
+    const legra_elGameScreen = document.getElementById('legra_gameScreen');
+    const legra_elGameOverScreen = document.getElementById('legra_gameOverScreen');
+    const legra_elStartButton = document.getElementById('legra_startButton');
+    const legra_elTimerText = document.getElementById('legra_timerText');
+    const legra_elScoreText = document.getElementById('legra_scoreText');
+    const legra_elComboText = document.getElementById('legra_comboText');
+    const legra_elTimerBar = document.getElementById('legra_timerBar');
+    const legra_elQuestionCountBadge = document.getElementById('legra_questionCountBadge');
+    const legra_elSentenceBox = document.getElementById('legra_sentenceBox');
+    const legra_elTargetWordDisplay = document.getElementById('legra_targetWordDisplay');
+    const legra_elOptionsContainer = document.getElementById('legra_optionsContainer');
+    const legra_elResultScore = document.getElementById('legra_resultScore');
+    const legra_elResultCorrectCount = document.getElementById('legra_resultCorrectCount');
+    const legra_elResultHighScore = document.getElementById('legra_resultHighScore');
+    const legra_elNewRecordBadge = document.getElementById('legra_newRecordBadge');
+    const legra_elShareButton = document.getElementById('legra_shareButton');
+    const legra_elRetryButton = document.getElementById('legra_retryButton');
+
+    // 初期化時表示更新
+    function legra_initUI() {
+      legra_elHeaderHighScore.textContent = legra_storage.getHighScore();
+      legra_elHeaderStreak.textContent = legra_storage.getStreak() + '日';
+    }
+
+    // 配列シャッフル関数 (Fisher-Yates)
+    function legra_shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // ゲーム開始
+    function legra_startGame() {
+      legra_playSound('click');
+      legra_storage.incrementPlayCount();
+
+      legra_gameState.score = 0;
+      legra_gameState.combo = 0;
+      legra_gameState.correctCount = 0;
+      legra_gameState.timeLeft = 60;
+      legra_gameState.currentQuestionIndex = 0;
+      legra_gameState.shuffledQuestions = legra_shuffleArray(legra_questionsData);
+      legra_gameState.isAnswerLocked = false;
+
+      legra_elStartScreen.classList.add('hidden');
+      legra_elGameOverScreen.classList.add('hidden');
+      legra_elGameScreen.classList.remove('hidden');
+
+      legra_updateHUD();
+      legra_loadQuestion();
+
+      if (legra_gameState.timerInterval) clearInterval(legra_gameState.timerInterval);
+      legra_gameState.timerInterval = setInterval(() => {
+        legra_gameState.timeLeft--;
+        legra_updateHUD();
+
+        const percentage = (legra_gameState.timeLeft / 60) * 100;
+        legra_elTimerBar.style.width = percentage + '%';
+
+        if (legra_gameState.timeLeft <= 0) {
+          legra_endGame();
+        }
+      }, 1000);
+    }
+
+    // HUD更新
+    function legra_updateHUD() {
+      legra_elTimerText.textContent = legra_gameState.timeLeft;
+      legra_elScoreText.textContent = legra_gameState.score;
+      legra_elComboText.textContent = legra_gameState.combo + 'x';
+    }
+
+    // 問題の読み込みと描画
+    function legra_loadQuestion() {
+      legra_gameState.isAnswerLocked = false;
+      const qIndex = legra_gameState.currentQuestionIndex % legra_gameState.shuffledQuestions.length;
+      const currentQ = legra_gameState.shuffledQuestions[qIndex];
+
+      legra_elQuestionCountBadge.textContent = `Question ${legra_gameState.currentQuestionIndex + 1} / ${legra_gameState.shuffledQuestions.length}`;
+      legra_elTargetWordDisplay.textContent = currentQ.targetWord;
+
+      // 英文中のターゲット語句をハイライト風に太字表示
+      const highlightedSentence = currentQ.sentence.replace(
+        new RegExp(currentQ.targetWord, 'gi'),
+        `<span class="text-emerald-400 font-bold underline decoration-emerald-400/50 underline-offset-4">${currentQ.targetWord}</span>`
+      );
+      legra_elSentenceBox.innerHTML = highlightedSentence;
+
+      // 4択選択肢をランダムにシャッフルして生成
+      const optionsWithIndex = currentQ.options.map((opt, idx) => ({ text: opt, isCorrect: idx === currentQ.correctIndex }));
+      const shuffledOptions = legra_shuffleArray(optionsWithIndex);
+
+      legra_elOptionsContainer.innerHTML = '';
+      shuffledOptions.forEach((optObj) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-indigo-500 p-4 rounded-xl text-slate-200 font-sans text-sm md:text-base transition-all transform active:scale-95 flex items-center justify-between group shadow-md';
+        
+        const textSpan = document.createElement('span');
+        textSpan.textContent = optObj.text;
+        
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'text-slate-500 group-hover:text-indigo-400 font-mono text-xs';
+        iconSpan.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+
+        btn.appendChild(textSpan);
+        btn.appendChild(iconSpan);
+
+        btn.addEventListener('click', () => {
+          if (legra_gameState.isAnswerLocked) return;
+          legra_handleAnswer(optObj.isCorrect, btn);
+        });
+
+        legra_elOptionsContainer.appendChild(btn);
+      });
+    }
+
+    // 解答判定処理
+    function legra_handleAnswer(isCorrect, buttonElement) {
+      legra_gameState.isAnswerLocked = true;
+      const cardContainer = document.getElementById('legra_cardContainer');
+
+      if (isCorrect) {
+        legra_playSound('correct');
+        legra_gameState.combo++;
+        const basePoints = 100;
+        const comboBonus = legra_gameState.combo * 15;
+        legra_gameState.score += (basePoints + comboBonus);
+        legra_gameState.correctCount++;
+
+        buttonElement.classList.remove('bg-slate-800', 'border-slate-700', 'hover:bg-slate-700');
+        buttonElement.classList.add('bg-emerald-600/30', 'border-emerald-500', 'text-emerald-200');
+        cardContainer.classList.add('legra_anim_pulse_green');
+
+        setTimeout(() => {
+          cardContainer.classList.remove('legra_anim_pulse_green');
+          legra_gameState.currentQuestionIndex++;
+          legra_loadQuestion();
+        }, 400);
+      } else {
+        legra_playSound('wrong');
+        legra_gameState.combo = 0;
+        legra_gameState.score = Math.max(0, legra_gameState.score - 50);
+
+        buttonElement.classList.remove('bg-slate-800', 'border-slate-700', 'hover:bg-slate-700');
+        buttonElement.classList.add('bg-rose-600/30', 'border-rose-500', 'text-rose-200');
+        cardContainer.classList.add('legra_anim_shake');
+
+        setTimeout(() => {
+          cardContainer.classList.remove('legra_anim_shake');
+          legra_gameState.currentQuestionIndex++;
+          legra_loadQuestion();
+        }, 500);
+      }
+      legra_updateHUD();
+    }
+
+    // ゲーム終了処理
+    function legra_endGame() {
+      if (legra_gameState.timerInterval) clearInterval(legra_gameState.timerInterval);
+      legra_playSound('gameover');
+
+      const currentScore = legra_gameState.score;
+      const currentHighScore = legra_storage.getHighScore();
+      let isNewRecord = false;
+
+      if (currentScore > currentHighScore) {
+        legra_storage.setHighScore(currentScore);
+        isNewRecord = true;
+      }
+
+      legra_elResultScore.textContent = currentScore;
+      legra_elResultCorrectCount.textContent = legra_gameState.correctCount + '問';
+      legra_elResultHighScore.textContent = legra_storage.getHighScore();
+
+      if (isNewRecord) {
+        legra_elNewRecordBadge.classList.remove('hidden');
+      } else {
+        legra_elNewRecordBadge.classList.add('hidden');
+      }
+
+      legra_elGameScreen.classList.add('hidden');
+      legra_elGameOverScreen.classList.remove('hidden');
+      legra_initUI();
+    }
+
+    // イベントリスナー登録
+    legra_elStartButton.addEventListener('click', legra_startGame);
+    legra_elRetryButton.addEventListener('click', legra_startGame);
+
+    legra_elShareButton.addEventListener('click', () => {
+      legra_playSound('click');
+      const shareText = encodeURIComponent(`【英単語コンテキスト・スラッシュアタック】\nスコア: ${legra_gameState.score}点 (正解数: ${legra_gameState.correctCount}問)\n文脈推測で英語リーディング力アップ！\n#LEGRA #英語学習 #ブラウザゲーム`);
+      const shareURL = `[link removed]{shareText}`;
+      window.open(shareURL, '_blank');
+    });
+
+    // 起動時イニシャライズ
+    legra_initUI();
+  </script>
+</body>
+</html>
