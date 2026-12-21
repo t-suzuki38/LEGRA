@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>勇者クッキング・マージサーガ</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="[link removed]"></script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts: M PLUS Rounded 1c -->
+  <link href="[link removed]" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            rounded: ['"M PLUS Rounded 1c"', 'sans-serif'],
+          },
+          colors: {
+            bg_main: '#451a03',
+            bg_card: 'rgba(120, 53, 15, 0.8)',
+            primary: '#f97316',
+            secondary: '#d97706',
+            text_main: '#fef3c7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background-color: #451a03;
+      color: #fef3c7;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .legra-grid-cell {
+      aspect-ratio: 1;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .legra-grid-cell:active {
+      transform: scale(0.92);
+    }
+    @keyframes legra-pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1.0); opacity: 1; }
+    }
+    .legra-animate-pop {
+      animation: legra-pop 0.2s ease-out forwards;
+    }
+    @keyframes legra-shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .legra-animate-shake {
+      animation: legra-shake 0.4s ease-in-out;
+    }
+    @keyframes legra-flash {
+      0% { background-color: rgba(239, 68, 68, 0.8); }
+      100% { background-color: rgba(120, 53, 15, 0.8); }
+    }
+    .legra-animate-flash {
+      animation: legra-flash 0.4s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-amber-950 text-amber-50 min-h-screen flex flex-col items-center justify-start overflow-x-hidden">
+
+  <!-- Application Container -->
+  <div id="legra_app" class="w-full max-w-md min-h-screen flex flex-col justify-between p-4 shadow-2xl relative bg-gradient-to-b from-amber-950 via-amber-900 to-stone-950">
+    <!-- Dynamic Render Target -->
+  </div>
+
+  <script>
+    // 1. 実用データセット定義 (35種類の食材、5パターンの勇者、12ステージの魔物)
+    const legra_ingredients_data = [
+      { id: 1, name: "湧き水", level: 1, icon: "fa-droplet", points: 10, category: "material" },
+      { id: 2, name: "小麦粉", level: 1, icon: "fa-sack-xmark", points: 10, category: "material" },
+      { id: 3, name: "岩塩", level: 1, icon: "fa-cubes", points: 10, category: "material" },
+      { id: 4, name: "野草", level: 1, icon: "fa-seedling", points: 10, category: "material" },
+      { id: 5, name: "きれいな水", level: 2, icon: "fa-bottle-water", points: 25, category: "material" },
+      { id: 6, name: "パン生地", level: 2, icon: "fa-bread-slice", points: 25, category: "material" },
+      { id: 7, name: "スライムゼリー", level: 2, icon: "fa-flask", points: 30, category: "monster" },
+      { id: 8, name: "マジックハーブ", level: 2, icon: "fa-leaf", points: 30, category: "material" },
+      { id: 9, name: "ピュアウォーター", level: 3, icon: "fa-glass-water", points: 60, category: "material" },
+      { id: 10, name: "焼き立てパン", level: 3, icon: "fa-bread-slice", points: 70, category: "food" },
+      { id: 11, name: "モンスターエッセン", level: 3, icon: "fa-vial", points: 80, category: "monster" },
+      { id: 12, name: "薬草サラダ", level: 3, icon: "fa-bowl-food", points: 75, category: "food" },
+      { id: 13, name: "回復ポーション", level: 4, icon: "fa-potion", points: 150, category: "potion" },
+      { id: 14, name: "サクサクコロッケ", level: 4, icon: "fa-utensils", points: 160, category: "food" },
+      { id: 15, name: "ゴブリン肉串", level: 4, icon: "fa-kebab", points: 180, category: "food" },
+      { id: 16, name: "スパイシースープ", level: 4, icon: "fa-hot-tub-person", points: 170, category: "food" },
+      { id: 17, name: "高級エリクサー", level: 5, icon: "fa-wine-bottle", points: 350, category: "potion" },
+      { id: 18, name: "チーズバーガー", level: 5, icon: "fa-burger", points: 380, category: "food" },
+      { id: 19, name: "オークの骨付き肉", level: 5, icon: "fa-drumstick-bite", points: 400, category: "food" },
+      { id: 20, name: "精霊のフルーツタルト", level: 5, icon: "fa-pie", points: 390, category: "food" },
+      { id: 21, name: "ハイポーション極", level: 6, icon: "fa-flask-vial", points: 800, category: "potion" },
+      { id: 22, name: "特製ハンバーグ定食", level: 6, icon: "fa-plate-wheat", points: 850, category: "food" },
+      { id: 23, name: "ワイバーンのステーキ", level: 6, icon: "fa-fire-burner", points: 900, category: "food" },
+      { id: 24, name: "魔獣のシチュー", level: 6, icon: "fa-pot-food", points: 880, category: "food" },
+      { id: 25, name: "神聖の聖水", level: 7, icon: "fa-hand-holding-water", points: 1800, category: "potion" },
+      { id: 26, name: "勇者の特製弁当", level: 7, icon: "fa-box-open", points: 1900, category: "food" },
+      { id: 27, name: "ドラゴンロースト", level: 7, icon: "fa-dragon", points: 2100, category: "food" },
+      { id: 28, name: "天使のオムライス", level: 8, icon: "fa-egg", points: 4500, category: "food" },
+      { id: 29, name: "不死鳥の焼き鳥", level: 8, icon: "fa-feather", points: 4800, category: "food" },
+      { id: 30, name: "神竜のフルコース", level: 9, icon: "fa-utensil-spoon", points: 10000, category: "food" },
+      { id: 31, name: "伝説のネクター", level: 9, icon: "fa-champagne-glasses", points: 11000, category: "potion" },
+      { id: 32, name: "英雄の晩餐", level: 10, icon: "fa-crown", points: 25000, category: "food" },
+      { id: 33, name: "女神のスープ", level: 10, icon: "fa-bowl-rice", points: 26000, category: "food" },
+      { id: 34, name: "星屑のデザート", level: 10, icon: "fa-star", points: 27000, category: "food" },
+      { id: 35, name: "創世の究極料理", level: 11, icon: "fa-sun", points: 60000, category: "legend" }
+    ];
+
+    const legra_heroes_data = [
+      { id: 1, name: "剣士アルト", title: "前衛の肉食系", icon: "fa-user-shield", favoriteCategory: "food", speech: "肉！スタミナがつく肉料理を頼む！" },
+      { id: 2, name: "魔道士ルナ", title: "知性派の魔法使い", icon: "fa-hat-wizard", favoriteCategory: "potion", speech: "魔力を高めるポーションやスープが欲しいわ。" },
+      { id: 3, name: "僧侶マリア", title: "癒やしの聖職者", icon: "fa-cross", speech: "心身が温まる優しい料理が良いですね。" },
+      { id: 4, name: "盗賊レイ", title: "敏捷なスカウト", icon: "fa-user-ninja", speech: "手軽にエネルギー補給できる美味いやつ頼むぜ！" },
+      { id: 5, name: "勇者レオン", title: "伝説の若きリーダー", icon: "fa-crown", speech: "魔王を倒すため、我がパーティーに最高の一品を！" }
+    ];
+
+    const legra_monsters_data = [
+      { stage: 1, name: "ぷにぷにスライム", hp: 120, maxHp: 120, icon: "fa-otter", reward: 100 },
+      { stage: 2, name: "暴れゴブリン", hp: 250, maxHp: 250, icon: "fa-goblin", reward: 250 },
+      { stage: 3, name: "大食いオーク", hp: 450, maxHp: 450, icon: "fa-hippo", reward: 500 },
+      { stage: 4, name: "吸血コウモリ", hp: 700, maxHp: 700, icon: "fa-bat", reward: 900 },
+      { stage: 5, name: "骸骨兵士", hp: 1100, maxHp: 1100, icon: "fa-skull", reward: 1500 },
+      { stage: 6, name: "岩石ゴーレム", hp: 1600, maxHp: 1600, icon: "fa-mountain", reward: 2300 },
+      { stage: 7, name: "凶暴ワイバーン", hp: 2300, maxHp: 2300, icon: "fa-feather-pointed", reward: 3500 },
+      { stage: 8, name: "暗黒ナイト", hp: 3200, maxHp: 3200, icon: "fa-chess-rook", reward: 5000 },
+      { stage: 9, name: "多頭キメラ", hp: 4400, maxHp: 4400, icon: "fa-cat", reward: 7000 },
+      { stage: 10, name: "古龍ファフニール", hp: 6000, maxHp: 6000, icon: "fa-dragon", reward: 10000 },
+      { stage: 11, name: "魔界アークデーモン", hp: 8500, maxHp: 8500, icon: "fa-ghost", reward: 15000 },
+      { stage: 12, name: "魔王サタン", hp: 12000, maxHp: 12000, icon: "fa-fire", reward: 30000 }
+    ];
+
+    // 2. localStorage 管理モジュール
+    const legra_storage = {
+      load: function() {
+        try {
+          return {
+            highScore: parseInt(localStorage.getItem('legra_high_score')) || 0,
+            totalGold: parseInt(localStorage.getItem('legra_total_gold')) || 500,
+            maxStage: parseInt(localStorage.getItem('legra_max_stage')) || 1,
+            unlocked: JSON.parse(localStorage.getItem('legra_unlocked_ingredients_dict')) || {1: true, 2: true, 3: true, 4: true},
+            grid: JSON.parse(localStorage.getItem('legra_grid')) || null
+          };
+        } catch (e) {
+          console.error("Storage read error:", e);
+          return { highScore: 0, totalGold: 500, maxStage: 1, unlocked: {1: true, 2: true, 3: true, 4: true}, grid: null };
+        }
+      },
+      save: function(state) {
+        try {
+          localStorage.setItem('legra_high_score', state.highScore);
+          localStorage.setItem('legra_total_gold', state.totalGold);
+          localStorage.setItem('legra_max_stage', state.maxStage);
+          localStorage.setItem('legra_unlocked_ingredients_dict', JSON.stringify(state.unlocked));
+          localStorage.setItem('legra_grid', JSON.stringify(state.grid));
+        } catch (e) {
+          console.error("Storage write error:", e);
+        }
+      },
+      clear: function() {
+        try {
+          localStorage.removeItem('legra_high_score');
+          localStorage.removeItem('legra_total_gold');
+          localStorage.removeItem('legra_max_stage');
+          localStorage.removeItem('legra_unlocked_ingredients_dict');
+          localStorage.removeItem('legra_grid');
+        } catch (e) {}
+      }
+    };
+
+    // 3. Web Audio API サウンド効果
+    const legra_audio = {
+      ctx: null,
+      init: function() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      play: function(type) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          const now = this.ctx.currentTime;
+
+          if (type === 'merge') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(800, now + 0.15);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === 'attack') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(40, now + 0.25);
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else if (type === 'win') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554.37, now + 0.1);
+            osc.frequency.setValueAtTime(659.25, now + 0.2);
+            osc.frequency.setValueAtTime(880, now + 0.3);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.6);
+            osc.start(now);
+            osc.stop(now + 0.6);
+          } else if (type === 'spawn') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(200, now);
+            osc.frequency.exponentialRampToValueAtTime(400, now + 0.1);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          }
+        } catch (e) {}
+      }
+    };
+
+    // 4. アプリケーション状態管理
+    let legra_stateData = {
+      screen: 'title', // 'title', 'game', 'victory', 'gameover', 'dex'
+      stage: 1,
+      score: 0,
+      gold: 500,
+      highScore: 0,
+      maxStage: 1,
+      unlocked: {1: true, 2: true, 3: true, 4: true},
+      grid: Array(16).fill(0), // 4x4 grid, 0 = empty, else ingredient id
+      selectedCell: null,
+      currentMonsterHp: 120,
+      maxMonsterHp: 120,
+      currentHeroIndex: 0,
+      battleMessage: "勇者パーティーが腹ペコで待っている！美味しい料理を作って与えよう！",
+      isFlashing: false
+    };
+
+    // 初期データロード
+    function legra_initAppData() {
+      const saved = legra_storage.load();
+      legra_stateData.highScore = saved.highScore;
+      legra_stateData.gold = saved.totalGold;
+      legra_stateData.maxStage = saved.maxStage;
+      legra_stateData.unlocked = saved.unlocked;
+      if (saved.grid && saved.grid.length === 16) {
+        legra_stateData.grid = saved.grid;
+      } else {
+        legra_initGrid();
+      }
+      legra_loadStageMonster(legra_stateData.stage);
+    }
+
+    function legra_initGrid() {
+      legra_stateData.grid = Array(16).fill(0);
+      // ランダムに初期Lv1食材を3つ配置
+      let count = 0;
+      while(count < 3) {
+        const idx = Math.floor(Math.random() * 16);
+        if (legra_stateData.grid[idx] === 0) {
+          const lv1Items = [1, 2, 3, 4];
+          legra_stateData.grid[idx] = lv1Items[Math.floor(Math.random() * lv1Items.length)];
+          count++;
+        }
+      }
+      legra_saveState();
+    }
+
+    function legra_spawnRandomIngredient() {
+      const emptyIndices = [];
+      legra_stateData.grid.forEach((val, idx) => {
+        if (val === 0) emptyIndices.push(idx);
+      });
+      if (emptyIndices.length === 0) return false;
+      const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      // 解放済みの低レベル食材（Lv1〜2）から確率で出現
+      const unlockedIds = Object.keys(legra_stateData.unlocked).map(Number);
+      const lowLevelIds = unlockedIds.filter(id => {
+        const ing = legra_ingredients_data.find(i => i.id === id);
+        return ing && ing.level <= 2;
+      });
+      const spawnId = lowLevelIds.length > 0 ? lowLevelIds[Math.floor(Math.random() * lowLevelIds.length)] : 1;
+      legra_stateData.grid[targetIdx] = spawnId;
+      legra_audio.play('spawn');
+      return true;
+    }
+
+    function legra_loadStageMonster(stg) {
+      const monsterInfo = legra_monsters_data.find(m => m.stage === stg) || legra_monsters_data[legra_monsters_data.length - 1];
+      legra_stateData.currentMonsterHp = monsterInfo.hp;
+      legra_stateData.maxMonsterHp = monsterInfo.maxHp;
+      legra_stateData.currentHeroIndex = (stg - 1) % legra_heroes_data.length;
+    }
+
+    function legra_saveState() {
+      legra_storage.save({
+        highScore: legra_stateData.highScore,
+        totalGold: legra_stateData.gold,
+        maxStage: legra_stateData.maxStage,
+        unlocked: legra_stateData.unlocked,
+        grid: legra_stateData.grid
+      });
+    }
+
+    // ゲームロジック：セル操作（タップ選択または合体）
+    function legra_handleCellClick(index) {
+      const currentVal = legra_stateData.grid[index];
+      if (legra_stateData.selectedCell === null) {
+        if (currentVal !== 0) {
+          legra_stateData.selectedCell = index;
+          legra_render();
+        }
+      } else {
+        const firstIdx = legra_stateData.selectedCell;
+        if (firstIdx === index) {
+          // 同じセルをクリックしたら選択解除
+          legra_stateData.selectedCell = null;
+          legra_render();
+          return;
+        }
+        const firstVal = legra_stateData.grid[firstIdx];
+        
+        if (currentVal === 0) {
+          // 空きマスへの移動
+          legra_stateData.grid[index] = firstVal;
+          legra_stateData.grid[firstIdx] = 0;
+          legra_stateData.selectedCell = null;
+          legra_spawnRandomIngredient();
+          legra_saveState();
+          legra_render();
+        } else if (firstVal === currentVal) {
+          // 同じ食材同士のマージ！進化先IDを決定（id + 1、ただし上限あり）
+          const nextId = Math.min(firstVal + 1, legra_ingredients_data.length);
+          legra_stateData.grid[index] = nextId;
+          legra_stateData.grid[firstIdx] = 0;
+          legra_stateData.selectedCell = null;
+
+          // 図鑑解放
+          legra_stateData.unlocked[nextId] = true;
+
+          // スコア加算
+          const ingObj = legra_ingredients_data.find(i => i.id === nextId);
+          const addScore = ingObj ? ingObj.points * 10 : 50;
+          legra_stateData.score += addScore;
+          if (legra_stateData.score > legra_stateData.highScore) {
+            legra_stateData.highScore = legra_stateData.score;
+          }
+
+          legra_audio.play('merge');
+          legra_spawnRandomIngredient();
+          legra_saveState();
+          legra_render();
+        } else {
+          // 違う食材の場合は選択を切り替え
+          legra_stateData.selectedCell = index;
+          legra_render();
+        }
+      }
+    }
+
+    // 料理を勇者パーティーに食べさせて魔物を攻撃
+    function legra_serveIngredient(index) {
+      const val = legra_stateData.grid[index];
+      if (val === 0) return;
+
+      const ing = legra_ingredients_data.find(i => i.id === val);
+      const hero = legra_heroes_data[legra_stateData.currentHeroIndex];
+      const monster = legra_monsters_data.find(m => m.stage === legra_stateData.stage) || legra_monsters_data[0];
+
+      // ダメージ計算：レベルが高いほど大ダメージ
+      let damage = ing.points * 2;
+      if (ing.category === hero.favoriteCategory) {
+        damage = Math.floor(damage * 1.5); // 好みだと1.5倍
+        legra_stateData.battleMessage = `${hero.name}は大好物の「${ing.name}」を食べて大喜び！クリティカル攻撃！！`;
+      } else {
+        legra_stateData.battleMessage = `${hero.name}は「${ing.name}」を食べた！ ${monster.name}に ${damage} のダメージ！`;
+      }
+
+      // グリッドから消費
+      legra_stateData.grid[index] = 0;
+      legra_audio.play('attack');
+
+      // モンスターHP減少
+      legra_stateData.currentMonsterHp = Math.max(0, legra_stateData.currentMonsterHp - damage);
+
+      // 新しい食材を補充
+      legra_spawnRandomIngredient();
+
+      // 勝敗判定
+      if (legra_stateData.currentMonsterHp <= 0) {
+        // ステージクリア報酬
+        legra_stateData.gold += monster.reward;
+        legra_audio.play('win');
+
+        if (legra_stateData.stage >= legra_monsters_data.length) {
+          // 完全クリア
+          legra_stateData.screen = 'victory';
+        } else {
+          // 次のステージへ
+          legra_stateData.stage++;
+          if (legra_stateData.stage > legra_stateData.maxStage) {
+            legra_stateData.maxStage = legra_stateData.stage;
+          }
+          legra_loadStageMonster(legra_stateData.stage);
+          legra_stateData.battleMessage = `ステージ ${legra_stateData.stage} の魔物が現れた！`;
+        }
+      }
+
+      legra_saveState();
+      legra_render();
+    }
+
+    // 5. レンダリングエンジン
+    const legra_appContainer = document.getElementById('legra_app');
+
+    function legra_render() {
+      let html = '';
+      if (legra_stateData.screen === 'title') {
+        html = legra_renderTitleScreen();
+      } else if (legra_stateData.screen === 'game') {
+        html = legra_renderGameScreen();
+      } else if (legra_stateData.screen === 'victory') {
+        html = legra_renderVictoryScreen();
+      } else if (legra_stateData.screen === 'dex') {
+        html = legra_renderDexScreen();
+      }
+      legra_appContainer.innerHTML = html;
+      legra_attachEvents();
+    }
+
+    function legra_renderTitleScreen() {
+      return `
+        <div class="flex flex-col items-center justify-center flex-grow py-8 text-center px-4">
+          <div class="mb-4 text-orange-400 text-6xl legra-animate-pop">
+            <i class="fa-solid fa-utensils"></i>
+          </div>
+          <h1 class="text-3xl font-black text-amber-100 mb-2 drop-shadow-lg">勇者クッキング<br><span class="text-orange-400 text-4xl">マージサーガ</span></h1>
+          <p class="text-sm text-amber-200/80 mb-8 max-w-xs">食材を合体（マージ）させて究極の料理を作り、腹ペコの勇者パーティーに食べさせて魔王軍を撃破せよ！</p>
+          
+          <div class="bg-amber-900/60 p-4 rounded-xl border border-amber-700/50 w-full max-w-xs mb-6 text-left text-xs space-y-2">
+            <div class="flex justify-between"><span>ハイスコア:</span><span class="font-bold text-orange-300">${legra_stateData.highScore} pt</span></div>
+            <div class="flex justify-between"><span>所持ゴールド:</span><span class="font-bold text-yellow-300">${legra_stateData.gold} G</span></div>
+            <div class="flex justify-between"><span>到達ステージ:</span><span class="font-bold text-amber-200">Stage ${legra_stateData.stage} / 12</span></div>
+          </div>
+
+          <div class="space-y-3 w-full max-w-xs">
+            <button id="legra_btn_start" class="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg text-lg transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i> ゲームスタート
+            </button>
+            <button id="legra_btn_dex" class="w-full py-3 bg-amber-700 hover:bg-amber-600 text-amber-100 font-bold rounded-xl shadow text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-book-open"></i> 食材図鑑を見る
+            </button>
+            <button id="legra_btn_reset" class="w-full py-2 bg-stone-800 hover:bg-stone-700 text-stone-400 text-xs rounded-xl transition">
+              セーブデータ初期化
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function legra_renderGameScreen() {
+      const monster = legra_monsters_data.find(m => m.stage === legra_stateData.stage) || legra_monsters_data[0];
+      const hero = legra_heroes_data[legra_stateData.currentHeroIndex];
+      const hpPercent = Math.max(0, Math.min(100, (legra_stateData.currentMonsterHp / legra_stateData.maxMonsterHp) * 100));
+
+      let gridHtml = '';
+      legra_stateData.grid.forEach((itemId, idx) => {
+        const isSelected = legra_stateData.selectedCell === idx;
+        const ing = itemId !== 0 ? legra_ingredients_data.find(i => i.id === itemId) : null;
+        
+        gridHtml += `
+          <div class="legra-grid-cell rounded-xl p-1 flex flex-col items-center justify-center cursor-pointer border-2 ${isSelected ? 'border-orange-400 bg-amber-700 shadow-lg scale-105' : (ing ? 'border-amber-600/70 bg-amber-900/90' : 'border-amber-900 bg-amber-950/60')} relative" data-index="${idx}">
+            ${ing ? `
+              <i class="fa-solid ${ing.icon} text-2xl text-orange-300 mb-0.5 legra-animate-pop"></i>
+              <span class="text-[10px] text-amber-100 font-bold truncate w-full text-center px-0.5">${ing.name}</span>
+              <span class="absolute top-1 right-1 text-[9px] bg-amber-950/80 text-orange-300 px-1 rounded-full font-bold">Lv${ing.level}</span>
+              <button class="legra-btn-serve absolute bottom-1 text-[9px] bg-orange-600 hover:bg-orange-500 text-white px-1.5 py-0.5 rounded shadow z-10" data-serve-index="${idx}" title="勇者に食べさせる">
+                <i class="fa-solid fa-utensils"></i> サーブ
+              </button>
+            ` : `
+              <span class="text-amber-900/40 text-xs">·</span>
+            `}
+          </div>
+        `;
+      });
+
+      return `
+        <!-- Header -->
+        <div class="flex items-center justify-between bg-amber-900/80 px-3 py-2 rounded-xl border border-amber-700/50 mb-3 text-xs">
+          <button id="legra_btn_home" class="text-amber-300 hover:text-white px-2 py-1 bg-amber-800 rounded">
+            <i class="fa-solid fa-house"></i>
+          </button>
+          <div class="text-center">
+            <span class="font-bold text-orange-300">Stage ${legra_stateData.stage}</span> / 12
+          </div>
+          <div class="text-right">
+            <div>スコア: <span class="font-bold text-amber-100">${legra_stateData.score}</span></div>
+            <div>G: <span class="font-bold text-yellow-300">${legra_stateData.gold}</span></div>
+          </div>
+        </div>
+
+        <!-- Battle Area -->
+        <div class="bg-amber-900/50 p-3 rounded-2xl border border-amber-700/50 mb-3 relative flex flex-col items-center">
+          <div class="w-full flex justify-between items-center mb-2">
+            <div class="flex items-center gap-1.5 bg-amber-950/80 px-2.5 py-1 rounded-full border border-amber-700/40 text-xs">
+              <i class="fa-solid ${hero.icon} text-orange-400"></i>
+              <span class="font-bold text-amber-100">${hero.name}</span>
+            </div>
+            <div class="text-[11px] text-orange-200 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800">
+              好み: <span class="font-bold text-orange-300">${hero.favoriteCategory === 'food' ? '料理系' : (hero.favoriteCategory === 'potion' ? 'ポーション系' : 'なんでも')}</span>
+            </div>
+          </div>
+
+          <!-- Monster Display -->
+          <div class="flex flex-col items-center my-2">
+            <div class="w-16 h-16 rounded-full bg-red-950/80 border-2 border-red-600/60 flex items-center justify-center text-red-400 text-3xl mb-1 shadow-inner legra-animate-shake">
+              <i class="fa-solid ${monster.icon}"></i>
+            </div>
+            <div class="text-sm font-bold text-red-200">${monster.name}</div>
+            <div class="w-full bg-stone-900 rounded-full h-3 mt-1.5 overflow-hidden border border-stone-700 max-w-[200px]">
+              <div class="bg-gradient-to-r from-red-600 to-orange-500 h-full transition-all duration-300" style="width: ${hpPercent}%"></div>
+            </div>
+            <div class="text-[10px] text-red-300 mt-0.5">HP: ${legra_stateData.currentMonsterHp} / ${legra_stateData.maxMonsterHp}</div>
+          </div>
+
+          <!-- Speech Bubble -->
+          <div class="bg-amber-950/90 border border-amber-700/50 rounded-xl p-2 w-full text-xs text-amber-200 text-center italic">
+            「${legra_stateData.battleMessage}」
+          </div>
+        </div>
+
+        <!-- Merge Grid Area (4x4) -->
+        <div class="bg-stone-900/80 p-3 rounded-2xl border border-amber-800/80 mb-2">
+          <div class="text-[11px] text-amber-300 mb-2 text-center flex justify-between items-center">
+            <span><i class="fa-solid fa-hand-pointer"></i> 同じ食材を重ねて進化させよう！</span>
+            <button id="legra_btn_dex_open" class="text-xs text-orange-400 underline hover:text-orange-300">図鑑</button>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            ${gridHtml}
+          </div>
+        </div>
+
+        <!-- Footer Control -->
+        <div class="flex justify-between items-center text-xs text-amber-300 px-1">
+          <button id="legra_btn_hint" class="hover:text-white underline">遊び方</button>
+          <span class="text-[10px] text-amber-400/70">LEGRA Cooking Merge Saga</span>
+        </div>
+      `;
+    }
+
+    function legra_renderVictoryScreen() {
+      return `
+        <div class="flex flex-col items-center justify-center flex-grow py-8 text-center px-4">
+          <div class="text-yellow-400 text-6xl mb-4 legra-animate-pop">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <h1 class="text-3xl font-black text-amber-100 mb-2">祝・魔王討伐完了！</h1>
+          <p class="text-sm text-amber-200/90 mb-6">すべての魔物を倒し、世界に平和と美味しい料理を取り戻しました！おめでとうございます！</p>
+          
+          <div class="bg-amber-900/60 p-4 rounded-xl border border-amber-700/50 w-full max-w-xs mb-6 text-left text-xs space-y-2">
+            <div class="flex justify-between"><span>最終スコア:</span><span class="font-bold text-orange-300">${legra_stateData.score} pt</span></div>
+            <div class="flex justify-between"><span>ハイスコア:</span><span class="font-bold text-yellow-300">${legra_stateData.highScore} pt</span></div>
+            <div class="flex justify-between"><span>獲得ゴールド:</span><span class="font-bold text-yellow-400">${legra_stateData.gold} G</span></div>
+          </div>
+
+          <button id="legra_btn_restart" class="w-full max-w-xs py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg text-lg transition">
+            タイトルに戻る
+          </button>
+        </div>
+      `;
+    }
+
+    function legra_renderDexScreen() {
+      let dexListHtml = '';
+      legra_ingredients_data.forEach(ing => {
+        const isUnlocked = !!legra_stateData.unlocked[ing.id];
+        dexListHtml += `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border ${isUnlocked ? 'bg-amber-900/60 border-amber-700/50 text-amber-100' : 'bg-stone-900/50 border-stone-800 text-stone-500'}">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg ${isUnlocked ? 'bg-orange-600/30 text-orange-300' : 'bg-stone-800 text-stone-600'} flex items-center justify-center text-lg">
+                <i class="fa-solid ${isUnlocked ? ing.icon : 'fa-question'}"></i>
+              </div>
+              <div>
+                <div class="font-bold text-xs">${isUnlocked ? ing.name : '？？？'}</div>
+                <div class="text-[10px] text-amber-300/70">Lv.${ing.level} / 基礎ポイント: ${ing.points}</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold ${isUnlocked ? 'text-green-400' : 'text-stone-600'}">${isUnlocked ? '解放済' : '未解放'}</span>
+          </div>
+        `;
+      });
+
+      return `
+        <div class="flex flex-col flex-grow py-4 px-2">
+          <div class="flex items-center justify-between mb-4 px-2">
+            <button id="legra_btn_dex_back" class="text-amber-300 hover:text-white px-3 py-1.5 bg-amber-800 rounded text-xs flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i> 戻る
+            </button>
+            <h2 class="text-lg font-black text-amber-100">食材・料理図鑑</h2>
+            <div class="w-12"></div>
+          </div>
+          
+          <div class="space-y-2 overflow-y-auto max-h-[75vh] pr-1">
+            ${dexListHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // 6. イベントリスナー登録
+    function legra_attachEvents() {
+      const btnStart = document.getElementById('legra_btn_start');
+      if (btnStart) {
+        btnStart.onclick = () => {
+          legra_audio.init();
+          legra_stateData.screen = 'game';
+          legra_render();
+        };
+      }
+
+      const btnDex = document.getElementById('legra_btn_dex');
+      if (btnDex) {
+        btnDex.onclick = () => {
+          legra_stateData.screen = 'dex';
+          legra_render();
+        };
+      }
+
+      const btnReset = document.getElementById('legra_btn_reset');
+      if (btnReset) {
+        btnReset.onclick = () => {
+          if (confirm("セーブデータを初期化しますか？")) {
+            legra_storage.clear();
+            legra_stateData.score = 0;
+            legra_stateData.stage = 1;
+            legra_stateData.gold = 500;
+            legra_stateData.highScore = 0;
+            legra_stateData.maxStage = 1;
+            legra_stateData.unlocked = {1: true, 2: true, 3: true, 4: true};
+            legra_initGrid();
+            legra_loadStageMonster(1);
+            legra_render();
+          }
+        };
+      }
+
+      const btnHome = document.getElementById('legra_btn_home');
+      if (btnHome) {
+        btnHome.onclick = () => {
+          legra_stateData.screen = 'title';
+          legra_render();
+        };
+      }
+
+      const btnDexOpen = document.getElementById('legra_btn_dex_open');
+      if (btnDexOpen) {
+        btnDexOpen.onclick = () => {
+          legra_stateData.screen = 'dex';
+          legra_render();
+        };
+      }
+
+      const btnDexBack = document.getElementById('legra_btn_dex_back');
+      if (btnDexBack) {
+        btnDexBack.onclick = () => {
+          legra_stateData.screen = 'game';
+          legra_render();
+        };
+      }
+
+      const btnRestart = document.getElementById('legra_btn_restart');
+      if (btnRestart) {
+        btnRestart.onclick = () => {
+          legra_stateData.screen = 'title';
+          legra_render();
+        };
+      }
+
+      const btnHint = document.getElementById('legra_btn_hint');
+      if (btnHint) {
+        btnHint.onclick = () => {
+          alert("【遊び方】\n1. 4x4グリッド上の同じ食材をタップして重ねると、一段階上の食材に進化します！\n2. 「サーブ」ボタンを押すと、完成した料理を勇者パーティーに食べさせて魔物に大ダメージを与えられます。\n3. 魔物を倒してステージを進め、高得点とゴールドを目指そう！");
+        };
+      }
+
+      // グリッドセルクリックイベント
+      document.querySelectorAll('.legra-grid-cell').forEach(cell => {
+        cell.onclick = (e) => {
+          // サーブボタンがクリックされた場合はそちらを優先
+          const serveBtn = e.target.closest('.legra-btn-serve');
+          if (serveBtn) {
+            const sIdx = parseInt(serveBtn.getAttribute('data-serve-index'));
+            legra_serveIngredient(sIdx);
+            e.stopPropagation();
+            return;
+          }
+          const idx = parseInt(cell.getAttribute('data-index'));
+          legra_handleCellClick(idx);
+        };
+      });
+
+      document.querySelectorAll('.legra-btn-serve').forEach(btn => {
+        btn.onclick = (e) => {
+          const sIdx = parseInt(btn.getAttribute('data-serve-index'));
+          legra_serveIngredient(sIdx);
+          e.stopPropagation();
+        };
+      });
+    }
+
+    // 初期化実行
+    window.addEventListener('DOMContentLoaded', () => {
+      legra_initAppData();
+      legra_render();
+    });
+  </script>
+</body>
+</html>
