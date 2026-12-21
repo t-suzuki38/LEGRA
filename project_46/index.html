@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一瞬の判断が生死を分ける！山岳天候サバイバル・クイックパズル</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="[link removed]"></script>
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="[link removed]">
+  <link rel="preconnect" href="[link removed]" crossorigin>
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      user-select: none;
+    }
+    .lg_font_score {
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes legra_shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .legra_animate_shake {
+      animation: legra_shake 0.4s ease-in-out;
+    }
+    @keyframes legra_pulse_glow {
+      0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.8); }
+    }
+    .legra_animate_glow {
+      animation: legra_pulse_glow 0.8s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- メインアプリケーションコンテナ -->
+  <div id="legra_app_container" class="w-full max-w-xl bg-slate-800 rounded-2xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col min-h-[600px]">
+    
+    <!-- ヘッダーエリア -->
+    <header class="bg-slate-900/80 px-6 py-4 border-b border-slate-700 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-slate-100 tracking-wide">山岳天候サバイバル</h1>
+          <p class="text-xs text-slate-400">クイックパズル v1.0</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <span class="text-xs text-slate-400 block">ハイスコア</span>
+        <span id="legra_header_highscore" class="lg_font_score font-bold text-amber-400 text-lg">0 pt</span>
+      </div>
+    </header>
+
+    <!-- ダイナミックコンテンツ表示領域 -->
+    <main id="legra_main_viewport" class="flex-1 flex flex-col p-6 justify-center">
+      <!-- JavaScriptにより各画面が動的に描画されます -->
+    </main>
+
+  </div>
+
+  <!-- フッタークレジット -->
+  <footer class="mt-4 text-xs text-slate-500 text-center">
+    LEGRA Mountain Survival Engine &copy; All Rights Reserved.
+  </footer>
+
+  <script>
+    /* ==========================================
+       1. 実用データセット定義（40問の山岳気象サバイバルシナリオ）
+       ========================================== */
+    const legra_questionsDatabase = [
+      { id: 1, title: "急な雷鳴と稲妻", situation: "稜線歩行中に遠くで雷鳴が轟き、頭上の空が急速に黒ずんできた。直ちに取るべき安全確保行動はどれか。", options: ["高い木の樹林帯へ急いで駆け込む", "金属製のストックを高く掲げて歩く", "低い姿勢をとり岩陰や窪地に身を隠す", "その場で仰向けになり空を見上げる"], answer: 2, explanation: "高い場所や突起物は落雷の標的になりやすいため、姿勢を低くして避難し、金属類から離れるのが鉄則です。" },
+      { id: 2, title: "濃霧による視界不良", situation: "突如として濃いガス（霧）が湧き上がり、数メートル先が全く見えなくなった。進行方向を見失わないための最善策はどれか。", options: ["勘を頼りにそのまま早足で下山する", "現在地とコンパスを確認し立ち止まる", "大声を出しながら周囲を走り回る", "スマートフォンでSNSを閲覧する"], answer: 1, explanation: "視界不良時はパニックになりやすく滑落の危険が跳ね上がります。必ず足を止め地図とコンパスで位置を確認します。" },
+      { id: 3, title: "強風によるバランス崩壊", situation: "風速20メートルを超える突風が吹き抜け、足元が大きくよろめいた。安全に耐風姿勢をとる方法はどれか。", options: ["ザックを背負ったままジャンプする", "ストックを伸ばして風に抵抗する", "荷物を地面に置き低く屈んで風をやり過ごす", "強風に向かって全速力で走り抜ける"], answer: 2, explanation: "強風時は重心を低く保ち、風圧を受ける面積を最小限に抑えてやり過ごすことが重要です。" },
+      { id: 4, title: "夏山での突然のゲリラ豪雨", situation: "晴天から一転してバケツをひっくり返したような豪雨になり、登山道が川のようになった。避けるべきリスクはどれか。", options: ["レインウェアを速やかに着用する", "沢筋や枯れ沢の近くにテントを張る", "雨具のフードをしっかり絞る", "足元のスリップに注意して歩く"], answer: 1, explanation: "豪雨時の沢筋は鉄砲水の危険が極めて高いため、絶対に停滞・テント設営をしてはいけません。" },
+      { id: 5, title: "低体温症の初期兆候", situation: "冷たい風雨に打たれ、同行者が激しく震えながら呂律が回らなくなってきた。最初に行うべき処置はどれか。", options: ["冷たい水で顔を洗って気合を入れる", "衣類をすべて脱がせて風に当てる", "防風性と防水性のあるシェルターで保温する", "走らせて体温を強制的に上げる"], answer: 2, explanation: "低体温症が疑われる場合はこれ以上の体温低下を防ぐため、防風・防水対策と保温が最優先です。" },
+      { id: 6, title: "雪渓の踏み抜き危険", situation: "初夏の残雪期、スノーブリッジ（雪の架け橋）の上を通過することになった。安全を確保する通過法はどれか。", options: ["一気に走って素早く駆け抜ける", "ロープを結びお互いの間隔を空けて慎重に歩く", "ストックを絶対に使わずに進む", "アイゼンを外して足音を立てずに歩く"], answer: 1, explanation: "踏み抜きの危険がある雪渓では、荷重を分散させ墜落を防ぐためにロープティームでの慎重な行動が必要です。" },
+      { id: 7, title: "脱水症状と足の痙攣", situation: "暑熱環境下で大量の汗をかいた後、ふくらはぎに激しい痙攣が起きた。適切な対処法はどれか。", options: ["水分を一切摂らずに我慢する", "塩分とミネラルを含んだ水分を補給する", "冷えた炭酸飲料を勢いよく一気飲みする", "そのままの状態で走り続ける"], answer: 1, explanation: "電解質バランスの崩れが原因であるため、塩分やミネラルを水分とともに速やかに補給します。" },
+      { id: 8, title: "日射病・熱中症の初期症状", situation: "直射日光の下で頭痛と吐き気が発生し、意識が朦朧としてきた。直ちに行うべき行動はどれか。", options: ["直射日光の当たる岩の上で休憩する", "日陰の風通しが良い場所に移動し身体を冷やす", "厚手のダウンジャケットを着込む", "水分補給を一切断つ"], answer: 1, explanation: "熱中症の兆候が見られたら、直ちに涼しい日陰へ移動し、身体の冷却と水分補給を行います。" },
+      { id: 9, title: "ルートロストの発生", situation: "踏み跡が途絶え、自分がどこにいるのか完全に分からなくなった。絶対にやってはいけない行動はどれか。", options: ["これ以上進まず直前の安全な場所に戻る", "暗くなるまで単独で急斜面を直登する", "現在地周辺の地形を冷静に観察する", "GPSや地図アプリでバッテリー残量を確認する"], answer: 1, explanation: "迷った状態でやみくもに移動すると二次遭難や滑落の危険が急増するため、立ち止まり状況を整理します。" },
+      { id: 10, title: "夜間行動の強いられる状況", situation: "判断ミスにより日没を過ぎてしまい、暗闇の中でヘッドライトを点灯して下山することになった。最も重要な注意点はどれか。", options: ["バッテリーを節約するため消灯して歩く", "足元の確実な確認とマーキングの確認", "音を頼りに全速力で駆け下りる", "ヘッドライトの光度を最低にして目をつぶる"], answer: 1, explanation: "夜間行動は距離感や足元が見えにくいため、慎重な足運びと道迷い防止のマーキング確認が不可欠です。" },
+      { id: 11, title: "強烈な紫外線と雪目予防", situation: "春山や積雪期の高山で、サングラスを忘れて強烈な照り返しにさらされている。眼を保護する応急処置はどれか。", options: ["タオルや布で目を完全に覆い隠す", "手で目をこすり続けて涙を出す", "予備のサングラスやゴーグル、布で遮光する", "直射日光を直視して慣れさせる"], answer: 2, explanation: "紫外線による角膜炎（雪目）を防ぐため、あらゆる代替手段を用いて眼への直射日光を遮断します。" },
+      { id: 12, title: "熊との遭遇時の対応", situation: "登山道で突然ツキノワグマと至近距離で遭遇してしまった。最初に取るべき最も冷静な行動はどれか。", options: ["大声で怒鳴りつけながら石を投げつける", "背中を向けて全速力で逃走する", "クマから目を離さず、ゆっくりと後退する", "その場で死んだふりをして横たわる"], answer: 2, explanation: "背中を見せて走ると捕食本能を刺激するため、目を離さずに静かに後退するのが基本です。" },
+      { id: 13, title: "スズメバチの威嚇遭遇", situation: "藪漕ぎ中に羽音を立てるスズメバチが頭上を旋回し始めた。正しい回避行動はどれか。", options: ["手で強く払い除けようとする", "低い姿勢をとり、頭部を保護して静かに遠ざかる", "蜂に向かって大声を張り上げる", "その場で足をバタバタさせる"], answer: 1, explanation: "手で払うと攻撃とみなされるため、頭部を低くして静かにその場を離れるのが安全です。" },
+      { id: 14, title: "滑落停止の瞬時判断", situation: "急斜面のザレ場で足を滑らせ、背中を下にして坂を滑り落ち始めた。アイスアックスやストックを使った適切な初動はどれか。", options: ["パニックになって道具を手放す", "うつ伏せになり、ピックを雪面に突き刺して制動する", "大の字になってそのまま加速する", "空中で受け身の姿勢をとる"], answer: 1, explanation: "うつ伏せになりアイスアックスや体重を使って斜面に摩擦をかけ、速度が出る前に停止させます。" },
+      { id: 15, title: "ガレ場・ザレ場の安全歩行", situation: "小石がゴロゴロと転がる急なガレ場を下ることになった。落石を発生させない歩行技術はどれか。", options: ["踵からドスンと強く踏み下ろして歩く", "靴底全体をフラットに使い、足音を立てず垂直に踏む", "斜面を大股で一気に跳ぶように駆け下りる", "横向きになって小走りで下りる"], answer: 1, explanation: "ガレ場ではフラットに足を踏み出し、落石を誘発しない慎重で丁寧な足運びが求められます。" },
+      { id: 16, title: "鎖場・岩場の三点支持", situation: "切り立った急な岩場の鎖場を通過することになった。安全確保の基本原則である「三点支持」とは何か。", options: ["手2本、足1本の計3点で常に体を支える", "手足をフルに使い、常に3点以上を岩に固定する", "片手と両足を同時に動かして登る", "鎖だけに全体重を預けて進む"], answer: 1, explanation: "両手・両足のうち常に3点を岩や地面に固定し、1点ずつ動かすことで安定性を保ちます。" },
+      { id: 17, title: "高山病の症状発現", /situation: "標高3000メートルを超えた地点で、激しい頭痛とめまい、食欲不振に襲われた。最も確実な回復手段はどれか。", options: ["その場で激しい深呼吸を続ける", "より低い標高へ直ちに下山する", "鎮痛剤を飲んでそのまま高所に留まる", "水分を一切絶って安静にする"], answer: 1, explanation: "高山病の症状が重い場合、根本的な治療は標高を下げる（標高降下）こと以外にありません。" },
+      { id: 18, title: "ツェルトによる緊急ビビィ", situation: "悪天候と疲労で予定通りの山小屋に到着できなくなり、野営を余儀なくされた。簡易ツェルトの正しい活用法はどれか。", options: ["完全に密閉して酸素を遮断する", "風雨を遮り、ザックやマットを敷いて体温低下を防ぐ", "地面に穴を掘って水溜まりの中に張る", "雨ざらしの開けた場所にそのまま広げる"], answer: 1, explanation: "ツェルトは風雨や外気を遮断し、デッドエアを確保することで低体温症を防ぐ強力なシェルターになります。" },
+      { id: 19, title: "沢渡りの危険判断", situation: "前日からの雨で水量が増した沢を渡渉することになった。絶対に選んではいけない横断ポイントはどれか。", options: ["川幅が広く流れが緩やかなトロ場", "水流が急で渦を巻いている狭いゴルジュ帯", "水深が膝下で足元が安定している場所", "事前の調査で指定されている安全な渡渉点"], answer: 1, explanation: "狭いゴルジュ帯や急流は水圧が強く、足を取られた場合に致命的な結果を招くため避けます。" },
+      { id: 20, title: "ヘッドライトの予備電池", situation: "長時間の縦走登山に出発する際、ヘッドライトの装備確認で最も重要なポイントはどれか。", options: ["電池を抜いてザックの底にしまう", "新品の電池に入れ替え、さらに予備電池を携行する", "スマートフォンのライトだけで代用する", "電池残量を確認せずに出発する"], answer: 1, explanation: "夜間行動やトラブル時の備えとして、ヘッドライトの点検と予備電池・予備灯の携行は必須です。" },
+      { id: 21, title: "急な斜面でのスリップ対策", situation: "濡れた泥と木の根が露出した急斜面で滑りやすくなっている。歩行時の注意点はどれか。", options: ["木の根や濡れた岩の上を直接踏みつける", "土部分や歩きやすいルートを選び、足元を確実に見極める", "勢いをつけて一気に駆け抜ける", "ストックをしまって両手をポケットに入れる"], answer: 1, explanation: "濡れた木の根や岩は非常に滑るため、土の露出部や安定した足場を選んで慎重に進みます。" },
+      { id: 22, title: "強風時のテント設営", situation: "テント場で強い風が吹き荒れる中、新しいテントを設営することになった。風被害を防ぐための手順はどれか。", options: ["フライシートを張らずにインナーだけ建てる", "風上にテントの背面を向け、ペグや張り綱を完全に固定する", "ペグを一切打たずに石だけで軽く押さえる", "風に向かってテントの入り口を全開にする"], answer: 1, explanation: "強風時は風圧を受ける面積を減らし、ペグと張り綱を強固に固定してバタつきを防ぎます。" },
+      { id: 23, title: "山岳での水分補給頻度", situation: "行動中の効率的な水分補給のタイミングとして、最も適切なのはどれか。", options: ["喉がカラカラに乾ききってから一気に飲む", "喉が渇く前に、こまめに少量を少しずつ飲む", "休憩時のみにして、歩行中は一切飲まない", "水分ではなくアルコールを摂取する"], answer: 1, explanation: "脱水症状を防ぐため、喉が渇く前にこまめな水分・電解質補給を行うことが重要です。" },
+      { id: 24, title: "ハンガーノック（低血糖）対策", situation: "行動中に突然強い疲労感とめまい、脱力感に襲われ動けなくなった。原因と対処法はどれか。", options: ["睡眠不足が原因なので寝る", "エネルギー不足（ハンガーノック）であり、即効性のある糖質を補給する", "塩分のみを摂取して水分を控える", "その場でストレッチを入念に行う"], answer: 1, explanation: "血糖値の急激な低下によるハンガーノックには、チョコレートやジェルなどの糖質補給が即効性を発揮します。" },
+      { id: 25, title: "ルート上の落石発生", situation: "上方の斜面から「落石！」という叫び声が聞こえた。直ちに取るべき安全行動はどれか。", options: ["上を見上げて飛来物を目で追いかける", "声の方向に走って近づく", "ザックを頭上に背負うようにし、岩の陰や斜面側へ身を寄せる", "その場で座り込んで両手で耳を塞ぐ"], answer: 1, explanation: "上を見上げると危険であり、頭部を保護しながら岩陰や斜面に張り付くように身を守ります。" },
+      { id: 26, title: "コンパスと地図の磁北修正", situation: "地図読みの際、磁北線と真北の偏角を考慮せずに現在地を特定しようとしている。正しい手順はどれか。", options: ["磁北を無視して地図の上の方向だけを見る", "現地の磁気偏角を考慮してコンパスのリングを調整する", "スマートフォンのみを信用して地図を捨てる", "コンパスを金属製のランタンのすぐ横に置く"], answer: 1, explanation: "正確な現在地把握には、地域の磁気偏角を正しく加味した地図とコンパスの利用が不可欠です。" },
+      { id: 27, title: "森林限界を超えた強風", situation: "森林限界を抜けた途端に風が急激に強まり、体温が奪われ始めた。取るべき判断はどれか。", options: ["強風を無視してさらに標高を上げる", "ウインドシェルやハードシェルを直ちに着用し防風性を高める", "半袖シャツ一枚になって体温調整する", "その場でレインウェアを脱ぐ"], answer: 1, explanation: "森林限界上は風を遮るものがないため、直ちに防風着を着用して体温低下を防ぎます。" },
+      { id: 28, title: "夜間のヘッドライト予備", situation: "行動時間が長引き、メインのヘッドライトのバッテリーが消耗してきた。適切な対応はどれか。", options: ["光量が落ちたまま暗闇を進み続ける", "予備の小型ヘッドライトや予備電池に速やかに切り替える", "スマートフォンの充電を使い果たすまでライトにする", "月明かりを頼りに灯りなしで歩く"], answer: 1, explanation: "視界確保は安全の生命線であるため、予備光源や予備バッテリーへの切り替えを速やかに行います。" },
+      { id: 29, title: "夏山の急な夕立と雷", situation: "午後になり積乱雲が発達し、バリバリと音がするほどの雷雲が近づいてきた。安全なビバーク・退避場所はどれか。", options: ["開けた尾根上の巨大な一本木の真下", "低い樹林帯や窪地、山小屋や避難小屋の内部", "沢筋の川原の中央", "崖の縁の突端"], answer: 1, explanation: "雷から身を守るため、開けた場所や高い木から離れ、低い場所や避難小屋へ退避します。" },
+      { id: 30, title: "靴擦れ・足のトラブル発生", situation: "歩行中に踵に強い摩擦感があり、靴擦れの水ぶくれができかけている。適切な処置はどれか。", options: ["そのまま放置して皮が剥けるまで歩き続ける", "痛む部分をテーピングやモルスキンパッドで保護する", "水ぶくれを汚れた手で無理やり破り捨てる", "靴を脱いで裸足で登山道を歩く"], answer: 1, explanation: "悪化を防ぐため、患部をテーピングや保護パッドで覆い、摩擦を軽減させます。" },
+      { id: 31, title: "登山届の重要性", situation: "本格的な縦走登山に出発する前に行うべき、安全管理上の最も重要な手続きはどれか。", options: ["家族や警察・登山口のポストに詳細な登山届を提出する", "SNSに現在地をリアルタイム実況する", "誰にも行き先を告げずに単独でこっそり出発する", "下山した後に友人へ連絡する"], answer: 1, explanation: "万が一の遭難時に迅速な捜索救助を行うため、登山計画と登山届の提出は法的・実務的に必須です。" },
+      { id: 32, title: "ルート上の雪庇崩落", situation: "稜線の雪庇（せっぴ）のきわを歩いているとき、足元の雪がパキッと音を立てた。危険回避行動はどれか。", options: ["さらに雪の先端部分を覗き込むように歩く", "速やかに雪庇から離れた安全な尾根の中心側へ移動する", "その場でジャンプして強度を試す", "アイゼンを外して走る"], answer: 1, explanation: "雪庇は内部が空洞になっていることが多く非常に脆いため、直ちに安全な内側へ退避します。" },
+      { id: 33, title: "単独行での体調不良", situation: "単独行の最中に激しい腹痛と発熱が起こり、自力下山が困難になり始めた。取るべき行動はどれか。", options: ["誰にも連絡せず意識がなくなるまで耐える", "携帯電話の電波が入る場所を探すか、救助要請を行う", "川の水をそのまま生水で大量に飲む", "荷物をすべて捨てて走る"], answer: 1, explanation: "自力下山が不可能な場合は、二次遭難を防ぐために速やかに電波を確保し救助を要請します。" },
+      { id: 34, title: "テント内での一酸化炭素中毒", situation: "悪天候のため密閉されたテント内でガスストーブを長時間使用し、頭痛と眠気が襲ってきた。原因と対処法はどれか。", options: ["換気不足による一酸化炭素中毒であり、直ちに換気と火器停止を行う", "単なる寝不足なので眠り続ける", "テントのジッパーを完全に閉め切って保温する", "ストーブの火力をさらに強める"], answer: 1, explanation: "密閉空間での火器使用は一酸化炭素中毒を引き起こすため、極めて危険です。直ちに換気します。" },
+      { id: 35, title: "高山植物や自然保護", situation: "美しい高山植物の群生地で、写真撮影のために立ち入り禁止のロープを跨ごうとしている。正しい判断はどれか。", options: ["写真を撮るためならロープを越えて踏み入る", "生態系保護のため、定められた登山道から外れない", "植物を記念に引き抜いて持ち帰る", "踏みつけて道を作る"], answer: 1, explanation: "貴重な高山生態系を守るため、登山道を外れて植物を踏み荒らす行為は厳禁です。" },
+      { id: 36, title: "道迷い時のスマートフォンの扱い", situation: "GPSアプリで現在地を確認しようとしたところ、バッテリー残量が残り5%になっている。適切な対応はどれか。", options: ["動画を再生して現在地の雰囲気を楽しむ", "電源を切るか機内モードにしてバッテリーを温存し、紙の地図を優先する", "画面の明るさを最高輝度にして放置する", "SNSに写真をアップロードする"], answer: 1, explanation: "バッテリー切れは致命的な道迷いに直結するため、紙の地図とコンパスを主軸に切り替えます。" },
+      { id: 37, title: "登山道でのマナー・譲り合い", situation: "急な登り坂と緩やかな下り坂が交差する狭い場所で、上り登山者と下り登山者が同時に到着した。どちらに優先権があるか。", options: ["下り登山者が勢いよくそのまま進む", "上り登山者に進路を譲るのが一般的なマナー",互いに大声で言い争う], options: ["下り優先で強引に進む", "上り優先（登り下りの譲り合い）を守る", "どちらも動かず立ち止まる", "道を外れて崖を登る"], answer: 1, explanation: "山岳道では一般的に登り優先がマナーとされ、安全で円滑なすれ違いを行います。" },
+      { id: 38, title: "悪天候予報の事前確認", situation: "週末の縦走登山を予定していたが、前日の天気予報で台風接近と暴風雨が確実視されている。正しい判断はどれか。", options: ["気合いと根性で予定通り強行する", "事前の気象判断に基づき、勇気を持って計画を中止・延期する", "予報を無視して山小屋まで駆け抜ける", "装備をすべて置いて軽装で行く"], answer: 1, explanation: "悪天候時の無理な登山は遭難リスクを跳ね上げるため、勇気ある撤退・中止が最も賢明な判断です。" },
+      { id: 39, title: "雪山でのアイゼン歩行トラブル", situation: "12本爪アイゼンを装着して歩行中、自分の裾をアイゼンで引っかけてバランスを崩しそうになった。対策はどれか。", options: ["裾が広がらないようにスパッツやパンツの裾を絞る", "アイゼンを脱ぎ捨ててスニーカーで歩く", "走ってバランスを取り戻そうとする", "裾をめくったままにする"], answer: 1, explanation: "アイゼン同士や衣服の裾のひっかけ（自咬）を防ぐため、適切なウェアリングとスパッツ着用が重要です。" },
+      { id: 40, title: "山岳でのゴミの持ち帰り", situation: "行動食の包装フィルムや食べ残しが出た。適切な処理方法はどれか。", options: ["見えないように茂みの奥や岩の隙間に隠す", "自然分解されると思い込んで土に埋める", "専用のゴミ袋に入れて必ず自宅まで持ち帰る", "風で飛ばして自然に任せる"], answer: 1, explanation: "山の環境保全と野生動物の生態系を守るため、すべてのゴミは必ず持ち帰るのが鉄則です。" }
+    ];
+
+    /* ==========================================
+       2. localStorage 管理モジュール
+       ========================================== */
+    const legra_storageKeyPrefix = "legra_mountain_survival_";
+
+    function legra_loadLocalStorage(legra_key, legra_defaultValue) {
+      try {
+        const legra_item = localStorage.getItem(legra_storageKeyPrefix + legra_key);
+        return legra_item !== null ? JSON.parse(legra_item) : legra_defaultValue;
+      } catch (legra_e) {
+        console.error("Storage load error:", legra_e);
+        return legra_defaultValue;
+      }
+    }
+
+    function legra_saveLocalStorage(legra_key, legra_value) {
+      try {
+        localStorage.setItem(legra_storageKeyPrefix + legra_key, JSON.stringify(legra_value));
+      } catch (legra_e) {
+        console.error("Storage save error:", legra_e);
+      }
+    }
+
+    /* ==========================================
+       3. コアロジック（ゲームエンジン・Web Audio API）
+       ========================================== */
+    let legra_gameState = {
+      screen: "start", // start, game, result
+      score: 0,
+      currentQuestionIndex: 0,
+      selectedQuestions: [],
+      timeLeft: 15,
+      timerInterval: null,
+      lastResult: null, // correct, incorrect, timeout
+      totalQuestionsCount: 10
+    };
+
+    // Web Audio APIによる合成効果音
+    let legra_audioCtx = null;
+    function legra_initAudio() {
+      if (!legra_audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          legra_audioCtx = new AudioContext();
+        }
+      }
+    }
+
+    function legra_playSound(legra_type) {
+      try {
+        legra_initAudio();
+        if (!legra_audioCtx) return;
+        if (legra_audioCtx.state === 'suspended') {
+          legra_audioCtx.resume();
+        }
+
+        const legra_osc = legra_audioCtx.createOscillator();
+        const legra_gain = legra_audioCtx.createGain();
+        legra_osc.connect(legra_gain);
+        legra_gain.connect(legra_audioCtx.destination);
+
+        const legra_now = legra_audioCtx.currentTime;
+
+        if (legra_type === "tap") {
+          legra_osc.type = "sine";
+          legra_osc.frequency.setValueAtTime(400, legra_now);
+          legra_osc.frequency.exponentialRampToValueAtTime(800, legra_now + 0.08);
+          legra_gain.gain.setValueAtTime(0.15, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0.01, legra_now + 0.08);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.08);
+        } else if (legra_type === "correct") {
+          legra_osc.type = "triangle";
+          legra_osc.frequency.setValueAtTime(523.25, legra_now); // C5
+          legra_osc.frequency.setValueAtTime(659.25, legra_now + 0.1); // E5
+          legra_osc.frequency.setValueAtTime(783.99, legra_now + 0.2); // G5
+          legra_gain.gain.setValueAtTime(0.2, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0.01, legra_now + 0.35);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.35);
+        } else if (legra_type === "incorrect") {
+          legra_osc.type = "sawtooth";
+          legra_osc.frequency.setValueAtTime(180, legra_now);
+          legra_osc.frequency.setValueAtTime(130, legra_now + 0.15);
+          legra_gain.gain.setValueAtTime(0.25, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0.01, legra_now + 0.3);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.3);
+        }
+      } catch (legra_e) {
+        // Audio context error fallback
+      }
+    }
+
+    function legra_startGameLoop() {
+      legra_gameState.score = 0;
+      legra_gameState.currentQuestionIndex = 0;
+      // 40問からランダムに10問を抽出
+      const legra_shuffled = [...legra_questionsDatabase].sort(() => 0.5 - Math.random());
+      legra_gameState.selectedQuestions = legra_shuffled.slice(0, legra_gameState.totalQuestionsCount);
+      legra_gameState.screen = "game";
+      legra_loadQuestion();
+    }
+
+    function legra_loadQuestion() {
+      clearInterval(legra_gameState.timerInterval);
+      legra_gameState.timeLeft = 15;
+      legra_renderGameScreen();
+
+      legra_gameState.timerInterval = setInterval(() => {
+        legra_gameState.timeLeft--;
+        const legra_bar = document.getElementById("legra_timer_bar");
+        const legra_timeText = document.getElementById("legra_timer_text");
+        if (legra_bar && legra_timeText) {
+          const legra_pct = (legra_gameState.timeLeft / 15) * 100;
+          legra_bar.style.width = legra_pct + "%";
+          legra_timeText.textContent = legra_gameState.timeLeft + "秒";
+          if (legra_gameState.timeLeft <= 5) {
+            legra_bar.classList.add("bg-red-500");
+            legra_bar.classList.remove("bg-amber-500");
+          }
+        }
+        if (legra_gameState.timeLeft <= 0) {
+          clearInterval(legra_gameState.timerInterval);
+          legra_handleAnswer(-1); // タイムアウト
+        }
+      }, 1000);
+    }
+
+    function legra_handleAnswer(legra_selectedIndex) {
+      clearInterval(legra_gameState.timerInterval);
+      legra_initAudio();
+
+      const legra_currentQ = legra_gameState.selectedQuestions[legra_gameState.currentQuestionIndex];
+      const legra_isCorrect = (legra_selectedIndex === legra_currentQ.answer);
+
+      if (legra_selectedIndex === -1) {
+        legra_gameState.lastResult = "timeout";
+        legra_playSound("incorrect");
+      } else if (legra_isCorrect) {
+        legra_gameState.lastResult = "correct";
+        // 残り時間に応じたボーナススコア加算
+        const legra_bonus = legra_gameState.timeLeft * 10;
+        legra_gameState.score += 100 + legra_bonus;
+        legra_playSound("correct");
+      } else {
+        legra_gameState.lastResult = "incorrect";
+        legra_playSound("incorrect");
+      }
+
+      legra_renderResultScreen(legra_currentQ, legra_selectedIndex);
+    }
+
+    function legra_nextStep() {
+      legra_gameState.currentQuestionIndex++;
+      if (legra_gameState.currentQuestionIndex < legra_gameState.selectedQuestions.length) {
+        legra_loadQuestion();
+      } else {
+        // ゲーム終了、ハイスコア保存
+        const legra_hs = legra_loadLocalStorage("highscore", 0);
+        if (legra_gameState.score > legra_hs) {
+          legra_saveLocalStorage("highscore", legra_gameState.score);
+        }
+        // 履歴保存
+        const legra_history = legra_loadLocalStorage("history", []);
+        legra_history.unshift({
+          date: new Date().toLocaleString(),
+          score: legra_gameState.score
+        });
+        legra_saveLocalStorage("history", legra_history.slice(0, 10));
+
+        legra_gameState.screen = "final_result";
+        legra_renderFinalResultScreen();
+      }
+    }
+
+    /* ==========================================
+       4. UIレンダリング＆イベントハンドラ
+       ========================================== */
+    function legra_updateHeaderScore() {
+      const legra_hs = legra_loadLocalStorage("highscore", 0);
+      const legra_hsEl = document.getElementById("legra_header_highscore");
+      if (legra_hsEl) {
+        legra_hsEl.textContent = legra_hs + " pt";
+      }
+    }
+
+    function legra_renderApp() {
+      legra_updateHeaderScore();
+      if (legra_gameState.screen === "start") {
+        legra_renderStartScreen();
+      } else if (legra_gameState.screen === "game") {
+        legra_renderGameScreen();
+      } else if (legra_gameState.screen === "result") {
+        // 中間リザルト画面は個別関数で描画
+      } else if (legra_gameState.screen === "final_result") {
+        legra_renderFinalResultScreen();
+      }
+    }
+
+    function legra_renderStartScreen() {
+      const legra_viewport = document.getElementById("legra_main_viewport");
+      const legra_hs = legra_loadLocalStorage("highscore", 0);
+      const legra_history = legra_loadLocalStorage("history", []);
+
+      let legra_historyHtml = "";
+      if (legra_history.length > 0) {
+        legra_historyHtml = `
+          <div class="mt-4 bg-slate-900/60 rounded-xl p-3 border border-slate-700">
+            <h3 class="text-xs font-semibold text-slate-400 mb-2">最近のサバイバル成績</h3>
+            <div class="space-y-1 max-h-24 overflow-y-auto text-xs">
+              ${legra_history.slice(0, 3).map(h => `<div class="flex justify-between text-slate-300"><span>${h.date}</span><span class="font-bold text-amber-400">${h.score} pt</span></div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      legra_viewport.innerHTML = `
+        <div class="text-center space-y-6">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-500 to-emerald-600 shadow-xl text-slate-950 mb-2">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-100 mb-2">一瞬の判断が生死を分ける！</h2>
+            <p class="text-sm text-slate-300 leading-relaxed max-w-md mx-auto">
+              刻々と変化する山岳気象とトラブルに直面した際、制限時間内に正しい生存アクションを選択せよ。あなたの防災知識が命を守る。
+            </p>
+          </div>
+
+          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-700 max-w-sm mx-auto flex justify-around items-center">
+            <div>
+              <span class="text-xs text-slate-400 block">出題数</span>
+              <span class="font-bold text-emerald-400 text-lg">10問</span>
+            </div>
+            <div class="h-8 w-px bg-slate-700"></div>
+            <div>
+              <span class="text-xs text-slate-400 block">制限時間</span>
+              <span class="font-bold text-amber-400 text-lg">15秒/問</span>
+            </div>
+            <div class="h-8 w-px bg-slate-700"></div>
+            <div>
+              <span class="text-xs text-slate-400 block">ハイスコア</span>
+              <span class="font-bold text-slate-100 text-lg">${legra_hs} pt</span>
+            </div>
+          </div>
+
+          <button onclick="legra_startGameLoop()" class="w-full max-w-sm py-4 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow-lg transition-transform active:scale-95 text-base flex items-center justify-center space-x-2 mx-auto">
+            <i class="fa-solid fa-play"></i>
+            <span>サバイバル開始</span>
+          </button>
+
+          ${legra_historyHtml}
+        </div>
+      `;
+    }
+
+    function legra_renderGameScreen() {
+      const legra_viewport = document.getElementById("legra_main_viewport");
+      const legra_q = legra_gameState.selectedQuestions[legra_gameState.currentQuestionIndex];
+      const legra_qNum = legra_gameState.currentQuestionIndex + 1;
+
+      // 気象トラブルアイコンの種類に応じたSVG切り替え
+      let legra_iconSvg = `<svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>`;
+
+      legra_viewport.innerHTML = `
+        <div class="space-y-4">
+          <!-- 上部情報バー -->
+          <div class="flex justify-between items-center text-xs text-slate-300">
+            <span class="bg-slate-900 px-3 py-1 rounded-full border border-slate-700 font-bold">第 ${legra_qNum} / ${legra_gameState.totalQuestionsCount} 問</span>
+            <span class="font-bold text-amber-400 lg_font_score text-sm">スコア: ${legra_gameState.score} pt</span>
+          </div>
+
+          <!-- 制限時間プログレスバー -->
+          <div class="w-full bg-slate-900 h-3 rounded-full overflow-hidden border border-slate-700 flex items-center justify-between px-1">
+            <div id="legra_timer_bar" class="bg-amber-500 h-1.5 rounded-full transition-all duration-1000" style="width: 100%;"></div>
+          </div>
+          <div class="text-right text-xs text-slate-400 font-mono -mt-2"><span id="legra_timer_text">15秒</span></div>
+
+          <!-- シチュエーションカード -->
+          <div class="bg-slate-900 p-5 rounded-2xl border border-slate-700 shadow-inner space-y-3">
+            <div class="flex items-center space-x-3">
+              <div class="p-2.5 bg-slate-800 rounded-xl border border-slate-700">
+                ${legra_iconSvg}
+              </div>
+              <h3 class="font-bold text-base text-slate-100">${legra_q.title}</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              ${legra_q.situation}
+            </p>
+          </div>
+
+          <!-- 4択選択肢ボタン -->
+          <div class="grid grid-cols-1 gap-3 pt-2">
+            ${legra_q.options.map((opt, idx) => `
+              <button onclick="legra_handleAnswer(${idx})" class="w-full text-left p-4 rounded-xl bg-slate-700/50 hover:bg-slate-700 border border-slate-600 hover:border-amber-500/50 text-slate-100 text-sm transition-all flex items-start space-x-3 active:scale-[0.98]">
+                <span class="w-6 h-6 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">${['A','B','C','D'][idx]}</span>
+                <span class="leading-snug">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function legra_renderResultScreen(legra_q, legra_selectedIndex) {
+      const legra_viewport = document.getElementById("legra_main_viewport");
+      const legra_isCorrect = (legra_selectedIndex === legra_q.answer);
+      const legra_isTimeout = (legra_selectedIndex === -1);
+
+      let legra_badgeBg = legra_isCorrect ? "bg-emerald-600/20 border-emerald-500 text-emerald-400" : "bg-rose-600/20 border-rose-500 text-rose-400";
+      let legra_titleText = legra_isCorrect ? "正解！生還確率上昇" : (legra_isTimeout ? "タイムアウト！判断遅延" : "不正解…危険な選択");
+      let legra_iconHtml = legra_isCorrect 
+        ? `<svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`
+        : `<svg class="w-10 h-10 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+
+      let legra_shakeClass = legra_isCorrect ? "" : "legra_animate_shake";
+
+      legra_viewport.innerHTML = `
+        <div class="space-y-5 text-center ${legra_shakeClass}">
+          <div class="inline-flex p-4 rounded-3xl border ${legra_badgeBg} shadow-lg items-center justify-center">
+            ${legra_iconHtml}
+          </div>
+
+          <div>
+            <h2 class="text-xl font-bold text-slate-100 mb-1">${legra_titleText}</h2>
+            <p class="text-xs text-slate-400">現在の獲得スコア: <span class="text-amber-400 font-bold">${legra_gameState.score} pt</span></p>
+          </div>
+
+          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-700 text-left space-y-2">
+            <span class="text-xs font-bold text-emerald-400 block uppercase tracking-wider">正しい対処法・解説</span>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              ${legra_q.explanation}
+            </p>
+            <div class="pt-2 border-t border-slate-800 text-xs text-slate-400">
+              正解の選択肢: <span class="text-slate-100 font-bold">${['A','B','C','D'][legra_q.answer]}. ${legra_q.options[legra_q.answer]}</span>
+            </div>
+          </div>
+
+          <button onclick="legra_nextStep()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg transition-transform active:scale-95 text-base flex items-center justify-center space-x-2">
+            <span>次へ進む</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function legra_renderFinalResultScreen() {
+      const legra_viewport = document.getElementById("legra_main_viewport");
+      const legra_hs = legra_loadLocalStorage("highscore", 0);
+      const legra_isNewRecord = legra_gameState.score >= legra_hs;
+
+      legra_viewport.innerHTML = `
+        <div class="text-center space-y-6">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-500 shadow-xl text-slate-950 ${legra_isNewRecord ? 'legra_animate_glow' : ''}">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-bold text-slate-100 mb-1">サバイバル完了！</h2>
+            <p class="text-xs text-slate-400">すべての気象トラブルを突破しました</p>
+          </div>
+
+          <div class="bg-slate-900 p-6 rounded-2xl border border-slate-700 max-w-sm mx-auto space-y-3">
+            <div>
+              <span class="text-xs text-slate-400 block">最終獲得スコア</span>
+              <span class="font-bold text-amber-400 text-3xl lg_font_score">${legra_gameState.score} pt</span>
+            </div>
+            ${legra_isNewRecord ? '<div class="inline-block bg-amber-500/20 border border-amber-500 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">ハイスコア更新！</div>' : ''}
+          </div>
+
+          <div class="flex space-x-3 max-w-sm mx-auto">
+            <button onclick="legra_gameState.screen='start'; legra_renderApp();" class="flex-1 py-3.5 bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold rounded-xl shadow transition-transform active:scale-95 text-sm">
+              タイトルに戻る
+            </button>
+            <button onclick="legra_startGameLoop()" class="flex-1 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow transition-transform active:scale-95 text-sm flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span>もう一度挑戦</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 初期起動時の描画
+    window.addEventListener("DOMContentLoaded", () => {
+      legra_renderApp();
+    });
+  </script>
+</body>
+</html>
