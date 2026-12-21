@@ -18,10 +18,10 @@
             rounded: ['"M PLUS Rounded 1c"', 'sans-serif'],
           },
           colors: {
-            bg_main: '#451a03',
-            bg_card: 'rgba(120, 53, 15, 0.8)',
+            bg_main: '#1e1b4b',
+            bg_card: 'rgba(30, 27, 75, 0.9)',
             primary: '#f97316',
-            secondary: '#d97706',
+            secondary: '#3b82f6',
             text_main: '#fef3c7',
           }
         }
@@ -31,7 +31,7 @@
   <style>
     body {
       font-family: 'M PLUS Rounded 1c', sans-serif;
-      background-color: #451a03;
+      background-color: #0f172a;
       color: #fef3c7;
       user-select: none;
       -webkit-user-select: none;
@@ -59,68 +59,59 @@
     .legra-animate-shake {
       animation: legra-shake 0.4s ease-in-out;
     }
-    @keyframes legra-flash {
-      0% { background-color: rgba(239, 68, 68, 0.8); }
-      100% { background-color: rgba(120, 53, 15, 0.8); }
-    }
-    .legra-animate-flash {
-      animation: legra-flash 0.4s ease-out;
-    }
   </style>
 </head>
-<body class="bg-amber-950 text-amber-50 min-h-screen flex flex-col items-center justify-start overflow-x-hidden">
+<body class="bg-slate-950 text-amber-50 min-h-screen flex flex-col items-center justify-start overflow-x-hidden">
 
-  <!-- Application Container (PC・スマホ対応の最適化幅) -->
-  <div id="legra_app" class="w-full max-w-lg min-h-screen flex flex-col justify-between p-4 shadow-2xl relative bg-gradient-to-b from-amber-950 via-amber-900 to-stone-950">
+  <!-- Application Container (5x5対応・最適化幅) -->
+  <div id="legra_app" class="w-full max-w-xl min-h-screen flex flex-col justify-between p-3 shadow-2xl relative bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950">
     <!-- Dynamic Render Target -->
   </div>
 
   <script>
-    // 1. 実用データセット定義 (FontAwesome 6 Freeで確実に表示されるアイコンに変更)
+    // 1. レベルスプラス準拠データセット（青:勇者/仲間, 黄:料理/素材, 赤:魔物）
     const legra_ingredients_data = [
-      { id: 1, name: "湧き水", level: 1, icon: "fa-droplet", points: 10, category: "material" },
-      { id: 2, name: "小麦粉", level: 1, icon: "fa-seedling", points: 10, category: "material" },
-      { id: 3, name: "岩塩", level: 1, icon: "fa-cubes", points: 10, category: "material" },
-      { id: 4, name: "野草", level: 1, icon: "fa-leaf", points: 10, category: "material" },
-      { id: 5, name: "きれいな水", level: 2, icon: "fa-bottle-water", points: 25, category: "material" },
-      { id: 6, name: "パン生地", level: 2, icon: "fa-bread-slice", points: 25, category: "material" },
-      { id: 7, name: "スライムゼリー", level: 2, icon: "fa-flask", points: 30, category: "monster" },
-      { id: 8, name: "マジックハーブ", level: 2, icon: "fa-spa", points: 30, category: "material" },
-      { id: 9, name: "ピュアウォーター", level: 3, icon: "fa-glass-water", points: 60, category: "material" },
-      { id: 10, name: "焼き立てパン", level: 3, icon: "fa-bread-slice", points: 70, category: "food" },
-      { id: 11, name: "モンスターエッセン", level: 3, icon: "fa-vial", points: 80, category: "monster" },
-      { id: 12, name: "薬草サラダ", level: 3, icon: "fa-bowl-food", points: 75, category: "food" },
-      { id: 13, name: "回復ポーション", level: 4, icon: "fa-flask-sugar", points: 150, category: "potion" },
-      { id: 14, name: "サクサクコロッケ", level: 4, icon: "fa-utensils", points: 160, category: "food" },
-      { id: 15, name: "ゴブリン肉串", level: 4, icon: "fa-drumstick-bite", points: 180, category: "food" },
-      { id: 16, name: "スパイシースープ", level: 4, icon: "fa-mug-hot", points: 170, category: "food" },
-      { id: 17, name: "高級エリクサー", level: 5, icon: "fa-wine-bottle", points: 350, category: "potion" },
-      { id: 18, name: "チーズバーガー", level: 5, icon: "fa-burger", points: 380, category: "food" },
-      { id: 19, name: "オークの骨付き肉", level: 5, icon: "fa-drumstick-bite", points: 400, category: "food" },
-      { id: 20, name: "精霊のフルーツタルト", level: 5, icon: "fa-cookie-bite", points: 390, category: "food" },
-      { id: 21, name: "ハイポーション極", level: 6, icon: "fa-flask", points: 800, category: "potion" },
-      { id: 22, name: "特製ハンバーグ定食", level: 6, icon: "fa-plate-wheat", points: 850, category: "food" },
-      { id: 23, name: "ワイバーンのステーキ", level: 6, icon: "fa-fire", points: 900, category: "food" },
-      { id: 24, name: "魔獣のシチュー", level: 6, icon: "fa-bowl-food", points: 880, category: "food" },
-      { id: 25, name: "神聖の聖水", level: 7, icon: "fa-hand-holding-water", points: 1800, category: "potion" },
-      { id: 26, name: "勇者の特製弁当", level: 7, icon: "fa-box", points: 1900, category: "food" },
-      { id: 27, name: "ドラゴンロースト", level: 7, icon: "fa-dragon", points: 2100, category: "food" },
-      { id: 28, name: "天使のオムライス", level: 8, icon: "fa-egg", points: 4500, category: "food" },
-      { id: 29, name: "不死鳥の焼き鳥", level: 8, icon: "fa-feather", points: 4800, category: "food" },
-      { id: 30, name: "神竜のフルコース", level: 9, icon: "fa-utensils", points: 10000, category: "food" },
-      { id: 31, name: "伝説のネクター", level: 9, icon: "fa-glass-water", points: 11000, category: "potion" },
-      { id: 32, name: "英雄の晩餐", level: 10, icon: "fa-crown", points: 25000, category: "food" },
-      { id: 33, name: "女神のスープ", level: 10, icon: "fa-bowl-food", points: 26000, category: "food" },
-      { id: 34, name: "星屑のデザート", level: 10, icon: "fa-star", points: 27000, category: "food" },
-      { id: 35, name: "創世の究極料理", level: 11, icon: "fa-sun", points: 60000, category: "legend" }
+      // 黄色カテゴリ（料理・素材・ポーション）
+      { id: 1, name: "湧き水", level: 1, icon: "fa-droplet", points: 10, colorType: "yellow", category: "material" },
+      { id: 2, name: "小麦粉", level: 1, icon: "fa-seedling", points: 10, colorType: "yellow", category: "material" },
+      { id: 3, name: "岩塩", level: 1, icon: "fa-cubes", points: 10, colorType: "yellow", category: "material" },
+      { id: 4, name: "野草", level: 1, icon: "fa-leaf", points: 10, colorType: "yellow", category: "material" },
+      { id: 5, name: "きれいな水", level: 2, icon: "fa-bottle-water", points: 25, colorType: "yellow", category: "material" },
+      { id: 6, name: "パン生地", level: 2, icon: "fa-bread-slice", points: 25, colorType: "yellow", category: "material" },
+      { id: 7, name: "マジックハーブ", level: 2, icon: "fa-spa", points: 30, colorType: "yellow", category: "material" },
+      { id: 8, name: "焼き立てパン", level: 3, icon: "fa-bread-slice", points: 70, colorType: "yellow", category: "food" },
+      { id: 9, name: "薬草サラダ", level: 3, icon: "fa-bowl-food", points: 75, colorType: "yellow", category: "food" },
+      { id: 10, name: "回復ポーション", level: 4, icon: "fa-flask-sugar", points: 150, colorType: "yellow", category: "potion" },
+      { id: 11, name: "サクサクコロッケ", level: 4, icon: "fa-utensils", points: 160, colorType: "yellow", category: "food" },
+      { id: 12, name: "チーズバーガー", level: 5, icon: "fa-burger", points: 380, colorType: "yellow", category: "food" },
+      { id: 13, name: "高級エリクサー", level: 5, icon: "fa-wine-bottle", points: 350, colorType: "yellow", category: "potion" },
+      { id: 14, name: "特製ハンバーグ定食", level: 6, icon: "fa-plate-wheat", points: 850, colorType: "yellow", category: "food" },
+      { id: 15, name: "ハイポーション極", level: 6, icon: "fa-flask", points: 800, colorType: "yellow", category: "potion" },
+      { id: 16, name: "勇者の特製弁当", level: 7, icon: "fa-box", points: 1900, colorType: "yellow", category: "food" },
+      { id: 17, name: "神聖の聖水", level: 7, icon: "fa-hand-holding-water", points: 1800, colorType: "yellow", category: "potion" },
+      { id: 18, name: "天使のオムライス", level: 8, icon: "fa-egg", points: 4500, colorType: "yellow", category: "food" },
+      { id: 19, name: "神竜のフルコース", level: 9, icon: "fa-utensils", points: 10000, colorType: "yellow", category: "food" },
+      { id: 20, name: "創世の究極料理", level: 10, icon: "fa-sun", points: 25000, colorType: "yellow", category: "legend" },
+
+      // 青カテゴリ（勇者・仲間・支援）
+      { id: 21, name: "見習い戦士", level: 2, icon: "fa-user", points: 35, colorType: "blue", category: "hero" },
+      { id: 22, name: "剣士アルト", level: 4, icon: "fa-user-shield", points: 170, colorType: "blue", category: "hero" },
+      { id: 23, name: "魔道士ルナ", level: 6, icon: "fa-hat-wizard", points: 820, colorType: "blue", category: "hero" },
+      { id: 24, name: "僧侶マリア", level: 8, icon: "fa-hand-holding-heart", points: 4600, colorType: "blue", category: "hero" },
+      { id: 25, name: "勇者レオン", level: 10, icon: "fa-crown", points: 26000, colorType: "blue", category: "hero" },
+
+      // 赤カテゴリ（魔物・敵）
+      { id: 26, name: "スライム", level: 1, icon: "fa-ghost", points: 10, colorType: "red", category: "monster" },
+      { id: 27, name: "暴れゴブリン", level: 3, icon: "fa-skull", points: 80, colorType: "red", category: "monster" },
+      { id: 28, name: "大食いオーク", level: 5, icon: "fa-hippo", points: 390, colorType: "red", category: "monster" },
+      { id: 29, name: "凶暴ワイバーン", level: 7, icon: "fa-feather", points: 1850, colorType: "red", category: "monster" },
+      { id: 30, name: "魔王サタン", level: 10, icon: "fa-fire", points: 27000, colorType: "red", category: "monster" }
     ];
 
     const legra_heroes_data = [
-      { id: 1, name: "剣士アルト", title: "前衛の肉食系", icon: "fa-user-shield", favoriteCategory: "food", speech: "肉！スタミナがつく肉料理を頼む！" },
-      { id: 2, name: "魔道士ルナ", title: "知性派の魔法使い", icon: "fa-hat-wizard", favoriteCategory: "potion", speech: "魔力を高めるポーションやスープが欲しいわ。" },
-      { id: 3, name: "僧侶マリア", title: "癒やしの聖職者", icon: "fa-hand-holding-heart", speech: "心身が温まる優しい料理が良いですね。" },
-      { id: 4, name: "盗賊レイ", title: "敏捷なスカウト", icon: "fa-user-ninja", speech: "手軽にエネルギー補給できる美味いやつ頼むぜ！" },
-      { id: 5, name: "勇者レオン", title: "伝説の若きリーダー", icon: "fa-crown", speech: "魔王を倒すため、我がパーティーに最高の一品を！" }
+      { id: 1, name: "剣士アルト", title: "前衛の肉食系", icon: "fa-user-shield", favoriteCategory: "food", speech: "青の仲間と協力し、黄色の料理でパワーアップだ！" },
+      { id: 2, name: "魔道士ルナ", title: "知性派の魔法使い", icon: "fa-hat-wizard", favoriteCategory: "potion", speech: "5x5の盤面で同じタイルをマージしなさい！" },
+      { id: 3, name: "勇者レオン", title: "伝説の若きリーダー", icon: "fa-crown", speech: "赤の魔物を撃破して世界を救うぞ！" }
     ];
 
     const legra_monsters_data = [
@@ -133,9 +124,7 @@
       { stage: 7, name: "凶暴ワイバーン", hp: 2300, maxHp: 2300, icon: "fa-feather", reward: 3500 },
       { stage: 8, name: "暗黒ナイト", hp: 3200, maxHp: 3200, icon: "fa-chess-rook", reward: 5000 },
       { stage: 9, name: "多頭キメラ", hp: 4400, maxHp: 4400, icon: "fa-cat", reward: 7000 },
-      { stage: 10, name: "古龍ファフニール", hp: 6000, maxHp: 6000, icon: "fa-dragon", reward: 10000 },
-      { stage: 11, name: "魔界アークデーモン", hp: 8500, maxHp: 8500, icon: "fa-democrat", reward: 15000 },
-      { stage: 12, name: "魔王サタン", hp: 12000, maxHp: 12000, icon: "fa-fire", reward: 30000 }
+      { stage: 10, name: "魔王サタン", hp: 6000, maxHp: 6000, icon: "fa-fire", reward: 12000 }
     ];
 
     // 2. localStorage 管理モジュール
@@ -146,11 +135,11 @@
             highScore: parseInt(localStorage.getItem('legra_high_score')) || 0,
             totalGold: parseInt(localStorage.getItem('legra_total_gold')) || 500,
             maxStage: parseInt(localStorage.getItem('legra_max_stage')) || 1,
-            unlocked: JSON.parse(localStorage.getItem('legra_unlocked_ingredients_dict')) || {1: true, 2: true, 3: true, 4: true},
+            unlocked: JSON.parse(localStorage.getItem('legra_unlocked_ingredients_dict')) || {1: true, 2: true, 21: true, 26: true},
             grid: JSON.parse(localStorage.getItem('legra_grid')) || null
           };
         } catch (e) {
-          return { highScore: 0, totalGold: 500, maxStage: 1, unlocked: {1: true, 2: true, 3: true, 4: true}, grid: null };
+          return { highScore: 0, totalGold: 500, maxStage: 1, unlocked: {1: true, 2: true, 21: true, 26: true}, grid: null };
         }
       },
       save: function(state) {
@@ -234,7 +223,7 @@
       }
     };
 
-    // 4. アプリケーション状態管理
+    // 4. アプリケーション状態管理 (5x5 = 25マス)
     let legra_stateData = {
       screen: 'title', 
       stage: 1,
@@ -242,13 +231,13 @@
       gold: 500,
       highScore: 0,
       maxStage: 1,
-      unlocked: {1: true, 2: true, 3: true, 4: true},
-      grid: Array(16).fill(0),
+      unlocked: {1: true, 2: true, 21: true, 26: true},
+      grid: Array(25).fill(0),
       selectedCell: null,
       currentMonsterHp: 120,
       maxMonsterHp: 120,
       currentHeroIndex: 0,
-      battleMessage: "勇者パーティーが腹ペコで待っている！同じ食材をタップして進化させ、美味しい料理をサーブしよう！",
+      battleMessage: "5x5の盤面！青(勇者)・黄(料理)・赤(魔物)をマージして戦おう！",
       isFlashing: false
     };
 
@@ -258,7 +247,7 @@
       legra_stateData.gold = saved.totalGold;
       legra_stateData.maxStage = saved.maxStage;
       legra_stateData.unlocked = saved.unlocked;
-      if (saved.grid && saved.grid.length === 16) {
+      if (saved.grid && saved.grid.length === 25) {
         legra_stateData.grid = saved.grid;
       } else {
         legra_initGrid();
@@ -267,13 +256,14 @@
     }
 
     function legra_initGrid() {
-      legra_stateData.grid = Array(16).fill(0);
+      legra_stateData.grid = Array(25).fill(0);
       let count = 0;
-      while(count < 3) {
-        const idx = Math.floor(Math.random() * 16);
+      // 初期配置：黄、青、赤の基礎アイテムを配置
+      const starterIds = [1, 2, 21, 26];
+      while(count < 4) {
+        const idx = Math.floor(Math.random() * 25);
         if (legra_stateData.grid[idx] === 0) {
-          const lv1Items = [1, 2, 3, 4];
-          legra_stateData.grid[idx] = lv1Items[Math.floor(Math.random() * lv1Items.length)];
+          legra_stateData.grid[idx] = starterIds[Math.floor(Math.random() * starterIds.length)];
           count++;
         }
       }
@@ -287,12 +277,11 @@
       });
       if (emptyIndices.length === 0) return false;
       const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-      const unlockedIds = Object.keys(legra_stateData.unlocked).map(Number);
-      const lowLevelIds = unlockedIds.filter(id => {
-        const ing = legra_ingredients_data.find(i => i.id === id);
-        return ing && ing.level <= 2;
-      });
-      const spawnId = lowLevelIds.length > 0 ? lowLevelIds[Math.floor(Math.random() * lowLevelIds.length)] : 1;
+      
+      // ランダムに低レベルの黄・青・赤アイテムを出現
+      const lowLevelItems = [1, 2, 21, 26];
+      const spawnId = lowLevelItems[Math.floor(Math.random() * lowLevelItems.length)];
+      
       legra_stateData.grid[targetIdx] = spawnId;
       legra_audio.play('spawn');
       return true;
@@ -330,7 +319,9 @@
           return;
         }
         const firstVal = legra_stateData.grid[firstIdx];
-          
+        const firstItem = legra_ingredients_data.find(i => i.id === firstVal);
+        const currentItem = currentVal !== 0 ? legra_ingredients_data.find(i => i.id === currentVal) : null;
+            
         if (currentVal === 0) {
           legra_stateData.grid[index] = firstVal;
           legra_stateData.grid[firstIdx] = 0;
@@ -338,8 +329,12 @@
           legra_spawnRandomIngredient();
           legra_saveState();
           legra_render();
-        } else if (firstVal === currentVal) {
-          const nextId = Math.min(firstVal + 1, legra_ingredients_data.length);
+        } else if (firstVal === currentVal && firstItem.level < 10) {
+          // 同色・同レベルのマージ進化
+          // 同じcolorTypeかつlevelが同じものを次のIDへ
+          const nextCandidates = legra_ingredients_data.filter(i => i.colorType === firstItem.colorType && i.level === firstItem.level + 1);
+          const nextId = nextCandidates.length > 0 ? nextCandidates[0].id : firstVal;
+          
           legra_stateData.grid[index] = nextId;
           legra_stateData.grid[firstIdx] = 0;
           legra_stateData.selectedCell = null;
@@ -373,11 +368,14 @@
       const monster = legra_monsters_data.find(m => m.stage === legra_stateData.stage) || legra_monsters_data[0];
 
       let damage = ing.points * 2;
-      if (ing.category === hero.favoriteCategory) {
+      if (ing.colorType === 'blue') {
         damage = Math.floor(damage * 1.5);
-        legra_stateData.battleMessage = `${hero.name}は大好物の「${ing.name}」を食べて大喜び！クリティカル攻撃！！ (${damage}ダメージ)`;
+        legra_stateData.battleMessage = `${hero.name}は仲間「${ing.name}」と連携攻撃！大ダメージ (${damage}ダメージ)！！`;
+      } else if (ing.colorType === 'yellow') {
+        damage = Math.floor(damage * 1.3);
+        legra_stateData.battleMessage = `${hero.name}は栄養満点の「${ing.name}」を食べてパワー全開！ (${damage}ダメージ)`;
       } else {
-        legra_stateData.battleMessage = `${hero.name}は「${ing.name}」を食べた！ ${monster.name}に ${damage} のダメージ！`;
+        legra_stateData.battleMessage = `${hero.name}は魔物要素「${ing.name}」をエネルギーに変換して攻撃！ (${damage}ダメージ)`;
       }
 
       legra_stateData.grid[index] = 0;
@@ -398,7 +396,7 @@
             legra_stateData.maxStage = legra_stateData.stage;
           }
           legra_loadStageMonster(legra_stateData.stage);
-          legra_stateData.battleMessage = `ステージ ${legra_stateData.stage} の魔物が現れた！料理を作って攻撃しよう！`;
+          legra_stateData.battleMessage = `ステージ ${legra_stateData.stage} の強敵が現れた！5x5盤面でタイルを育てよう！`;
         }
       }
 
@@ -426,27 +424,27 @@
 
     function legra_renderTitleScreen() {
       return `
-        <div class="flex flex-col items-center justify-center flex-grow py-8 text-center px-4">
-          <div class="mb-4 text-orange-400 text-6xl legra-animate-pop">
+        <div class="flex flex-col items-center justify-center flex-grow py-6 text-center px-4">
+          <div class="mb-3 text-orange-400 text-5xl legra-animate-pop">
             <i class="fa-solid fa-utensils"></i>
           </div>
-          <h1 class="text-3xl font-black text-amber-100 mb-2 drop-shadow-lg">勇者クッキング<br><span class="text-orange-400 text-4xl">マージサーガ</span></h1>
-          <p class="text-sm text-amber-200/90 mb-6 max-w-md">PC・スマホ対応！同じ食材をタップしてマージ（合体）させ、究極の料理を作って勇者パーティーに食べさせ、魔王軍を撃破せよ！</p>
-            
-          <div class="bg-amber-900/60 p-4 rounded-xl border border-amber-700/50 w-full max-w-xs mb-6 text-left text-xs space-y-2 shadow-inner">
+          <h1 class="text-2xl font-black text-amber-100 mb-1 drop-shadow-lg">勇者クッキング<br><span class="text-orange-400 text-3xl">マージサーガ (5x5)</span></h1>
+          <p class="text-xs text-amber-200/90 mb-4 max-w-md">【レベルスプラス準拠】5x5マス！青(勇者)・黄(料理)・赤(魔物)のアイコンをマージして魔王を討伐せよ！</p>
+              
+          <div class="bg-indigo-950/80 p-3 rounded-xl border border-indigo-700/50 w-full max-w-xs mb-4 text-left text-xs space-y-1.5 shadow-inner">
             <div class="flex justify-between"><span>ハイスコア:</span><span class="font-bold text-orange-300">${legra_stateData.highScore} pt</span></div>
             <div class="flex justify-between"><span>所持ゴールド:</span><span class="font-bold text-yellow-300">${legra_stateData.gold} G</span></div>
-            <div class="flex justify-between"><span>到達ステージ:</span><span class="font-bold text-amber-200">Stage ${legra_stateData.stage} / 12</span></div>
+            <div class="flex justify-between"><span>到達ステージ:</span><span class="font-bold text-amber-200">Stage ${legra_stateData.stage} / 10</span></div>
           </div>
 
-          <div class="space-y-3 w-full max-w-xs">
-            <button id="legra_btn_start" class="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg text-lg transition flex items-center justify-center gap-2">
+          <div class="space-y-2.5 w-full max-w-xs">
+            <button id="legra_btn_start" class="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg text-base transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-play"></i> ゲームスタート
             </button>
-            <button id="legra_btn_dex" class="w-full py-3 bg-amber-700 hover:bg-amber-600 text-amber-100 font-bold rounded-xl shadow text-sm transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-book-open"></i> 食材図鑑を見る
+            <button id="legra_btn_dex" class="w-full py-2.5 bg-indigo-800 hover:bg-indigo-700 text-amber-100 font-bold rounded-xl shadow text-xs transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-book-open"></i> 図鑑（青・黄・赤）を見る
             </button>
-            <button id="legra_btn_reset" class="w-full py-2 bg-stone-800 hover:bg-stone-700 text-stone-400 text-xs rounded-xl transition">
+            <button id="legra_btn_reset" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs rounded-xl transition">
               セーブデータ初期化
             </button>
           </div>
@@ -463,18 +461,39 @@
       legra_stateData.grid.forEach((itemId, idx) => {
         const isSelected = legra_stateData.selectedCell === idx;
         const ing = itemId !== 0 ? legra_ingredients_data.find(i => i.id === itemId) : null;
-          
+        
+        // 色分けルール: 青(勇者/仲間), 黄(料理/素材), 赤(魔物)
+        let borderClass = 'border-slate-800 bg-slate-900/40';
+        let badgeColor = 'text-slate-500';
+        let iconColor = 'text-slate-600';
+
+        if (ing) {
+          if (ing.colorType === 'blue') {
+            borderClass = isSelected ? 'border-blue-400 bg-blue-950 shadow-lg scale-105' : 'border-blue-600/70 bg-blue-950/80';
+            badgeColor = 'bg-blue-900 text-blue-300';
+            iconColor = 'text-blue-300';
+          } else if (ing.colorType === 'yellow') {
+            borderClass = isSelected ? 'border-yellow-400 bg-amber-900 shadow-lg scale-105' : 'border-amber-600/70 bg-amber-950/80';
+            badgeColor = 'bg-amber-900 text-yellow-300';
+            iconColor = 'text-yellow-300';
+          } else if (ing.colorType === 'red') {
+            borderClass = isSelected ? 'border-red-400 bg-red-950 shadow-lg scale-105' : 'border-red-600/70 bg-red-950/80';
+            badgeColor = 'bg-red-900 text-red-300';
+            iconColor = 'text-red-300';
+          }
+        }
+            
         gridHtml += `
-          <div class="legra-grid-cell rounded-xl p-1 flex flex-col items-center justify-center cursor-pointer border-2 ${isSelected ? 'border-orange-400 bg-amber-700 shadow-lg scale-105' : (ing ? 'border-amber-600/70 bg-amber-900/90' : 'border-amber-900 bg-amber-950/60')} relative" data-index="${idx}" title="${ing ? ing.name + ' (Lv.' + ing.level + ')' : '空きマス'}">
+          <div class="legra-grid-cell rounded-lg p-0.5 flex flex-col items-center justify-center cursor-pointer border-2 ${borderClass} relative" data-index="${idx}" title="${ing ? ing.name + ' (Lv.' + ing.level + ')' : '空きマス'}">
             ${ing ? `
-              <i class="fa-solid ${ing.icon} text-xl md:text-2xl text-orange-300 mb-0.5 legra-animate-pop"></i>
-              <span class="text-[10px] text-amber-100 font-bold truncate w-full text-center px-0.5">${ing.name}</span>
-              <span class="absolute top-1 right-1 text-[9px] bg-amber-950/80 text-orange-300 px-1 rounded-full font-bold">Lv${ing.level}</span>
-              <button class="legra-btn-serve absolute bottom-1 text-[9px] bg-orange-600 hover:bg-orange-500 text-white px-1.5 py-0.5 rounded shadow z-10" data-serve-index="${idx}" title="勇者に食べさせる">
-                <i class="fa-solid fa-utensils"></i> サーブ
+              <i class="fa-solid ${ing.icon} text-lg md:text-xl ${iconColor} mb-0.5 legra-animate-pop"></i>
+              <span class="text-[9px] text-amber-100 font-bold truncate w-full text-center px-0.5">${ing.name}</span>
+              <span class="absolute top-0.5 right-0.5 text-[8px] ${badgeColor} px-1 rounded-full font-bold">Lv${ing.level}</span>
+              <button class="legra-btn-serve absolute bottom-0.5 text-[8px] bg-orange-600 hover:bg-orange-500 text-white px-1 py-0.2 rounded shadow z-10" data-serve-index="${idx}" title="サーブ / 攻撃">
+                <i class="fa-solid fa-utensils"></i>
               </button>
             ` : `
-              <span class="text-amber-900/40 text-xs">·</span>
+              <span class="text-slate-700 text-xs">·</span>
             `}
           </div>
         `;
@@ -482,12 +501,12 @@
 
       return `
         <!-- Header -->
-        <div class="flex items-center justify-between bg-amber-900/80 px-3 py-2 rounded-xl border border-amber-700/50 mb-3 text-xs shadow">
-          <button id="legra_btn_home" class="text-amber-300 hover:text-white px-2.5 py-1 bg-amber-800 rounded font-bold flex items-center gap-1">
+        <div class="flex items-center justify-between bg-indigo-950/80 px-3 py-1.5 rounded-xl border border-indigo-700/50 mb-2 text-xs shadow">
+          <button id="legra_btn_home" class="text-amber-300 hover:text-white px-2 py-1 bg-indigo-900 rounded font-bold flex items-center gap-1">
             <i class="fa-solid fa-house"></i> タイトル
           </button>
           <div class="text-center">
-            <span class="font-bold text-orange-300">Stage ${legra_stateData.stage}</span> / 12  
+            <span class="font-bold text-orange-300">Stage ${legra_stateData.stage}</span> / 10    
           </div>
           <div class="text-right">
             <div>スコア: <span class="font-bold text-amber-100">${legra_stateData.score}</span></div>
@@ -496,50 +515,52 @@
         </div>
 
         <!-- Battle Area -->
-        <div class="bg-amber-900/50 p-3 rounded-2xl border border-amber-700/50 mb-3 relative flex flex-col items-center shadow">
-          <div class="w-full flex justify-between items-center mb-2">
-            <div class="flex items-center gap-1.5 bg-amber-950/80 px-2.5 py-1 rounded-full border border-amber-700/40 text-xs">
-              <i class="fa-solid ${hero.icon} text-orange-400"></i>
-              <span class="font-bold text-amber-100">${hero.name}</span>
+        <div class="bg-indigo-950/50 p-2.5 rounded-2xl border border-indigo-700/50 mb-2 relative flex flex-col items-center shadow">
+          <div class="w-full flex justify-between items-center mb-1">
+            <div class="flex items-center gap-1.5 bg-blue-950 px-2.5 py-0.5 rounded-full border border-blue-700/50 text-xs">
+              <i class="fa-solid ${hero.icon} text-blue-400"></i>
+              <span class="font-bold text-blue-100">${hero.name}</span>
             </div>
-            <div class="text-[11px] text-orange-200 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800">
-              好物: <span class="font-bold text-orange-300">${hero.favoriteCategory === 'food' ? '料理系' : (hero.favoriteCategory === 'potion' ? 'ポーション系' : 'なんでも')}</span>
+            <div class="flex gap-1 text-[10px]">
+              <span class="bg-blue-900/80 text-blue-200 px-1.5 py-0.5 rounded border border-blue-700">青:勇者</span>
+              <span class="bg-amber-900/80 text-yellow-200 px-1.5 py-0.5 rounded border border-amber-700">黄:料理</span>
+              <span class="bg-red-900/80 text-red-200 px-1.5 py-0.5 rounded border border-red-700">赤:魔物</span>
             </div>
           </div>
 
           <!-- Monster Display -->
-          <div class="flex flex-col items-center my-2">
-            <div class="w-16 h-16 rounded-full bg-red-950/80 border-2 border-red-600/60 flex items-center justify-center text-red-400 text-3xl mb-1 shadow-inner legra-animate-shake">
+          <div class="flex flex-col items-center my-1">
+            <div class="w-14 h-14 rounded-full bg-red-950/90 border-2 border-red-600/70 flex items-center justify-center text-red-400 text-2xl mb-0.5 shadow-inner legra-animate-shake">
               <i class="fa-solid ${monster.icon}"></i>
             </div>
-            <div class="text-sm font-bold text-red-200">${monster.name}</div>
-            <div class="w-full bg-stone-900 rounded-full h-3 mt-1.5 overflow-hidden border border-stone-700 max-w-[220px]">
+            <div class="text-xs font-bold text-red-200">${monster.name}</div>
+            <div class="w-full bg-slate-900 rounded-full h-2.5 mt-1 overflow-hidden border border-slate-700 max-w-[200px]">
               <div class="bg-gradient-to-r from-red-600 to-orange-500 h-full transition-all duration-300" style="width: ${hpPercent}%"></div>
             </div>
-            <div class="text-[10px] text-red-300 mt-0.5 font-bold">HP: ${legra_stateData.currentMonsterHp} / ${legra_stateData.maxMonsterHp}</div>
+            <div class="text-[9px] text-red-300 mt-0.5 font-bold">HP: ${legra_stateData.currentMonsterHp} / ${legra_stateData.maxMonsterHp}</div>
           </div>
 
           <!-- Speech Bubble -->
-          <div class="bg-amber-950/90 border border-amber-700/50 rounded-xl p-2.5 w-full text-xs text-amber-200 text-center italic shadow-inner">
+          <div class="bg-slate-900/90 border border-indigo-700/50 rounded-xl p-2 w-full text-[11px] text-amber-200 text-center italic shadow-inner">
             「${legra_stateData.battleMessage}」
           </div>
         </div>
 
-        <!-- Merge Grid Area (4x4) -->
-        <div class="bg-stone-900/80 p-3 rounded-2xl border border-amber-800/80 mb-2 shadow">
-          <div class="text-[11px] text-amber-300 mb-2 text-center flex justify-between items-center">
-            <span><i class="fa-solid fa-hand-pointer"></i> <b>遊び方:</b> 同じ食材を重ねて進化！「サーブ」で攻撃！</span>
-            <button id="legra_btn_dex_open" class="text-xs text-orange-400 underline font-bold hover:text-orange-300">図鑑</button>
+        <!-- Merge Grid Area (5x5) -->
+        <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-indigo-800/80 mb-2 shadow">
+          <div class="text-[10px] text-amber-300 mb-1.5 text-center flex justify-between items-center">
+            <span><i class="fa-solid fa-hand-pointer"></i> <b>5x5ルール:</b> 同じ色・同じレベルを重ねて進化！サーブで攻撃！</span>
+            <button id="legra_btn_dex_open" class="text-[10px] text-orange-400 underline font-bold hover:text-orange-300">図鑑</button>
           </div>
-          <div class="grid grid-cols-4 gap-2">
+          <div class="grid grid-cols-5 gap-1.5">
             ${gridHtml}
           </div>
         </div>
 
         <!-- Footer Control -->
         <div class="flex justify-between items-center text-xs text-amber-300 px-1">
-          <button id="legra_btn_hint" class="hover:text-white underline font-bold"><i class="fa-solid fa-circle-question"></i> ルール詳細</button>
-          <span class="text-[10px] text-amber-400/70">LEGRA Cooking Merge Saga</span>
+          <button id="legra_btn_hint" class="hover:text-white underline font-bold text-[11px]"><i class="fa-solid fa-circle-question"></i> ルール詳細</button>
+          <span class="text-[9px] text-indigo-400/70">Levels+ Style (Blue:Hero, Yellow:Food, Red:Monster)</span>
         </div>
       `;
     }
@@ -551,9 +572,9 @@
             <i class="fa-solid fa-trophy"></i>
           </div>
           <h1 class="text-3xl font-black text-amber-100 mb-2">祝・魔王討伐完了！</h1>
-          <p class="text-sm text-amber-200/90 mb-6">すべての魔物を倒し、世界に平和と美味しい料理を取り戻しました！おめでとうございます！</p>
-            
-          <div class="bg-amber-900/60 p-4 rounded-xl border border-amber-700/50 w-full max-w-xs mb-6 text-left text-xs space-y-2 shadow">
+          <p class="text-sm text-amber-200/90 mb-6">5x5のすべての戦いを制し、青・黄・赤の絆で世界に平和を取り戻しました！</p>
+              
+          <div class="bg-indigo-950/80 p-4 rounded-xl border border-indigo-700/50 w-full max-w-xs mb-6 text-left text-xs space-y-2 shadow">
             <div class="flex justify-between"><span>最終スコア:</span><span class="font-bold text-orange-300">${legra_stateData.score} pt</span></div>
             <div class="flex justify-between"><span>ハイスコア:</span><span class="font-bold text-yellow-300">${legra_stateData.highScore} pt</span></div>
             <div class="flex justify-between"><span>獲得ゴールド:</span><span class="font-bold text-yellow-400">${legra_stateData.gold} G</span></div>
@@ -570,33 +591,46 @@
       let dexListHtml = '';
       legra_ingredients_data.forEach(ing => {
         const isUnlocked = !!legra_stateData.unlocked[ing.id];
+        let colorTag = '黄:料理・素材';
+        let tagBg = 'bg-amber-900/40 text-yellow-300';
+        if (ing.colorType === 'blue') {
+          colorTag = '青:勇者・仲間';
+          tagBg = 'bg-blue-900/40 text-blue-300';
+        } else if (ing.colorType === 'red') {
+          colorTag = '赤:魔物・敵';
+          tagBg = 'bg-red-900/40 text-red-300';
+        }
+
         dexListHtml += `
-          <div class="flex items-center justify-between p-2.5 rounded-xl border ${isUnlocked ? 'bg-amber-900/60 border-amber-700/50 text-amber-100' : 'bg-stone-900/50 border-stone-800 text-stone-500'}">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg ${isUnlocked ? 'bg-orange-600/30 text-orange-300' : 'bg-stone-800 text-stone-600'} flex items-center justify-center text-lg">
+          <div class="flex items-center justify-between p-2 rounded-xl border ${isUnlocked ? 'bg-indigo-950/60 border-indigo-700/50 text-amber-100' : 'bg-slate-900/50 border-slate-800 text-slate-500'}">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg ${isUnlocked ? 'bg-indigo-600/30 text-indigo-300' : 'bg-slate-800 text-slate-600'} flex items-center justify-center text-base">
                 <i class="fa-solid ${isUnlocked ? ing.icon : 'fa-question'}"></i>
               </div>
               <div>
-                <div class="font-bold text-xs">${isUnlocked ? ing.name : '？？？'}</div>
-                <div class="text-[10px] text-amber-300/70">Lv.${ing.level} / 基礎ポイント: ${ing.points}</div>
+                <div class="font-bold text-xs flex items-center gap-1.5">
+                  <span>${isUnlocked ? ing.name : '？？？'}</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded ${tagBg}">${colorTag}</span>
+                </div>
+                <div class="text-[9px] text-amber-300/70">Lv.${ing.level} / ポイント: ${ing.points}</div>
               </div>
             </div>
-            <span class="text-xs font-bold ${isUnlocked ? 'text-green-400' : 'text-stone-600'}">${isUnlocked ? '解放済' : '未解放'}</span>
+            <span class="text-[10px] font-bold ${isUnlocked ? 'text-green-400' : 'text-slate-600'}">${isUnlocked ? '解放済' : '未解放'}</span>
           </div>
         `;
       });
 
       return `
-        <div class="flex flex-col flex-grow py-4 px-2">
-          <div class="flex items-center justify-between mb-4 px-2">
-            <button id="legra_btn_dex_back" class="text-amber-300 hover:text-white px-3 py-1.5 bg-amber-800 rounded text-xs flex items-center gap-1 font-bold">
+        <div class="flex flex-col flex-grow py-3 px-2">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <button id="legra_btn_dex_back" class="text-amber-300 hover:text-white px-3 py-1.5 bg-indigo-900 rounded text-xs flex items-center gap-1 font-bold">
               <i class="fa-solid fa-arrow-left"></i> 戻る
             </button>
-            <h2 class="text-lg font-black text-amber-100">食材・料理図鑑</h2>
+            <h2 class="text-sm font-black text-amber-100">アイコン図鑑（青・黄・赤）</h2>
             <div class="w-12"></div>
           </div>
-            
-          <div class="space-y-2 overflow-y-auto max-h-[75vh] pr-1">
+              
+          <div class="space-y-1.5 overflow-y-auto max-h-[78vh] pr-1">
             ${dexListHtml}
           </div>
         </div>
@@ -632,7 +666,7 @@
             legra_stateData.gold = 500;
             legra_stateData.highScore = 0;
             legra_stateData.maxStage = 1;
-            legra_stateData.unlocked = {1: true, 2: true, 3: true, 4: true};
+            legra_stateData.unlocked = {1: true, 2: true, 21: true, 26: true};
             legra_initGrid();
             legra_loadStageMonster(1);
             legra_render();
@@ -675,7 +709,7 @@
       const btnHint = document.getElementById('legra_btn_hint');
       if (btnHint) {
         btnHint.onclick = () => {
-          alert("【遊び方・ルール】\n1. マス上の同じレベル・同じ食材をタップして選択し、もう一度別の同じ食材をタップすると合体(マージ)して一段階上の食材に進化します！\n2. 空きマスをタップすると、選んだ食材を移動させることもできます。\n3. 進化させた料理の「サーブ」ボタンを押すと、勇者パーティーが食べて魔物に大ダメージを与えます。\n4. 勇者の好物カテゴリの料理をサーブすると、ダメージが1.5倍のクリティカルになります！\n5. 魔物のHPを0にしてステージをクリアし、高得点とゴールドを目指しましょう！");
+          alert("【レベルスプラスのルール】\n1. 5x5マス（計25マス）の盤面です。\n2. 青は勇者・仲間、黄は料理・素材、赤は魔物を表しています。\n3. 同じ色かつ同じレベルのタイルをタップして重ねると、一段階上のタイルに進化します！\n4. 「サーブ」ボタンを押すと、勇者が魔物にダメージを与えます。\n5. 全ステージの魔王を倒してハイスコアを目指しましょう！");
         };
       }
 
