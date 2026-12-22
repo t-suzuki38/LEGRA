@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>インディーハッカー耐久ゲー「バグ修正の夜」</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="[link removed]"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lg_bg_main: '#020617', // slate-950
+            lg_bg_card: '#0f172a', // slate-900
+            lg_primary: '#10b981', // emerald-500
+            lg_secondary: '#f59e0b', // amber-500
+            lg_text_main: '#f1f5f9' // slate-100
+          }
+        }
+      }
+    }
+  </script>
+  <!-- FontAwesome 6系 -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="[link removed]">
+  <link rel="preconnect" href="[link removed]" crossorigin>
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      background-color: #020617;
+      color: #f1f5f9;
+      user-select: none;
+    }
+    .lg_font_mono {
+      font-family: 'Inter', monospace;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- メインゲームコンテナ -->
+  <div id="lg_game_container" class="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col relative" style="min-height: 600px;">
+    
+    <!-- ヘッダー -->
+    <header class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <i class="fa-solid fa-bug text-emerald-500 text-xl animate-pulse"></i>
+        <h1 class="font-bold text-lg tracking-wider text-slate-100">バグ修正の夜</h1>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="text-xs text-slate-400">ハイスコア: <span id="lg_header_highscore" class="lg_font_mono text-amber-500 font-bold text-sm">0pt</span></div>
+      </div>
+    </header>
+
+    <!-- スクリーン 1: スタート画面 -->
+    <div id="lg_screen_start" class="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-6">
+      <div class="w-20 h-20 bg-slate-950 rounded-full flex items-center justify-center border border-emerald-500/30 shadow-lg shadow-emerald-500/10">
+        <svg class="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold text-slate-100">リリース前夜のデバッグ耐久</h2>
+        <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+          次々と発生する理不尽なバグや仕様変更のトラブルを制限時間内に高速タップで駆逐せよ！開発ゲージを100%にして無事にストアリリースを目指せ。
+        </p>
+      </div>
+      <button id="lg_start_btn" class="w-full max-w-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 px-6 rounded-xl transition-all duration-200 transform active:scale-95 shadow-lg shadow-emerald-500/20 flex items-center justify-center space-x-2">
+        <i class="fa-solid fa-play"></i>
+        <span>開発スタート</span>
+      </button>
+    </div>
+
+    <!-- スクリーン 2: ゲームプレイ画面 -->
+    <div id="lg_screen_gameplay" class="flex-1 hidden flex flex-col p-6 space-y-4 relative">
+      <!-- ステータスバー -->
+      <div class="grid grid-cols-2 gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
+        <div>
+          <div class="text-xs text-slate-400 mb-1 flex justify-between">
+            <span>残り時間</span>
+            <span id="lg_time_text" class="lg_font_mono font-bold text-amber-500">30s</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="lg_time_bar" class="bg-amber-500 h-full w-full transition-all duration-300"></div>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400 mb-1 flex justify-between">
+            <span>開発ゲージ</span>
+            <span id="lg_gauge_text" class="lg_font_mono font-bold text-emerald-500">50%</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="lg_gauge_bar" class="bg-emerald-500 h-full w-full transition-all duration-200" style="width: 50%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- スコア表示 -->
+      <div class="flex justify-between items-center px-2">
+        <div class="text-xs text-slate-400">スコア: <span id="lg_current_score" class="lg_font_mono text-slate-100 font-bold text-base">0</span></div>
+        <div class="text-xs text-slate-400">処理バグ数: <span id="lg_fixed_count" class="lg_font_mono text-emerald-400 font-bold text-base">0</span>件</div>
+      </div>
+
+      <!-- バグカード出現エリア -->
+      <div id="lg_bug_area" class="flex-1 bg-slate-950/50 border border-slate-800 rounded-xl p-4 flex flex-col items-center justify-center relative overflow-hidden min-h-[300px]">
+        <div id="lg_active_bug_card" class="w-full max-w-md bg-slate-900 border border-slate-700 p-5 rounded-xl shadow-xl flex flex-col space-y-3 cursor-pointer hover:border-emerald-500 transition-all transform active:scale-95">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2 text-amber-500 text-xs font-bold bg-amber-500/10 px-2.5 py-1 rounded-full">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span id="lg_bug_category">緊急バグ</span>
+            </div>
+            <span class="text-xs text-slate-500 lg_font_mono" id="lg_bug_id">#BUG-001</span>
+          </div>
+          <p id="lg_bug_text" class="text-sm font-medium text-slate-200 text-center py-4">バグデータを読み込んでいます...</p>
+          <div class="text-center text-xs text-emerald-400 font-bold bg-emerald-500/10 py-2 rounded-lg border border-emerald-500/20">
+            <i class="fa-solid fa-hand-pointer mr-1"></i> タップして修正！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- スクリーン 3: ゲームオーバー / リザルト画面 -->
+    <div id="lg_screen_gameover" class="flex-1 hidden flex flex-col items-center justify-center p-8 text-center space-y-6">
+      <div id="lg_result_icon_wrapper" class="w-20 h-20 bg-slate-950 rounded-full flex items-center justify-center border border-emerald-500/30 shadow-lg">
+        <i id="lg_result_icon" class="fa-solid fa-trophy text-amber-500 text-3xl"></i>
+      </div>
+      <div class="space-y-2">
+        <h2 id="lg_result_title" class="text-2xl font-bold text-slate-100">開発完了！ストア公開！</h2>
+        <p id="lg_result_desc" class="text-sm text-slate-400">無事に期限内にすべてのバグをねじ伏せました。</p>
+      </div>
+      <div class="w-full max-w-xs bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-400">最終スコア</span>
+          <span id="lg_final_score" class="lg_font_mono font-bold text-emerald-400">0pt</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-400">ハイスコア</span>
+          <span id="lg_final_highscore" class="lg_font_mono font-bold text-amber-500">0pt</span>
+        </div>
+      </div>
+      <button id="lg_retry_btn" class="w-full max-w-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 px-6 rounded-xl transition-all duration-200 transform active:scale-95 shadow-lg shadow-emerald-500/20 flex items-center justify-center space-x-2">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>もう一度夜を徹する</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    // 1. 実用データセット定義（30件のバグ・トラブルイベント）
+    const legra_bugDatabase = [
+      { id: "BUG-001", category: "依存関係", text: "突然の依存関係競合でビルドが完全停止した緊急事態" },
+      { id: "BUG-002", category: "データベース", text: "データベースのインデックスが消えてクエリが爆発した" },
+      { id: "BUG-003", category: "スタイル", text: "CSSのflexboxが意図せずブラウザごとに崩壊する" },
+      { id: "BUG-004", category: "メモリ", text: "メモリリークにより数分でブラウザタブがクラッシュする" },
+      { id: "BUG-005", category: "API", text: "謎の文字化けでAPIレスポンスが暗号のように見える" },
+      { id: "BUG-006", category: "環境変数", text: "本番デプロイ直後に環境変数がすべて未設定と判明した" },
+      { id: "BUG-007", category: "ロジック", text: "軽微なタイポの修正ついでにコアロジックを破壊した" },
+      { id: "BUG-008", category: "例外処理", text: "ゼロ除算エラーのハンドリング漏れでアプリが即落ちする" },
+      { id: "BUG-009", category: "非同期", text: "非同期処理の競合によりデータが二重登録されてしまう" },
+      { id: "BUG-010", category: "セキュリティ", text: "古いライブラリのセキュリティ脆弱性アラートが大量発生" },
+      { id: "BUG-011", category: "アセット", text: "画像の最適化を忘れてアセット容量がギガ超えになった" },
+      { id: "BUG-012", category: "タイムゾーン", text: "タイムゾーンのズレで予約投稿機能が未来で発火する" },
+      { id: "BUG-013", category: "CPU", text: "無限ループの検知漏れでCPU使用率が100%に張り付く" },
+      { id: "BUG-014", category: "ブラウザ", text: "Safari特有の謎のレンダリングバグに時間を奪われる" },
+      { id: "BUG-015", category: "ネットワーク", text: "CORSエラーのせいでフロントとバックエンドが通じない" },
+      { id: "BUG-016", category: "バージョン管理", text: "Gitのコンフリクト解消を盛大にミスってコードが消える" },
+      { id: "BUG-017", category: "リファクタ", text: "リファクタリングのついでに不要な機能まで全削除した" },
+      { id: "BUG-018", category: "キャッシュ", text: "キャッシュの有効期限設定を誤り古い画面が表示される" },
+      { id: "BUG-019", category: "バリデーション", text: "正規表現のミスでユーザー入力をすべて弾いてしまう" },
+      { id: "BUG-020", category: "レートリミット", text: "APIのレートリミットに引っかかりテストが全滅した" },
+      { id: "BUG-021", category: "UI/UX", text: "ボタンの当たり判定がズレてスマホでタップできない" },
+      { id: "BUG-022", category: "変数", text: "謎の未定義変数エラーがランダムなタイミングで走る" },
+      { id: "BUG-023", category: "認証", text: "パスワードのハッシュ化処理を誤ってログイン不可能に" },
+      { id: "BUG-024", category: "テスト", text: "テストコードのモック設定を本番に残してしまった" },
+      { id: "BUG-025", category: "サーバーレス", text: "サーバーレス関数のタイムアウト制限に引っかかる" },
+      { id: "BUG-026", category: "状態管理", text: "リロードするとフォームの入力内容がすべて消える" },
+      { id: "BUG-027", category: "テーマ", text: "ダークモード切替時に一部のテキストが完全に消える" },
+      { id: "BUG-028", category: "ルーティング", text: "謎の無限リダイレクトループにハマり抜け出せない" },
+      { id: "BUG-029", category: "型定義", text: "型定義ファイルの不整合でTypeScriptが赤く染まる" },
+      { id: "BUG-030", category: "コミット", text: "コミットメッセージを盛大にタイポして公開される" }
+    ];
+
+    // 2. localStorage 管理モジュール
+    const legra_storageKey = "legra_bug_night_high_score";
+    function legra_getHighScore() {
+      try {
+        const legra_val = localStorage.getItem(legra_storageKey);
+        return legra_val ? parseInt(legra_val, 10) : 0;
+      } catch (legra_e) {
+        console.error(legra_e);
+        return 0;
+      }
+    }
+    function legra_setHighScore(legra_score) {
+      try {
+        const legra_current = legra_getHighScore();
+        if (legra_score > legra_current) {
+          localStorage.setItem(legra_storageKey, legra_score.toString());
+          return true;
+        }
+      } catch (legra_e) {
+        console.error(legra_e);
+      }
+      return false;
+    }
+
+    // 3. Web Audio API による合成効果音モジュール
+    let legra_audioCtx = null;
+    function legra_initAudio() {
+      if (!legra_audioCtx) {
+        legra_audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+    function legra_playSound(legra_type) {
+      try {
+        legra_initAudio();
+        if (!legra_audioCtx) return;
+        const legra_osc = legra_audioCtx.createOscillator();
+        const legra_gain = legra_audioCtx.createGain();
+        legra_osc.connect(legra_gain);
+        legra_gain.connect(legra_audioCtx.destination);
+        const legra_now = legra_audioCtx.currentTime;
+
+        if (legra_type === 'tap') {
+          legra_osc.type = 'sine';
+          legra_osc.frequency.setValueAtTime(587.33, legra_now); // D5
+          legra_osc.frequency.exponentialRampToValueAtTime(880, legra_now + 0.1);
+          legra_gain.gain.setValueAtTime(0.1, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0, legra_now + 0.1);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.1);
+        } else if (legra_type === 'gameover') {
+          legra_osc.type = 'sawtooth';
+          legra_osc.frequency.setValueAtTime(220, legra_now);
+          legra_osc.frequency.linearRampToValueAtTime(110, legra_now + 0.4);
+          legra_gain.gain.setValueAtTime(0.15, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0, legra_now + 0.4);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.4);
+        } else if (legra_type === 'clear') {
+          legra_osc.type = 'triangle';
+          legra_osc.frequency.setValueAtTime(440, legra_now);
+          legra_osc.frequency.setValueAtTime(554.37, legra_now + 0.1);
+          legra_osc.frequency.setValueAtTime(659.25, legra_now + 0.2);
+          legra_gain.gain.setValueAtTime(0.1, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0, legra_now + 0.3);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.3);
+        }
+      } catch (legra_err) {
+        console.error(legra_err);
+      }
+    }
+
+    // 4. ゲーム状態管理とメインループ
+    let legra_gameState = {
+      active: false,
+      score: 0,
+      fixedCount: 0,
+      timeLeft: 30,
+      gauge: 50,
+      timerInterval: null,
+      currentBug: null
+    };
+
+    const legra_elHeaderHighscore = document.getElementById('lg_header_highscore');
+    const legra_elScreenStart = document.getElementById('lg_screen_start');
+    const legra_elScreenGameplay = document.getElementById('lg_screen_gameplay');
+    const legra_elScreenGameover = document.getElementById('lg_screen_gameover');
+    const legra_elStartBtn = document.getElementById('lg_start_btn');
+    const legra_elRetryBtn = document.getElementById('lg_retry_btn');
+    
+    const legra_elTimeText = document.getElementById('lg_time_text');
+    const legra_elTimeBar = document.getElementById('lg_time_bar');
+    const legra_elGaugeText = document.getElementById('lg_gauge_text');
+    const legra_elGaugeBar = document.getElementById('lg_gauge_bar');
+    const legra_elCurrentScore = document.getElementById('lg_current_score');
+    const legra_elFixedCount = document.getElementById('lg_fixed_count');
+
+    const legra_elBugCard = document.getElementById('lg_active_bug_card');
+    const legra_elBugCategory = document.getElementById('lg_bug_category');
+    const legra_elBugId = document.getElementById('lg_bug_id');
+    const legra_elBugText = document.getElementById('lg_bug_text');
+
+    const legra_elResultTitle = document.getElementById('lg_result_title');
+    const legra_elResultDesc = document.getElementById('lg_result_desc');
+    const legra_elFinalScore = document.getElementById('lg_final_score');
+    const legra_elFinalHighscore = document.getElementById('lg_final_highscore');
+    const legra_elResultIcon = document.getElementById('lg_result_icon');
+
+    // 初期ハイスコア描画
+    function legra_updateHighscoreDisplay() {
+      const legra_hs = legra_getHighScore();
+      legra_elHeaderHighscore.textContent = legra_hs + 'pt';
+    }
+    legra_updateHighscoreDisplay();
+
+    function legra_spawnNewBug() {
+      const legra_randomIndex = Math.floor(Math.random() * legra_bugDatabase.length);
+      legra_gameState.currentBug = legra_bugDatabase[legra_randomIndex];
+      legra_elBugCategory.textContent = legra_gameState.currentBug.category;
+      legra_elBugId.textContent = '#' + legra_gameState.currentBug.id;
+      legra_elBugText.textContent = legra_gameState.currentBug.text;
+    }
+
+    function legra_startGame() {
+      legra_gameState.active = true;
+      legra_gameState.score = 0;
+      legra_gameState.fixedCount = 0;
+      legra_gameState.timeLeft = 30;
+      legra_gameState.gauge = 40;
+
+      legra_elScreenStart.classList.add('hidden');
+      legra_elScreenGameover.classList.add('hidden');
+      legra_elScreenGameplay.classList.remove('hidden');
+
+      legra_spawnNewBug();
+      legra_updateUI();
+
+      if (legra_gameState.timerInterval) clearInterval(legra_gameState.timerInterval);
+
+      legra_gameState.timerInterval = setInterval(() => {
+        if (!legra_gameState.active) return;
+        legra_gameState.timeLeft--;
+        legra_gameState.gauge -= 1.5; // 自然減少
+
+        if (legra_gameState.gauge <= 0) {
+          legra_gameState.gauge = 0;
+          legra_endGame(false);
+          return;
+        }
+
+        if (legra_gameState.timeLeft <= 0) {
+          legra_gameState.timeLeft = 0;
+          legra_endGame(true);
+          return;
+        }
+
+        legra_updateUI();
+      }, 1000);
+    }
+
+    function legra_updateUI() {
+      legra_elTimeText.textContent = legra_gameState.timeLeft + 's';
+      const legra_timePercent = (legra_gameState.timeLeft / 30) * 100;
+      legra_elTimeBar.style.width = legra_timePercent + '%';
+
+      const legra_gaugeRounded = Math.round(legra_gameState.gauge);
+      legra_elGaugeText.textContent = legra_gaugeRounded + '%';
+      legra_elGaugeBar.style.width = legra_gaugeRounded + '%';
+
+      legra_elCurrentScore.textContent = legra_gameState.score;
+      legra_elFixedCount.textContent = legra_gameState.fixedCount;
+    }
+
+    function legra_handleBugTap() {
+      if (!legra_gameState.active) return;
+      legra_playSound('tap');
+      legra_gameState.fixedCount++;
+      legra_gameState.score += 150;
+      legra_gameState.gauge += 12;
+      if (legra_gameState.gauge > 100) legra_gameState.gauge = 100;
+
+      // タップアニメーション効果
+      legra_elBugCard.classList.add('scale-95', 'border-emerald-500');
+      setTimeout(() => {
+        legra_elBugCard.classList.remove('scale-95', 'border-emerald-500');
+      }, 100);
+
+      legra_spawnNewBug();
+      legra_updateUI();
+
+      // ゲージが100%に達したらクリア
+      if (legra_gameState.gauge >= 100) {
+        legra_endGame(true);
+      }
+    }
+
+    function legra_endGame(legra_isClear) {
+      legra_gameState.active = false;
+      if (legra_gameState.timerInterval) clearInterval(legra_gameState.timerInterval);
+
+      // スコア計算に残り時間ボーナスを加算
+      legra_gameState.score += legra_gameState.timeLeft * 20;
+
+      const legra_isNewRecord = legra_setHighScore(legra_gameState.score);
+      legra_updateHighscoreDisplay();
+
+      legra_elScreenGameplay.classList.add('hidden');
+      legra_elScreenGameover.classList.remove('hidden');
+
+      legra_elFinalScore.textContent = legra_gameState.score + 'pt';
+      legra_elFinalHighscore.textContent = legra_getHighScore() + 'pt';
+
+      if (legra_isClear) {
+        legra_playSound('clear');
+        legra_elResultIcon.className = 'fa-solid fa-trophy text-amber-500 text-3xl';
+        legra_elResultTitle.textContent = legra_isNewRecord ? '新記録！完全リリース成功！' : '開発完了！ストア公開！';
+        legra_elResultDesc.textContent = '見事にすべての理不尽なバグを修正し、期限内にアプリを無事リリースしました！';
+      } else {
+        legra_playSound('gameover');
+        legra_elResultIcon.className = 'fa-solid fa-triangle-exclamation text-rose-500 text-3xl';
+        legra_elResultTitle.textContent = 'デスクトップ崩壊・リリース延期';
+        legra_elResultDesc.textContent = 'バグの波に押し潰され、夜が明けてしまいました…リベンジしよう！';
+      }
+    }
+
+    // イベントリスナー登録
+    legra_elStartBtn.addEventListener('click', legra_startGame);
+    legra_elRetryBtn.addEventListener('click', legra_startGame);
+    legra_elBugCard.addEventListener('click', legra_handleBugTap);
+    legra_elBugCard.addEventListener('touchend', (legra_e) => {
+      legra_e.preventDefault();
+      legra_handleBugTap();
+    });
+  </script>
+</body>
+</html>
