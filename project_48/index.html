@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>転勤族の引越しタスク・タイムアタックパズル</title>
+  <script src="[link removed]"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <div id="legra_app_container" class="w-full max-w-4xl bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-[600px]">
+    <!-- 動的レンダリング用コンテナ -->
+  </div>
+
+  <script>
+    // 1. 実用データセット定義（30件の引越しタスク）
+    const legra_tasksData = [
+      { id: 1, name: "転出届の提出", category: "役所", days: 1, points: 100, prereq: [], desc: "旧住所の役所にて転出証明書を受け取る基本手続き。" },
+      { id: 2, name: "電気の解約", category: "ライフライン", days: 1, points: 70, prereq: [], desc: "旧居の電気使用停止と最終料金の精算連絡。" },
+      { id: 3, name: "電気の開始", category: "ライフライン", days: 1, points: 70, prereq: [2], desc: "新居での電気供給開始とアンペア数の確認。" },
+      { id: 4, name: "ガスの解約・立会", category: "ライフライン", days: 1, points: 90, prereq: [], desc: "旧居のガス閉栓と立ち会いによる機器撤去・精算。" },
+      { id: 5, name: "ガスの開始・立会", category: "ライフライン", days: 1, points: 90, prereq: [4], desc: "新居でのガス開栓と点火確認のための立ち会い。" },
+      { id: 6, name: "水道の解約", category: "ライフライン", days: 1, points: 70, prereq: [], desc: "旧居の水道使用停止と料金清算の連絡。" },
+      { id: 7, name: "水道の開始", category: "ライフライン", days: 1, points: 70, prereq: [6], desc: "新居での水道使用開始の申し込み手続き。" },
+      { id: 8, name: "ネット回線解約", category: "通信", days: 2, points: 110, prereq: [], desc: "旧居の光回線などの撤去工事と解約手続き。" },
+      { id: 9, name: "ネット移転申込", category: "通信", days: 2, points: 120, prereq: [8], desc: "新居でのインターネット新規・移転工事の手配。" },
+      { id: 10, name: "郵便物転送届", category: "郵便", days: 1, points: 60, prereq: [1], desc: "旧住所宛ての郵便物を新住所へ1年間転送する手続。" },
+      { id: 11, name: "銀行口座住所変更", category: "金融", days: 1, points: 80, prereq: [1], desc: "利用している金融機関への新住所登録の届け出。" },
+      { id: 12, name: "カード住所変更", category: "金融", days: 1, points: 80, prereq: [1], desc: "クレジットカード会社の登録情報更新手続き。" },
+      { id: 13, name: "保険年金住所変更", category: "手続き", days: 1, points: 90, prereq: [1], desc: "各種保険や年金手帳の住所変更手続き。" },
+      { id: 14, name: "転入届の提出", category: "役所", days: 1, points: 120, prereq: [1], desc: "新住所の役所で転入・転居の手続きを行う。" },
+      { id: 15, name: "マイナンバー変更", category: "役所", days: 1, points: 100, prereq: [14], desc: "マイナンバーカードの裏面記載事項の変更。" },
+      { id: 16, name: "免許証住所変更", category: "行政", days: 1, points: 110, prereq: [14], desc: "警察署や運転免許センターでの記載事項変更。" },
+      { id: 17, name: "車庫証明・登録変更", category: "行政", days: 2, points: 150, prereq: [14], desc: "自動車保有関係の車庫証明と陸運局での手続き。" },
+      { id: 18, name: "子どもの転校手続き", category: "学校", days: 2, points: 140, prereq: [1], desc: "在籍校での書類受領と新学区の学校への申請。" },
+      { id: 19, name: "保育園転園申請", category: "行政", days: 2, points: 140, prereq: [14], desc: "自治体の窓口を通じた保育施設の転園調整。" },
+      { id: 20, name: "粗大ごみ回収申込", category: "片付け", days: 1, points: 90, prereq: [], desc: "不要になった大型家具処分のための予約。" },
+      { id: 21, name: "不用品売却・処分", category: "片付け", days: 2, points: 100, prereq: [20], desc: "リサイクルショップやフリマでの不用品整理。" },
+      { id: 22, name: "段ボール調達梱包", category: "梱包", days: 2, points: 80, prereq: [], desc: "ダンボール箱を確保し日用品の詰め込み作業。" },
+      { id: 23, name: "貴重品分別梱包", category: "梱包", days: 1, points: 70, prereq: [22], desc: "重要書類や貴金属など手元に置く荷物の仕分け。" },
+      { id: 24, name: "冷蔵庫水抜き電源", category: "家電", days: 1, points: 90, prereq: [22], desc: "霜取りと内部の水抜きを行い電源を切る作業。" },
+      { id: 25, name: "洗濯機水抜きホース", category: "家電", days: 1, points: 90, prereq: [22], desc: "給水・排水ホース内の残水を抜き取り取り外し。" },
+      { id: 26, name: "ハウスクリーニング", category: "退去", days: 1, points: 100, prereq: [], desc: "旧居全体の清掃と原状回復の最終チェック。" },
+      { id: 27, name: "旧居鍵返却引渡", category: "退去", days: 1, points: 110, prereq: [26], desc: "大家さんや管理会社への立ち会いと鍵の返却。" },
+      { id: 28, name: "新居害虫駆除バルサン", category: "入居", days: 1, points: 80, prereq: [], desc: "入居前に害虫防除やくん煙剤を焚く作業。" },
+      { id: 29, name: "近隣挨拶回り準備", category: "挨拶", days: 1, points: 60, prereq: [14], desc: "手土産の購入と新居周辺への挨拶準備。" },
+      { id: 30, name: "最終荷物搬入整理", category: "梱包", days: 2, points: 130, prereq: [22, 27], desc: "新居への荷物搬入とダンボールの開封・配置。" }
+    ];
+
+    // 2. localStorage 管理モジュール
+    const legra_storage = {
+      getHighScore: () => {
+        try {
+          return parseInt(localStorage.getItem('legra_high_score') || '0', 10);
+        } catch (e) {
+          return 0;
+        }
+      },
+      setHighScore: (val) => {
+        try {
+          localStorage.setItem('legra_high_score', val.toString());
+        } catch (e) {}
+      },
+      getRecentRecords: () => {
+        try {
+          const data = localStorage.getItem('legra_recent_play_records');
+          return data ? JSON.parse(data) : [];
+        } catch (e) {
+          return [];
+        }
+      },
+      addRecord: (record) => {
+        try {
+          const records = legra_storage.getRecentRecords();
+          records.unshift(record);
+          if (records.length > 5) records.pop();
+          localStorage.setItem('legra_recent_play_records', JSON.stringify(records));
+        } catch (e) {}
+      }
+    };
+
+    // 3. Web Audio API 音声合成
+    function legra_playSound(type) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(700, audioCtx.currentTime + 0.05);
+          gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.05);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.05);
+        } else if (type === 'success') {
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+          gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } else if (type === 'gameover') {
+          osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+          osc.frequency.linearRampToValueAtTime(120, audioCtx.currentTime + 0.4);
+          gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.4);
+        }
+      } catch (e) {}
+    }
+
+    // 4. ゲーム状態管理
+    let legra_gameState = {
+      screen: 'start', // 'start', 'play', 'result'
+      timeLeft: 60,
+      totalDaysAllowed: 12,
+      usedDays: 0,
+      score: 0,
+      selectedTaskIds: [],
+      timerId: null,
+      lastResult: null
+    };
+
+    // 5. コアロジック・コントローラー
+    function legra_initGame() {
+      legra_gameState.screen = 'play';
+      legra_gameState.timeLeft = 60;
+      legra_gameState.usedDays = 0;
+      legra_gameState.score = 0;
+      legra_gameState.selectedTaskIds = [];
+      legra_gameState.lastResult = null;
+
+      if (legra_gameState.timerId) clearInterval(legra_gameState.timerId);
+
+      legra_gameState.timerId = setInterval(() => {
+        legra_gameState.timeLeft--;
+        if (legra_gameState.timeLeft <= 0) {
+          clearInterval(legra_gameState.timerId);
+          legra_finishGame(false, 'タイムアップ！');
+        }
+        legra_updatePlayHUD();
+      }, 1000);
+
+      legra_renderPlayScreen();
+    }
+
+    function legra_toggleTask(id) {
+      legra_playSound('click');
+      const idx = legra_gameState.selectedTaskIds.indexOf(id);
+      const task = legra_tasksData.find(t => t.id === id);
+
+      if (idx > -1) {
+        // 既に選択されている場合は解除（ただし、後続の前提にされているものは解除不可等の制御も可能だがシンプルにトグル）
+        legra_gameState.selectedTaskIds.splice(idx, 1);
+        legra_gameState.usedDays -= task.days;
+        legra_gameState.score -= task.points;
+      } else {
+        // 前提条件チェック
+        if (task.prereq && task.prereq.length > 0) {
+          const missingPrereq = task.prereq.some(pId => !legra_gameState.selectedTaskIds.includes(pId));
+          if (missingPrereq) {
+            alert('前提となるタスクがまだ選択されていません！');
+            return;
+          }
+        }
+
+        if (legra_gameState.usedDays + task.days > legra_gameState.totalDaysAllowed) {
+          alert('休日数が上限（12日）を超えてしまいます！');
+          return;
+        }
+
+        legra_gameState.selectedTaskIds.push(id);
+        legra_gameState.usedDays += task.days;
+        legra_gameState.score += task.points;
+      }
+
+      // クリア条件判定（全30件達成で自動クリアなど、あるいは任意のタイミングで終了）
+      if (legra_gameState.selectedTaskIds.length === legra_tasksData.length) {
+        clearInterval(legra_gameState.timerId);
+        legra_finishGame(true, '全タスクコンプリート！');
+        return;
+      }
+
+      legra_renderPlayScreen();
+    }
+
+    function legra_finishGame(isWin, message) {
+      if (legra_gameState.timerId) clearInterval(legra_gameState.timerId);
+      legra_playSound(isWin ? 'success' : 'gameover');
+
+      const finalScore = legra_gameState.score;
+      const currentHigh = legra_storage.getHighScore();
+      if (finalScore > currentHigh) {
+        legra_storage.setHighScore(finalScore);
+      }
+
+      const record = {
+        score: finalScore,
+        tasksCount: legra_gameState.selectedTaskIds.length,
+        date: new Date().toLocaleString(),
+        status: message
+      };
+      legra_storage.addRecord(record);
+
+      legra_gameState.lastResult = record;
+      legra_gameState.screen = 'result';
+      legra_renderResultScreen();
+    }
+
+    // 6. レンダリング関数群
+    function legra_renderApp() {
+      const container = document.getElementById('legra_app_container');
+      if (!container) return;
+
+      if (legra_gameState.screen === 'start') {
+        container.innerHTML = `
+          <div class="flex flex-col items-center justify-center p-8 text-center my-auto">
+            <div class="mb-6 bg-emerald-500/20 p-6 rounded-full text-emerald-400 text-6xl">
+              <i class="fa-solid fa-boxes-packing"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold mb-3 text-slate-100">転勤族の引越しタスク・タイムアタックパズル</h1>
+            <p class="text-slate-400 max-w-lg mb-8 text-sm leading-relaxed">
+              限られた休日日数（12日）と制限時間（60秒）の中で、ライフラインや役所手続きのタスクを効率よくパズル感覚で処理しよう！前提条件を考慮して最適なスケジュールを組み立てろ！
+            </p>
+            <button onclick="legra_initGame()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg py-3 px-10 rounded-xl shadow-lg transition-all transform hover:scale-105 cursor-pointer">
+              ゲームスタート <i class="fa-solid fa-play ml-2"></i>
+            </button>
+          </div>
+        `;
+      } else if (legra_gameState.screen === 'play') {
+        // プレイ画面構造は下部の専用更新関数で処理
+      } else if (legra_gameState.screen === 'result') {
+        const highScore = legra_storage.getHighScore();
+        const records = legra_storage.getRecentRecords();
+        const res = legra_gameState.lastResult;
+
+        let recordsHtml = records.map(r => `
+          <div class="flex justify-between items-center bg-slate-700/50 p-3 rounded-lg mb-2 text-sm">
+            <span class="text-slate-300">${r.date}</span>
+            <span class="font-bold text-emerald-400">${r.score} pt</span>
+            <span class="text-xs bg-slate-600 px-2 py-1 rounded text-slate-200">${r.tasksCount}/30タスク</span>
+          </div>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="p-6 flex flex-col h-full overflow-y-auto max-h-[85vh]">
+            <div class="text-center mb-6">
+              <h2 class="text-2xl font-extrabold text-slate-100 mb-1">リザルト画面</h2>
+              <p class="text-emerald-400 font-bold text-lg">${res ? res.status : ''}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="bg-slate-700/40 p-4 rounded-xl text-center border border-slate-600">
+                <div class="text-xs text-slate-400 mb-1">最終スコア</div>
+                <div class="text-3xl font-extrabold text-emerald-400">${res ? res.score : 0} pt</div>
+              </div>
+              <div class="bg-slate-700/40 p-4 rounded-xl text-center border border-slate-600">
+                <div class="text-xs text-slate-400 mb-1">ハイスコア</div>
+                <div class="text-3xl font-extrabold text-amber-400">${highScore} pt</div>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-sm font-bold text-slate-400 mb-3"><i class="fa-solid fa-history mr-2"></i>直近のプレイ記録</h3>
+              <div class="flex flex-col">
+                ${recordsHtml || '<p class="text-slate-500 text-sm">記録がまだありません</p>'}
+              </div>
+            </div>
+
+            <div class="flex justify-center gap-4 mt-auto">
+              <button onclick="legra_initGame()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-xl shadow transition-all cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-2"></i>もう一度プレイ
+              </button>
+              <button onclick="legra_gameState.screen='start'; legra_renderApp();" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-3 px-8 rounded-xl shadow transition-all cursor-pointer">
+                タイトルに戻る
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function legra_updatePlayHUD() {
+      const timerEl = document.getElementById('legra_timer_val');
+      const daysEl = document.getElementById('legra_days_val');
+      const scoreEl = document.getElementById('legra_score_val');
+
+      if (timerEl) {
+        timerEl.textContent = legra_gameState.timeLeft + 's';
+        if (legra_gameState.timeLeft <= 15) {
+          timerEl.classList.add('text-red-400', 'animate-pulse');
+        }
+      }
+      if (daysEl) daysEl.textContent = legra_gameState.usedDays + '/' + legra_gameState.totalDaysAllowed + '日';
+      if (scoreEl) scoreEl.textContent = legra_gameState.score + ' pt';
+    }
+
+    function legra_renderPlayScreen() {
+      const container = document.getElementById('legra_app_container');
+      if (!container) return;
+
+      let tasksHtml = legra_tasksData.map(task => {
+        const isSelected = legra_gameState.selectedTaskIds.includes(task.id);
+        const cardClass = isSelected 
+          ? 'bg-emerald-900/40 border-emerald-500 text-emerald-200' 
+          : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-200';
+
+        return `
+          <div onclick="legra_toggleTask(${task.id})" class="border ${cardClass} p-3 rounded-xl cursor-pointer transition-all flex flex-col justify-between shadow">
+            <div>
+              <div class="flex justify-between items-start mb-1">
+                <span class="font-bold text-sm">${task.name}</span>
+                <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded text-slate-300">${task.category}</span>
+              </div>
+              <p class="text-xs text-slate-400 line-clamp-2 mb-2">${task.desc}</p>
+            </div>
+            <div class="flex justify-between items-center text-xs pt-2 border-t border-slate-700/50">
+              <span class="text-amber-400"><i class="fa-regular fa-clock mr-1"></i>${task.days}日</span>
+              <span class="font-bold text-emerald-400">+${task.points}pt</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-col h-full max-h-[85vh]">
+          <!-- ステータスバー -->
+          <div class="bg-slate-850 bg-slate-900/80 p-4 border-b border-slate-700 flex justify-between items-center sticky top-0 z-10">
+            <div class="flex items-center gap-6">
+              <div>
+                <span class="text-xs text-slate-400 block">制限時間</span>
+                <span id="legra_timer_val" class="text-xl font-extrabold text-amber-400">${legra_gameState.timeLeft}s</span>
+              </div>
+              <div>
+                <span class="text-xs text-slate-400 block">消費休日数</span>
+                <span id="legra_days_val" class="text-xl font-extrabold text-slate-200">${legra_gameState.usedDays}/${legra_gameState.totalDaysAllowed}日</span>
+              </div>
+              <div>
+                <span class="text-xs text-slate-400 block">現在スコア</span>
+                <span id="legra_score_val" class="text-xl font-extrabold text-emerald-400">${legra_gameState.score} pt</span>
+              </div>
+            </div>
+            <div>
+              <button onclick="legra_finishGame(true, 'パズル完了提出！')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold px-5 py-2 rounded-xl shadow transition-all cursor-pointer text-sm">
+                <i class="fa-solid fa-flag-checkered mr-1"></i> 完了して結果を見る
+              </button>
+            </div>
+          </div>
+
+          <!-- メイン操作エリア：タスク一覧 -->
+          <div class="p-4 overflow-y-auto flex-1">
+            <div class="mb-3 text-xs text-slate-400 flex justify-between items-center">
+              <span><i class="fa-solid fa-hand-pointer mr-1"></i> タスクをタップして選択・タイムラインに組み込もう（全30件）</span>
+              <span class="font-bold text-emerald-400">選択中: ${legra_gameState.selectedTaskIds.length}/30</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${tasksHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 初期起動時レンダリング
+    document.addEventListener('DOMContentLoaded', () => {
+      legra_renderApp();
+    });
+  </script>
+</body>
+</html>
