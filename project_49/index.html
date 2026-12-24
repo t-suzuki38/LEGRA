@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>トントン縁日お祭りドリーム</title>
+  <script src="[link removed]"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      touch-action: manipulation;
+    }
+    .legra_lantern_glow {
+      animation: legra_glow 1.5s infinite alternate;
+    }
+    @keyframes legra_glow {
+      0% { filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.6)); }
+      100% { filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.9)); }
+    }
+    .legra_bounce {
+      animation: legra_bounce_kf 0.3s ease;
+    }
+    @keyframes legra_bounce_kf {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+  </style>
+</head>
+<body class="bg-amber-50 text-stone-800 flex items-center justify-center min-h-screen m-0 overflow-hidden">
+
+  <!-- メインアプリケーションコンテナ（スマホ最適化サイズ） -->
+  <div id="legra_app_container" class="w-full max-w-md h-screen sm:h-[840px] bg-white shadow-2xl flex flex-col relative overflow-hidden sm:rounded-3xl border-4 border-amber-200">
+    
+    <!-- ヘルパーヘッダー -->
+    <header class="bg-red-600 text-white px-4 py-3 flex justify-between items-center shadow-md z-10">
+      <div class="flex items-center space-x-2">
+        <svg class="w-6 h-6 legra_lantern_glow text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8 2 6 5 6 8C6 11 8 13 9 14V19C9 19.55 9.45 20 10 20H14C14.55 20 15 19.55 15 19V14C16 13 18 11 18 8C18 5 16 2 12 2ZM13 18H11V15H13V18ZM14.33 13.17L13.5 13.94V14H10.5V13.94L9.67 13.17C8.95 12.5 8 11.33 8 8C8 6.11 9.34 4 12 4C14.66 4 16 6.11 16 8C16 11.33 15.05 12.5 14.33 13.17Z"/>
+        </svg>
+        <span class="font-bold text-lg tracking-wider">トントン縁日お祭りドリーム</span>
+      </div>
+      <div class="text-xs bg-amber-400 text-stone-900 font-extrabold px-2.5 py-1 rounded-full shadow-inner" id="legra_header_highscore_disp">
+        ハイスコア: 0点
+      </div>
+    </header>
+
+    <!-- ダイナミックUIスクリーン領域 -->
+    <main id="legra_main_viewport" class="flex-1 flex flex-col relative bg-gradient-to-b from-amber-50 to-orange-50 overflow-hidden">
+      <!-- JavaScriptにより各画面が動的に描画されます -->
+    </main>
+
+  </div>
+
+  <script>
+    // 1. 実用データセット定義（縁日屋台のメニュー10種類）
+    const legra_menuData = [
+      { id: 1, name: "たこ焼き", icon: "fa-solid fa-fire-burner", desc: "アツアツでトロトロの定番屋台グルメ" },
+      { id: 2, name: "かき氷", icon: "fa-solid fa-snowflake", desc: "ひんやり甘い夏の風物詩イチゴ味" },
+      { id: 3, name: "りんご飴", icon: "fa-solid fa-apple-whole", desc: "シャキシャキ甘いキラキラおやつ" },
+      { id: 4, name: "わたあめ", icon: "fa-solid fa-cloud", desc: "ふわふわ食感の甘い雲のようなお菓子" },
+      { id: 5, name: "チョコバナナ", icon: "fa-solid fa-ice-cream", desc: "パリパリチョコとバナナの黄金コンビ" },
+      { id: 6, name: "金魚すくい", icon: "fa-solid fa-fish", desc: "ポイを上手に使ってピチピチ金魚をゲット" },
+      { id: 7, name: "射的おもちゃ", icon: "fa-solid fa-crosshairs", desc: "コルク弾で的を狙い撃つワクワク射的" },
+      { id: 8, name: "焼きそば", icon: "fa-solid fa-utensils", desc: "香ばしいソースの香りが食欲をそそる" },
+      { id: 9, name: "フランクフルト", icon: "fa-solid fa-hotdog", desc: "ジューシーで食べ応え抜群の串焼き" },
+      { id: 10, name: "ラムネ", icon: "fa-solid fa-bottle-water", desc: "ビー玉がカランと鳴る爽快炭酸ドリンク" }
+    ];
+
+    // 住民キャラクターバリエーション
+    const legra_customerTypes = [
+      { name: "元気な小学生", icon: "fa-child", color: "text-blue-500" },
+      { name: "浴衣の女の子", icon: "fa-user-ninja", color: "text-pink-500" },
+      { name: "優しいおじいちゃん", icon: "fa-hat-cowboy", color: "text-amber-700" },
+      { name: "仲良しカップル", icon: "fa-user-group", color: "text-purple-500" },
+      { name: "お祭り大好き青年", icon: "fa-user", color: "text-emerald-600" }
+    ];
+
+    // 2. localStorage 管理モジュール
+    const lg_storageKey = 'legra_tonton_festival_highscore';
+    function legra_getHighScore() {
+      try {
+        const val = localStorage.getItem(lg_storageKey);
+        return val ? parseInt(val, 10) : 0;
+      } catch (e) {
+        console.warn("localStorage read error:", e);
+        return 0;
+      }
+    }
+
+    function legra_saveHighScore(score) {
+      try {
+        const current = legra_getHighScore();
+        if (score > current) {
+          localStorage.setItem(lg_storageKey, score.toString());
+          return true;
+        }
+      } catch (e) {
+        console.warn("localStorage write error:", e);
+      }
+      return false;
+    }
+
+    // 3. Web Audio API サウンド合成モジュール
+    let legra_audioCtx = null;
+    function legra_initAudio() {
+      if (!legra_audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          legra_audioCtx = new AudioContext();
+        }
+      }
+      if (legra_audioCtx && legra_audioCtx.state === 'suspended') {
+        legra_audioCtx.resume();
+      }
+    }
+
+    function legra_playSound(type) {
+      try {
+        legra_initAudio();
+        if (!legra_audioCtx) return;
+        const osc = legra_audioCtx.createOscillator();
+        const gain = legra_audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(legra_audioCtx.destination);
+        const now = legra_audioCtx.currentTime;
+
+        if (type === 'tap') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.setValueAtTime(120, now + 0.15);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'gameover') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.linearRampToValueAtTime(220, now + 0.5);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        }
+      } catch (e) {
+        // Audio policy restrictions fallback
+      }
+    }
+
+    // 4. ゲームステート管理
+    let legra_gameState = {
+      screen: "start", // start, game, gameover
+      score: 0,
+      combo: 0,
+      timeLeft: 30,
+      timerInterval: null,
+      currentCustomer: null,
+      currentOrder: null,
+      canvasAnimId: null,
+      feedbackText: "",
+      feedbackColor: "text-emerald-600"
+    };
+
+    // 初期化および画面描画コントローラー
+    function legra_renderApp() {
+      const container = document.getElementById("legra_main_viewport");
+      const hsDisp = document.getElementById("legra_header_highscore_disp");
+      hsDisp.textContent = `ハイスコア: ${legra_getHighScore()}点`;
+
+      container.innerHTML = "";
+
+      if (legra_gameState.screen === "start") {
+        container.innerHTML = legra_getStartScreenHTML();
+        legra_bindStartEvents();
+      } else if (legra_gameState.screen === "game") {
+        container.innerHTML = legra_getGameScreenHTML();
+        legra_initCanvasStage();
+        legra_bindGameEvents();
+      } else if (legra_gameState.screen === "gameover") {
+        container.innerHTML = legra_getGameOverScreenHTML();
+        legra_bindGameOverEvents();
+      }
+    }
+
+    // 5. スタート画面テンプレート
+    function legra_getStartScreenHTML() {
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <div class="mb-6 relative">
+            <div class="w-32 h-32 bg-red-100 rounded-full flex items-center justify-center mx-auto border-4 border-red-500 shadow-lg legra_lantern_glow">
+              <i class="fa-solid fa-store text-6xl text-red-600"></i>
+            </div>
+            <span class="absolute -top-2 -right-2 bg-amber-400 text-stone-900 text-xs font-black px-3 py-1 rounded-full shadow border border-white">
+              完全版
+            </span>
+          </div>
+          <h1 class="text-2xl font-black text-stone-900 mb-2">トントン縁日<br>お祭りドリーム</h1>
+          <p class="text-sm text-stone-600 mb-8 max-w-xs leading-relaxed">
+            制限時間内に住民たちの注文を聞いて、素早く正確な屋台グルメを提供しよう！コンボを繋げて高得点を目指せ！
+          </p>
+          <button id="legra_start_btn" class="w-full max-w-xs bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black text-lg py-4 px-8 rounded-2xl shadow-xl transition transform duration-100 flex items-center justify-center space-x-3">
+            <i class="fa-solid fa-play"></i>
+            <span>おみせはんをはじめる</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function legra_bindStartEvents() {
+      document.getElementById("legra_start_btn").addEventListener("click", () => {
+        legra_playSound('tap');
+        legra_startGameSession();
+      });
+    }
+
+    // 6. ゲームプレイ画面テンプレート
+    function legra_getGameScreenHTML() {
+      return `
+        <div class="flex-1 flex flex-col justify-between p-4 select-none">
+          <!-- 上部情報バー -->
+          <div class="flex justify-between items-center bg-white/80 backdrop-blur p-3 rounded-2xl shadow-sm border border-amber-100">
+            <div>
+              <div class="text-[10px] text-stone-400 font-bold uppercase tracking-wider">残り時間</div>
+              <div class="text-xl font-black text-red-600" id="legra_timer_disp">30秒</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] text-stone-400 font-bold uppercase tracking-wider">コンボ</div>
+              <div class="text-xl font-black text-amber-500" id="legra_combo_disp">0 连击</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-stone-400 font-bold uppercase tracking-wider">スコア</div>
+              <div class="text-xl font-black text-stone-800" id="legra_score_disp">0点</div>
+            </div>
+          </div>
+
+          <!-- タイムバー視覚化 -->
+          <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden my-2 shadow-inner">
+            <div id="legra_time_bar" class="bg-red-500 h-full w-full transition-all duration-300"></div>
+          </div>
+
+          <!-- キャラクター注文演出エリア (Canvas + DOM) -->
+          <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-100 flex items-center space-x-4 relative">
+            <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center text-3xl shadow-inner flex-shrink-0" id="legra_customer_icon_wrap">
+              <i id="legra_customer_icon" class="fa-solid fa-child text-blue-500"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-xs font-bold text-stone-400" id="legra_customer_name">元気な小学生</div>
+              <div class="text-base font-black text-stone-800 flex items-center space-x-2 mt-0.5">
+                <span>「<span id="legra_order_name_disp" class="text-red-600 underline decoration-amber-400">たこ焼き</span>」ちょうだい！</span>
+              </div>
+            </div>
+            <!-- フィードバックポップアップ -->
+            <div id="legra_feedback_popup" class="absolute right-4 top-2 text-sm font-black transition-all duration-200 opacity-0 transform translate-y-2"></div>
+          </div>
+
+          <!-- キャンバスステージ（アニメーション・屋台演出） -->
+          <div class="my-2 bg-stone-900 rounded-2xl overflow-hidden shadow-inner relative h-28 flex items-center justify-center">
+            <canvas id="legra_game_canvas" class="w-full h-full block"></canvas>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+              <i class="fa-solid fa-torii-gate text-6xl text-amber-500"></i>
+            </div>
+          </div>
+
+          <!-- 商品選択グリッド (10種類) -->
+          <div class="grid grid-cols-5 gap-2 pb-2">
+            ${legra_menuData.map(item => `
+              <button data-item-id="${item.id}" class="legra_item_btn bg-white hover:bg-amber-100 active:scale-95 border-2 border-amber-200 rounded-xl p-2 flex flex-col items-center justify-center shadow transition transform duration-75 h-16">
+                <i class="${item.icon} text-xl text-amber-600 mb-1"></i>
+                <span class="text-[10px] font-bold text-stone-700 truncate w-full text-center">${item.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 7. ゲーム進行ロジック
+    function legra_startGameSession() {
+      legra_gameState.screen = "game";
+      legra_gameState.score = 0;
+      legra_gameState.combo = 0;
+      legra_gameState.timeLeft = 30;
+      legra_renderApp();
+      legra_nextCustomerOrder();
+
+      if (legra_gameState.timerInterval) clearInterval(legra_gameState.timerInterval);
+      legra_gameState.timerInterval = setInterval(() => {
+        legra_gameState.timeLeft--;
+        const timerDisp = document.getElementById("legra_timer_disp");
+        const timeBar = document.getElementById("legra_time_bar");
+        if (timerDisp) timerDisp.textContent = `${legra_gameState.timeLeft}秒`;
+        if (timeBar) timeBar.style.width = `${(legra_gameState.timeLeft / 30) * 100}%`;
+
+        if (legra_gameState.timeLeft <= 0) {
+          clearInterval(legra_gameState.timerInterval);
+          legra_endGameSession();
+        }
+      }, 1000);
+    }
+
+    function legra_nextCustomerOrder() {
+      const randCust = legra_customerTypes[Math.floor(Math.random() * legra_customerTypes.length)];
+      const randProd = legra_menuData[Math.floor(Math.random() * legra_menuData.length)];
+      legra_gameState.currentCustomer = randCust;
+      legra_gameState.currentOrder = randProd;
+
+      const iconEl = document.getElementById("legra_customer_icon");
+      const nameEl = document.getElementById("legra_customer_name");
+      const orderEl = document.getElementById("legra_order_name_disp");
+
+      if (iconEl && nameEl && orderEl) {
+        iconEl.className = `fa-solid ${randCust.icon} ${randCust.color}`;
+        nameEl.textContent = randCust.name;
+        orderEl.textContent = randProd.name;
+      }
+    }
+
+    function legra_handleItemSelection(selectedId) {
+      if (legra_gameState.screen !== "game") return;
+
+      const isCorrect = (selectedId === legra_gameState.currentOrder.id);
+      const feedbackEl = document.getElementById("legra_feedback_popup");
+
+      if (isCorrect) {
+        legra_playSound('correct');
+        legra_gameState.combo++;
+        const bonus = Math.floor(legra_gameState.combo / 3) * 50;
+        const gain = 100 + bonus;
+        legra_gameState.score += gain;
+
+        if (feedbackEl) {
+          feedbackEl.textContent = `+${gain}点!`;
+          feedbackEl.className = "absolute right-4 top-2 text-sm font-black text-emerald-600 legra_bounce opacity-100";
+        }
+      } else {
+        legra_playSound('wrong');
+        legra_gameState.combo = 0;
+        legra_gameState.score = Math.max(0, legra_gameState.score - 50);
+
+        if (feedbackEl) {
+          feedbackEl.textContent = `-50点!`;
+          feedbackEl.className = "absolute right-4 top-2 text-sm font-black text-red-600 legra_bounce opacity-100";
+        }
+      }
+
+      // DOM更新
+      const scoreDisp = document.getElementById("legra_score_disp");
+      const comboDisp = document.getElementById("legra_combo_disp");
+      if (scoreDisp) scoreDisp.textContent = `${legra_gameState.score}点`;
+      if (comboDisp) comboDisp.textContent = `${legra_gameState.combo} 连击`;
+
+      setTimeout(() => {
+        if (feedbackEl) {
+          feedbackEl.className = "absolute right-4 top-2 text-sm font-black transition-all duration-200 opacity-0 transform translate-y-2";
+        }
+      }, 300);
+
+      legra_nextCustomerOrder();
+    }
+
+    function legra_bindGameEvents() {
+      const buttons = document.querySelectorAll(".legra_item_btn");
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const itemId = parseInt(btn.getAttribute("data-item-id"), 10);
+          legra_handleItemSelection(itemId);
+        });
+      });
+    }
+
+    // Canvasゲームステージ描画ループ
+    function legra_initCanvasStage() {
+      const canvas = document.getElementById("legra_game_canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let animationFrameId;
+      let particleAngle = 0;
+
+      function resizeCanvas() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+      }
+      resizeCanvas();
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 背景提灯ライトの動的描画
+        particleAngle += 0.03;
+        ctx.fillStyle = "rgba(251, 191, 36, 0.15)";
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2 + Math.sin(particleAngle) * 80, canvas.height / 2, 40, 0, Math.PI * 2);
+        ctx.fill();
+
+        // テキストパーティクル装飾
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.font = "bold 12px 'Zen Maru Gothic'";
+        ctx.fillText("🏮 お祭り開催中！いらっしゃいませ！ 🏮", 20, 30);
+
+        // スコア＆コンボ連動の動的視覚バー
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(20, canvas.height - 12, (canvas.width - 40) * (legra_gameState.timeLeft / 30), 4);
+
+        animationFrameId = requestAnimationFrame(draw);
+      }
+      draw();
+      legra_gameState.canvasAnimId = animationFrameId;
+    }
+
+    function legra_endGameSession() {
+      if (legra_gameState.canvasAnimId) {
+        cancelAnimationFrame(legra_gameState.canvasAnimId);
+      }
+      legra_playSound('gameover');
+      const isNewRecord = legra_saveHighScore(legra_gameState.score);
+      legra_gameState.screen = "gameover";
+      legra_gameState.isNewRecord = isNewRecord;
+      legra_renderApp();
+    }
+
+    // 8. ゲームオーバー（リザルト）画面テンプレート
+    function legra_getGameOverScreenHTML() {
+      const highScore = legra_getHighScore();
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mb-4 border-4 border-amber-400 shadow-lg">
+            <i class="fa-solid fa-award text-5xl text-amber-500"></i>
+          </div>
+          <h2 class="text-2xl font-black text-stone-900 mb-1">おつかれさまでした！</h2>
+          <p class="text-xs text-stone-500 mb-6">たくさんの屋台グルメを提供しました</p>
+
+          <div class="w-full max-w-xs bg-amber-50 rounded-2xl p-4 border border-amber-200 mb-6 shadow-inner">
+            <div class="text-xs font-bold text-stone-500 mb-1">今回の最終スコア</div>
+            <div class="text-3xl font-black text-red-600 mb-3">${legra_gameState.score}点</div>
+            
+            ${legra_gameState.isNewRecord ? '<div class="text-xs font-black text-emerald-600 bg-emerald-100 py-1 px-3 rounded-full mb-2 inline-block animate-bounce">🎉 ハイスコア更新！ 🎉</div>' : ''}
+            
+            <div class="text-xs font-bold text-stone-400">ベストスコア: <span class="text-stone-700">${highScore}点</span></div>
+          </div>
+
+          <button id="legra_retry_btn" class="w-full max-w-xs bg-red-600 hover:bg-red-700 active:scale-95 text-white font-black text-lg py-4 px-8 rounded-2xl shadow-xl transition transform duration-100 flex items-center justify-center space-x-3">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>もういちど遊ぶ</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function legra_bindGameOverEvents() {
+      document.getElementById("legra_retry_btn").addEventListener("click", () => {
+        legra_playSound('tap');
+        legra_startGameSession();
+      });
+    }
+
+    // アプリケーション初期ロード実行
+    window.addEventListener("DOMContentLoaded", () => {
+      legra_renderApp();
+    });
+  </script>
+</body>
+</html>
