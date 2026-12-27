@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ポモドーロ・ガーディアン 〜孤独な部屋の癒やし植物育成〜</title>
+  <script src="[link removed]"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <link href="[link removed]" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            legra_bgMain: '#0f172a',
+            legra_bgCard: 'rgba(30, 41, 59, 0.8)',
+            legra_primary: '#10b981',
+            legra_secondary: '#f59e0b',
+            legra_textMain: '#f1f5f9'
+          },
+          fontFamily: {
+            rounded: ['"M PLUS Rounded 1c"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+    @keyframes legra_bounceSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .legra_animate_bounce {
+      animation: legra_bounceSlow 3s ease-in-out infinite;
+    }
+    @keyframes legra_pulseGlow {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+    .legra_animate_glow {
+      animation: legra_pulseGlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-between p-4 selection:bg-emerald-500 selection:text-white">
+
+  <!-- ヘッダー -->
+  <header class="w-full max-w-2xl flex items-center justify-between bg-slate-800/80 backdrop-blur px-6 py-4 rounded-2xl shadow-lg border border-slate-700/50 mb-4">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl">
+        <i class="fa-solid fa-seedling"></i>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold text-slate-100 tracking-wide">ポモドーロ・ガーディアン</h1>
+        <p class="text-xs text-slate-400">〜孤独な部屋の癒やし植物育成〜</p>
+      </div>
+    </div>
+    <button onclick="legra_confirmResetData()" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold rounded-lg transition border border-rose-500/30 flex items-center space-x-1.5">
+      <i class="fa-solid fa-rotate-right"></i>
+      <span>データリセット</span>
+    </button>
+  </header>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="w-full max-w-2xl flex flex-col space-y-4">
+    
+    <!-- 育成ステージ（ビジュアル画面） -->
+    <section class="bg-slate-800/80 backdrop-blur rounded-2xl p-6 shadow-xl border border-slate-700/50 flex flex-col items-center relative overflow-hidden">
+      <div class="absolute top-4 left-4 flex items-center space-x-2 bg-slate-900/60 px-3 py-1 rounded-full text-xs text-emerald-400 border border-emerald-500/20">
+        <i class="fa-solid fa-spa"></i>
+        <span id="legra_stageTitle">Lv.1 小さな種</span>
+      </div>
+      
+      <div class="absolute top-4 right-4 flex items-center space-x-2 bg-slate-900/60 px-3 py-1 rounded-full text-xs text-amber-400 border border-amber-500/20">
+        <i class="fa-solid fa-droplet"></i>
+        <span>水分: <strong id="legra_waterDisplay">0</strong> / 5</span>
+      </div>
+
+      <!-- SVGステージ -->
+      <div id="legra_svgContainer" class="w-48 h-48 sm:w-56 sm:h-56 my-6 flex items-center justify-center legra_animate_glow">
+        <!-- 動的インラインSVG描画エリア -->
+      </div>
+
+      <!-- ランダム癒やしセリフ表示エリア -->
+      <div class="w-full bg-slate-900/50 rounded-xl p-3 text-center border border-slate-700/40">
+        <p id="legra_quoteText" class="text-xs sm:text-sm text-slate-300 italic">「静寂の中で、あなたの集中が一粒の種をそっと温めています。」</p>
+      </div>
+    </section>
+
+    <!-- ポモドーロタイマー画面 -->
+    <section class="bg-slate-800/80 backdrop-blur rounded-2xl p-6 shadow-xl border border-slate-700/50 flex flex-col items-center">
+      <!-- モード切り替えタブ -->
+      <div class="flex space-x-2 bg-slate-900/70 p-1 rounded-xl mb-4 border border-slate-700/40">
+        <button id="legra_modeFocusBtn" onclick="legra_switchTimerMode('focus')" class="px-4 py-1.5 text-xs font-bold rounded-lg transition bg-emerald-500 text-slate-950 shadow">集中作業 (25分)</button>
+        <button id="legra_modeRestBtn" onclick="legra_switchTimerMode('rest')" class="px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200">小休憩 (5分)</button>
+      </div>
+
+      <!-- タイマー表示 -->
+      <div id="legra_timerDisplay" class="text-5xl sm:text-6xl font-black text-emerald-400 tracking-wider my-4 font-mono">25:00</div>
+
+      <!-- 操作ボタン -->
+      <div class="flex space-x-3 w-full max-w-xs justify-center mb-4">
+        <button id="legra_startPauseBtn" onclick="legra_toggleTimer()" class="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl shadow-lg transition flex items-center justify-center space-x-2">
+          <i id="legra_startPauseIcon" class="fa-solid fa-play"></i>
+          <span id="legra_startPauseText">スタート</span>
+        </button>
+        <button onclick="legra_resetTimer()" class="px-4 py-3 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded-xl transition flex items-center justify-center">
+          <i class="fa-solid fa-arrow-rotate-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ステータスパネル ＆ 履歴 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- ステータスパネル -->
+      <section class="bg-slate-800/80 backdrop-blur rounded-2xl p-5 shadow-xl border border-slate-700/50 flex flex-col justify-between">
+        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center space-x-2">
+          <i class="fa-solid fa-chart-line text-emerald-400"></i>
+          <span>ガーディアン・ステータス</span>
+        </h2>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between items-center bg-slate-900/40 px-3 py-2 rounded-xl">
+            <span class="text-slate-400">現在の成長レベル</span>
+            <span id="legra_statLevel" class="font-bold text-emerald-400">Lv. 1</span>
+          </div>
+          <div class="flex justify-between items-center bg-slate-900/40 px-3 py-2 rounded-xl">
+            <span class="text-slate-400">累計集中時間</span>
+            <span id="legra_statTotalTime" class="font-bold text-amber-400">0 分</span>
+          </div>
+          <div class="flex justify-between items-center bg-slate-900/40 px-3 py-2 rounded-xl">
+            <span class="text-slate-400">水分チャージ回数</span>
+            <span id="legra_statWaterCount" class="font-bold text-sky-400">0 回</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 完了履歴エリア -->
+      <section class="bg-slate-800/80 backdrop-blur rounded-2xl p-5 shadow-xl border border-slate-700/50 flex flex-col">
+        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center space-x-2">
+          <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+          <span>集中完了履歴</span>
+        </h2>
+        <div id="legra_historyContainer" class="space-y-2 overflow-y-auto max-h-40 pr-1 text-xs text-slate-300">
+          <div class="text-slate-500 text-center py-6">まだ完了履歴がありません。集中を始めましょう。</div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="w-full max-w-2xl text-center py-4 text-xs text-slate-500 mt-4">
+    <p>&copy; 2026 ポモドーロ・ガーディアン 〜孤独な部屋の癒やし植物育成〜</p>
+  </footer>
+
+  <!-- カスタム確認モーダル -->
+  <div id="legra_resetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+      <div class="w-12 h-12 bg-rose-500/20 text-rose-400 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-100 mb-2">育成データの初期化</h3>
+      <p class="text-xs text-slate-400 mb-6">これまでの育成進捗や履歴がすべて消去されます。よろしいですか？</p>
+      <div class="flex space-x-3">
+        <button onclick="legra_closeResetModal()" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded-xl text-xs transition">キャンセル</button>
+        <button onclick="legra_executeResetData()" class="flex-1 py-2.5 bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold rounded-xl text-xs transition">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. 実用データセット定義（植物10段階＆癒やしセリフ50件）
+    const legra_growthStages = [
+      { level: 1, title: "Lv.1 小さな種", svgType: "seed", requiredWater: 0 },
+      { level: 2, title: "Lv.2 小さな双葉", svgType: "sprout", requiredWater: 3 },
+      { level: 3, title: "Lv.3 芽吹いた若木", svgType: "sapling", requiredWater: 7 },
+      { level: 4, title: "Lv.4 つぼみを持つ茎", svgType: "bud", requiredWater: 12 },
+      { level: 5, title: "Lv.5 小さな野の花", svgType: "flower", requiredWater: 18 },
+      { level: 6, title: "Lv.6 クローバーと虫", svgType: "clover", requiredWater: 25 },
+      { level: 7, title: "Lv.7 色づくハーブ", svgType: "herb", requiredWater: 33 },
+      { level: 8, title: "Lv.8 実を結ぶトマト", svgType: "tomato", requiredWater: 42 },
+      { level: 9, title: "Lv.9 ボタニカルツリー", svgType: "tree", requiredWater: 52 },
+      { level: 10, title: "Lv.10 精霊宿る大樹", svgType: "spiritTree", requiredWater: 65 }
+    ];
+
+    const legra_healingQuotes = [
+      "静寂の中で、あなたの集中が一粒の種をそっと温めています。",
+      "誰に見られずとも、積み重ねた時間は確実に芽となって現れます。",
+      "深い呼吸をひとつ。タイマーの音だけがあなたを包みます。",
+      "焦る必要はありません。植物のように自分のペースで成長しましょう。",
+      "小さなタスクの完了が、やがて大きな実りへと繋がります。",
+      "静かな部屋に響くキーボードの音は、あなただけの頑張りのリズム。",
+      "お疲れ様です。お水を与えるように、ご自身の心も労りましょう。",
+      "目の前のことに集中する瞬間、孤独は心地よい静けさに変わります。",
+      "少しずつ葉が広がるように、知識やスキルも確実に広がっています。",
+      "冷たい夜風の中でも、小さな温もりがこの部屋にはあります。",
+      "完璧じゃなくて大丈夫。一歩ずつ進む姿を植物は見守っています.",
+      "深呼吸して、肩の力を抜いてみましょう。集中はリラックスから。",
+      "あなたの努力の足跡は、このデジタルガーデンに刻まれています。",
+      "静けさは最高のアイデアを生み出すインスピレーションの源です。",
+      "植物が水を吸い上げるように、あなたも新しい知識を吸収中。",
+      "今日も一歩、昨日より前進できた自分を褒めてあげましょう。",
+      "誰もいない夜更けの部屋、あなたと植物だけの静かな対話。",
+      "時間がゆっくり流れるような感覚で、目の前の作業に没頭しよう。",
+      "あせらず、腐らず、自分のリズムで根を張る時期もあります。",
+      "小さな一滴の水が、命を育てる大きな力になります。",
+      "雑念を手放して、目の前のタスクと真っ直ぐに向き合う時間。",
+      "温かいお茶でも一口飲んで、また穏やかに集中へ戻りましょう。",
+      "あなた専用の緑のガーディアンが、静かに応援しています。",
+      "コツコツと積み上げた努力は、決して裏切らない美しい花を咲かせます。",
+      "孤独を愛し、自分の内側を充実させるための大切なひととき。",
+      "小さなつぼみが開く瞬間を待つように、成果が出る日を楽しみに。",
+      "部屋の灯りと植物のシルエットが、今日のあなたを優しく包む。",
+      "深みのある緑が増えるたび、あなたの心にも余裕が生まれます。",
+      "ただひたむきに作業を進める、そのストイックさが美しい。",
+      "お気に入りのBGMと共に、静寂のポモドーロを楽しみましょう。",
+      "一瞬一瞬の集中が、未来のあなたを形作る大切な養分です。",
+      "疲れたときは植物に目をやり、五感のバランスを整えましょう。",
+      "小さな芽も、やがて大地に根ざす大きな存在へと成長します。",
+      "静寂の美しさを味方につけて、今日もタスクをクリアしていこう。",
+      "あなたの頑張りを、この小さな部屋の植物は知っています。",
+      "迷ったときは立ち止まり、深呼吸してもう一度スタートボタンを。",
+      "穏やかな光が差し込むような、クリアで澄んだ思考を手に入れよう。",
+      "焦燥感を捨てて、目の前の作業だけに没頭する贅沢な時間。",
+      "少しずつ成長していく姿を見るだけで、心が少し軽くなりますね。",
+      "孤独は孤立ではなく、自分自身と深く繋がるための静かな聖域。",
+      "水やりを完了するたび、心の中のモヤモヤも洗い流されます。",
+      "あなたのペースで進むその一歩が、確かな未来を作ります。",
+      "夜更けの静けさに溶け込むように、集中の波に乗っていきましょう。",
+      "植物が太陽を求めるように、あなたも成長への光を目指して。",
+      "今日もよく頑張りました。その積み重ねが何よりの宝物です。",
+      "静かな部屋で響くタイマーのカウントダウンが心地よいリズムに。",
+      "小さな緑のパートナーと共に、今日もゴールへたどり着こう。",
+      "心の根っこをしっかり張るために、今はじっくり集中する時間。",
+      "どんな大樹も、最初はちいさな一粒の種から始まりました。",
+      "あなたの温かい集中力が、この部屋に命の息吹を与えています。"
+    ];
+
+    // 2. localStorage 管理モジュール
+    const legra_storage = {
+      prefix: "legra_pomodoro_guardian_",
+      get(key, defaultValue) {
+        try {
+          const val = localStorage.getItem(this.prefix + key);
+          return val !== null ? JSON.parse(val) : defaultValue;
+        } catch (e) {
+          console.error("Storage read error:", e);
+          return defaultValue;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(this.prefix + key, JSON.stringify(value));
+        } catch (e) {
+          console.error("Storage write error:", e);
+        }
+      }
+    };
+
+    // 3. アプリケーション状態変数
+    let legra_state = {
+      growthLevel: legra_storage.get("growth_level", 1),
+      waterCount: legra_storage.get("water_count", 0),
+      totalFocusTime: legra_storage.get("total_focus_time", 0),
+      history: legra_storage.get("history", []),
+      currentQuoteIndex: Math.floor(Math.random() * legra_healingQuotes.length)
+    };
+
+    // タイマー関連変数
+    let legra_timerMode = 'focus'; // 'focus' or 'rest'
+    let legra_timerDuration = 25 * 60; // 25分
+    let legra_timeLeft = legra_timerDuration;
+    let legra_isTimerRunning = false;
+    let legra_timerInterval = null;
+
+    // Web Audio API 音声合成関数
+    function legra_playSound(legra_type) {
+      try {
+        const legra_audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const legra_osc = legra_audioCtx.createOscillator();
+        const legra_gain = legra_audioCtx.createGain();
+        
+        legra_osc.connect(legra_gain);
+        legra_gain.connect(legra_audioCtx.destination);
+
+        const legra_now = legra_audioCtx.currentTime;
+
+        if (legra_type === 'chime') {
+          legra_osc.type = 'sine';
+          legra_osc.frequency.setValueAtTime(523.25, legra_now); // C5
+          legra_osc.frequency.setValueAtTime(659.25, legra_now + 0.15); // E5
+          legra_osc.frequency.setValueAtTime(783.99, legra_now + 0.3); // G5
+          legra_gain.gain.setValueAtTime(0.2, legra_now);
+          legra_gain.gain.exponentialRampToValueAtTime(0.001, legra_now + 1.2);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 1.2);
+        } else if (legra_type === 'water') {
+          legra_osc.type = 'triangle';
+          legra_osc.frequency.setValueAtTime(400, legra_now);
+          legra_osc.frequency.exponentialRampToValueAtTime(800, legra_now + 0.2);
+          legra_gain.gain.setValueAtTime(0.15, legra_now);
+          legra_gain.gain.exponentialRampToValueAtTime(0.001, legra_now + 0.3);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.3);
+        }
+      } catch (e) {
+        console.log("AudioContext not supported or blocked", e);
+      }
+    }
+
+    // SVGインラインレンダリングエンジン
+    function legra_renderStageSVG(legra_stageNum) {
+      const legra_container = document.getElementById("legra_svgContainer");
+      let legra_svgContent = "";
+
+      switch(legra_stageNum) {
+        case 1: // 小さな種
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="140" rx="60" ry="15" fill="#334155" opacity="0.6"/>
+              <circle cx="100" cy="135" r="10" fill="#b45309" />
+              <path d="M 95 135 Q 100 120 105 135 Z" fill="#d97706" />
+            </svg>`;
+          break;
+        case 2: // 小さな双葉
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="145" rx="65" ry="16" fill="#334155" opacity="0.6"/>
+              <path d="M 100 145 L 100 100" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 100 115 Q 70 100 75 80 Q 95 90 100 115 Z" fill="#34d399" />
+              <path d="M 100 110 Q 130 95 125 75 Q 105 85 100 110 Z" fill="#10b981" />
+            </svg>`;
+          break;
+        case 3: // 芽吹いた若木
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="150" rx="70" ry="18" fill="#334155" opacity="0.6"/>
+              <path d="M 100 150 L 100 80" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="80" cy="80" r="18" fill="#34d399" />
+              <circle cx="120" cy="85" r="16" fill="#10b981" />
+              <circle cx="100" cy="65" r="20" fill="#059669" />
+            </svg>`;
+          break;
+        case 4: // つぼみを持つ茎
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="155" rx="75" ry="18" fill="#334155" opacity="0.6"/>
+              <path d="M 100 155 Q 90 110 100 70" stroke="#047857" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <circle cx="75" cy="100" r="16" fill="#10b981" />
+              <circle cx="125" cy="105" r="15" fill="#34d399" />
+              <path d="M 100 70 Q 90 50 100 40 Q 110 50 100 70 Z" fill="#f43f5e" />
+            </svg>`;
+          break;
+        case 5: // 小さな野の花
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="160" rx="80" ry="20" fill="#334155" opacity="0.6"/>
+              <path d="M 100 160 L 100 80" stroke="#047857" stroke-width="8" stroke-linecap="round"/>
+              <path d="M 70 120 Q 90 125 100 140" stroke="#059669" stroke-width="4" fill="none"/>
+              <path d="M 130 110 Q 110 115 100 130" stroke="#059669" stroke-width="4" fill="none"/>
+              <!-- 花びら -->
+              <circle cx="100" cy="65" r="10" fill="#fb7185" />
+              <circle cx="85" cy="75" r="10" fill="#fb7185" />
+              <circle cx="115" cy="75" r="10" fill="#fb7185" />
+              <circle cx="90" cy="90" r="10" fill="#fb7185" />
+              <circle cx="110" cy="90" r="10" fill="#fb7185" />
+              <circle cx="100" cy="78" r="8" fill="#f59e0b" />
+            </svg>`;
+          break;
+        case 6: // 四つ葉のクローバーとテントウムシ
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="160" rx="80" ry="20" fill="#334155" opacity="0.6"/>
+              <path d="M 100 160 L 100 100" stroke="#047857" stroke-width="8" stroke-linecap="round"/>
+              <!-- クローバーの葉4枚 -->
+              <path d="M 100 100 C 80 80 80 50 100 50 C 120 50 120 80 100 100" fill="#34d399"/>
+              <path d="M 100 100 C 70 100 50 120 50 100 C 50 80 70 80 100 100" fill="#10b981"/>
+              <path d="M 100 100 C 120 120 130 100 150 100 C 150 120 130 120 100 100" fill="#10b981"/>
+              <path d="M 100 100 C 100 130 120 140 100 150 C 80 140 100 130 100 100" fill="#059669"/>
+              <!-- テントウムシ -->
+              <circle cx="125" cy="130" r="8" fill="#ef4444"/>
+              <circle cx="122" cy="127" r="2" fill="#0f172a"/>
+              <circle cx="128" cy="133" r="2" fill="#0f172a"/>
+            </svg>`;
+          break;
+        case 7: // 色づくハーブと眠る小鳥
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="165" rx="85" ry="20" fill="#334155" opacity="0.6"/>
+              <path d="M 90 165 L 90 90" stroke="#047857" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 110 165 L 110 100" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+              <ellipse cx="80" cy="80" rx="15" ry="25" fill="#34d399" transform="rotate(-20 80 80)"/>
+              <ellipse cx="120" cy="85" rx="15" ry="25" fill="#10b981" transform="rotate(20 120 85)"/>
+              <ellipse cx="100" cy="65" rx="18" ry="30" fill="#059669"/>
+              <!-- 小鳥 -->
+              <ellipse cx="140" cy="140" rx="12" ry="9" fill="#f59e0b"/>
+              <circle cx="148" cy="136" r="6" fill="#f59e0b"/>
+              <circle cx="151" cy="135" r="1.5" fill="#0f172a"/>
+              <polygon points="154,137 159,139 154,141" fill="#d97706"/>
+            </svg>`;
+          break;
+        case 8: // 実を結ぶトマト
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="165" rx="85" ry="20" fill="#334155" opacity="0.6"/>
+              <path d="M 100 165 L 100 80" stroke="#047857" stroke-width="8" stroke-linecap="round"/>
+              <path d="M 70 110 Q 85 90 100 105" stroke="#059669" stroke-width="5" fill="none"/>
+              <path d="M 130 100 Q 115 80 100 95" stroke="#059669" stroke-width="5" fill="none"/>
+              <circle cx="70" cy="120" r="16" fill="#ef4444"/>
+              <path d="M 70 102 Q 68 98 72 96" stroke="#059669" stroke-width="3" fill="none"/>
+              <circle cx="130" cy="110" r="18" fill="#dc2626"/>
+              <path d="M 130 91 Q 128 87 132 85" stroke="#059669" stroke-width="3" fill="none"/>
+              <circle cx="100" cy="65" r="20" fill="#10b981"/>
+            </svg>`;
+          break;
+        case 9: // 満開のボタニカルツリー
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="170" rx="90" ry="20" fill="#334155" opacity="0.6"/>
+              <path d="M 95 170 L 95 100 Q 95 80 100 60" stroke="#78350f" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <circle cx="75" cy="80" r="30" fill="#34d399"/>
+              <circle cx="125" cy="80" r="30" fill="#10b981"/>
+              <circle cx="100" cy="55" r="35" fill="#059669"/>
+              <circle cx="85" cy="100" r="20" fill="#f43f5e"/>
+              <circle cx="115" cy="100" r="20" fill="#f59e0b"/>
+            </svg>`;
+          break;
+        case 10: // 精霊宿る神聖な大樹
+          legra_svgContent = `
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+              <ellipse cx="100" cy="175" rx="95" ry="20" fill="#334155" opacity="0.6"/>
+              <path d="M 90 175 L 90 110 Q 90 70 100 50" stroke="#451a03" stroke-width="16" stroke-linecap="round" fill="none"/>
+              <circle cx="70" cy="70" r="38" fill="#10b981" opacity="0.9"/>
+              <circle cx="130" cy="70" r="38" fill="#059669" opacity="0.9"/>
+              <circle cx="100" cy="40" r="45" fill="#34d399" opacity="0.9"/>
+              <!-- 神秘的な光の粒子 -->
+              <circle cx="80" cy="50" r="3" fill="#fde047" class="legra_animate_glow"/>
+              <circle cx="120" cy="60" r="4" fill="#fde047" class="legra_animate_glow"/>
+              <circle cx="100" cy="30" r="3.5" fill="#fde047" class="legra_animate_glow"/>
+              <circle cx="95" cy="90" r="4" fill="#38bdf8" class="legra_animate_glow"/>
+            </svg>`;
+          break;
+        default:
+          legra_svgContent = `<svg viewBox="0 0 200 200" class="w-full h-full"><circle cx="100" cy="100" r="20" fill="#10b981"/></svg>`;
+      }
+
+      legra_container.innerHTML = legra_svgContent;
+    }
+
+    // 4. タイマー管理ロジック
+    function legra_switchTimerMode(legra_mode) {
+      if (legra_isTimerRunning) {
+        clearInterval(legra_timerInterval);
+        legra_isTimerRunning = false;
+        document.getElementById("legra_startPauseIcon").className = "fa-solid fa-play";
+        document.getElementById("legra_startPauseText").textContent = "スタート";
+      }
+
+      legra_timerMode = legra_mode;
+      const legra_focusBtn = document.getElementById("legra_modeFocusBtn");
+      const legra_restBtn = document.getElementById("legra_modeRestBtn");
+
+      if (legra_mode === 'focus') {
+        legra_timerDuration = 25 * 60;
+        legra_focusBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition bg-emerald-500 text-slate-950 shadow";
+        legra_restBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200";
+      } else {
+        legra_timerDuration = 5 * 60;
+        legra_restBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition bg-amber-500 text-slate-950 shadow";
+        legra_focusBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition text-slate-400 hover:text-slate-200";
+      }
+
+      legra_timeLeft = legra_timerDuration;
+      legra_updateTimerDisplay();
+    }
+
+    function legra_updateTimerDisplay() {
+      const legra_mins = Math.floor(legra_timeLeft / 60);
+      const legra_secs = legra_timeLeft % 60;
+      const legra_formatted = String(legra_mins).padStart(2, '0') + ":" + String(legra_secs).padStart(2, '0');
+      document.getElementById("legra_timerDisplay").textContent = legra_formatted;
+      document.title = `(${legra_formatted}) ポモドーロ・ガーディアン`;
+    }
+
+    function legra_toggleTimer() {
+      const legra_btnIcon = document.getElementById("legra_startPauseIcon");
+      const legra_btnText = document.getElementById("legra_startPauseText");
+
+      if (legra_isTimerRunning) {
+        clearInterval(legra_timerInterval);
+        legra_isTimerRunning = false;
+        legra_btnIcon.className = "fa-solid fa-play";
+        legra_btnText.textContent = "スタート";
+      } else {
+        legra_isTimerRunning = true;
+        legra_btnIcon.className = "fa-solid fa-pause";
+        legra_btnText.textContent = "一時停止";
+
+        legra_timerInterval = setInterval(() => {
+          if (legra_timeLeft > 0) {
+            legra_timeLeft--;
+            legra_updateTimerDisplay();
+          } else {
+            clearInterval(legra_timerInterval);
+            legra_isTimerRunning = false;
+            legra_btnIcon.className = "fa-solid fa-play";
+            legra_btnText.textContent = "スタート";
+            legra_playSound('chime');
+            legra_handleTimerComplete();
+          }
+        }, 1000);
+      }
+    }
+
+    function legra_resetTimer() {
+      if (legra_isTimerRunning) {
+        clearInterval(legra_timerInterval);
+        legra_isTimerRunning = false;
+        document.getElementById("legra_startPauseIcon").className = "fa-solid fa-play";
+        document.getElementById("legra_startPauseText").textContent = "スタート";
+      }
+      legra_timeLeft = legra_timerDuration;
+      legra_updateTimerDisplay();
+    }
+
+    // 5. 育成・報酬ロジック
+    function legra_handleTimerComplete() {
+      const legra_nowStr = new Date().toLocaleString("ja-JP", { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      if (legra_timerMode === 'focus') {
+        // 集中完了報酬
+        legra_state.totalFocusTime += 25;
+        legra_state.waterCount += 1;
+
+        // 履歴追加
+        legra_state.history.unshift({
+          text: `集中セッション完了 (25分)`,
+          time: legra_nowStr,
+          type: 'focus'
+        });
+
+        // 成長レベル計算 (水分5回で1レベルアップ、最大10)
+        let legra_calculatedLevel = Math.min(10, Math.floor(legra_state.waterCount / 5) + 1);
+        if (legra_calculatedLevel > legra_state.growthLevel) {
+          legra_state.growthLevel = legra_calculatedLevel;
+          legra_state.history.unshift({
+            text: `植物がレベルアップしました！ (${legra_growthStages[legra_state.growthLevel - 1].title})`,
+            time: legra_nowStr,
+            type: 'levelUp'
+          });
+        }
+
+        legrap_rotateQuote();
+      } else {
+        // 休憩完了
+        legra_state.history.unshift({
+          text: `小休憩セッション終了 (5分)`,
+          time: legra_nowStr,
+          type: 'rest'
+        });
+      }
+
+      // 履歴は最大20件まで保持
+      if (legra_state.history.length > 20) {
+        legra_state.history = legra_state.history.slice(0, 20);
+      }
+
+      legra_saveAndRenderState();
+    }
+
+    function legrap_rotateQuote() {
+      legra_state.currentQuoteIndex = (legra_state.currentQuoteIndex + 1) % legra_healingQuotes.length;
+    }
+
+    // 6. 永続化とUI描画の同期
+    function legra_saveAndRenderState() {
+      legra_storage.set("growth_level", legra_state.growthLevel);
+      legra_storage.set("water_count", legra_state.waterCount);
+      legra_storage.set("total_focus_time", legra_state.totalFocusTime);
+      legra_storage.set("history", legra_state.history);
+
+      legra_renderUI();
+    }
+
+    function legra_renderUI() {
+      // ステージ＆タイトル更新
+      const legra_currentStageObj = legra_growthStages[legra_state.growthLevel - 1] || legra_growthStages[9];
+      document.getElementById("legra_stageTitle").textContent = legra_currentStageObj.title;
+      legra_renderStageSVG(legra_state.growthLevel);
+
+      // 水分カウント表示 (5回でリセットされるプログレス表示風に: waterCount % 5)
+      const legra_currentWaterProgress = legra_state.waterCount % 5;
+      document.getElementById("legra_waterDisplay").textContent = legra_currentWaterProgress;
+
+      // セリフ表示
+      document.getElementById("legra_quoteText").textContent = `「${legra_healingQuotes[legra_state.currentQuoteIndex]}」`;
+
+      // ステータスパネル更新
+      document.getElementById("legra_statLevel").textContent = `Lv. ${legra_state.growthLevel}`;
+      document.getElementById("legra_statTotalTime").textContent = `${legra_state.totalFocusTime} 分`;
+      document.getElementById("legra_statWaterCount").textContent = `${legra_state.waterCount} 回`;
+
+      // 履歴描画
+      const legra_historyContainer = document.getElementById("legra_historyContainer");
+      if (legra_state.history.length === 0) {
+        legra_historyContainer.innerHTML = `<div class="text-slate-500 text-center py-6">まだ完了履歴がありません。集中を始めましょう。</div>`;
+      } else {
+        legra_historyContainer.innerHTML = legra_state.history.map(legra_item => {
+          let legra_badgeColor = "text-emerald-400 bg-emerald-500/10";
+          if (legra_item.type === 'levelUp') legra_badgeColor = "text-amber-400 bg-amber-500/10";
+          if (legra_item.type === 'rest') legra_badgeColor = "text-sky-400 bg-sky-500/10";
+
+          return `
+            <div class="flex items-center justify-between bg-slate-900/50 px-3 py-2 rounded-xl border border-slate-700/30">
+              <span class="${legra_badgeColor} px-2 py-0.5 rounded text-[11px] font-medium">${legra_item.text}</span>
+              <span class="text-slate-500 text-[10px]">${legra_item.time}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 7. データリセット関連モーダル
+    function legra_confirmResetData() {
+      document.getElementById("legra_resetModal").classList.remove("hidden");
+      document.getElementById("legra_resetModal").classList.add("flex");
+    }
+
+    function legra_closeResetModal() {
+      document.getElementById("legra_resetModal").classList.remove("flex");
+      document.getElementById("legra_resetModal").classList.add("hidden");
+    }
+
+    function legra_executeResetData() {
+      legra_state = {
+        growthLevel: 1,
+        waterCount: 0,
+        totalFocusTime: 0,
+        history: [],
+        currentQuoteIndex: Math.floor(Math.random() * legra_healingQuotes.length)
+      };
+      legra_saveAndRenderState();
+      legra_resetTimer();
+      legra_closeResetModal();
+    }
+
+    // 初期化実行
+    window.addEventListener("DOMContentLoaded", () => {
+      legra_updateTimerDisplay();
+      legra_renderUI();
+    });
+  </script>
+</body>
+</html>
