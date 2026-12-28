@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>移住サバイバル：冬の朝の雪かきダッシュ</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="[link removed]"></script>
+  <!-- FontAwesome 6系 CDN -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link href="[link removed]" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lg_bgMain: '#0f172a',
+            lg_bgCard: '#1e293b',
+            lg_primary: '#0ea5e9',
+            lg_secondary: '#f59e0b',
+            lg_textMain: '#f1f5f9'
+          },
+          fontFamily: {
+            lg_zen: ['"Zen Maru Gothic"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lg_canvas_shadow {
+      box-shadow: 0 0 25px rgba(14, 165, 233, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- ヘルパーコンテナ -->
+  <div class="w-full max-w-xl mx-auto bg-slate-800 rounded-2xl lg_canvas_shadow overflow-hidden border border-slate-700 flex flex-col">
+    
+    <!-- ヘッダーエリア -->
+    <header class="bg-slate-900 px-6 py-4 border-b border-slate-700 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <i class="fa-solid fa-snowflake text-sky-400 text-xl animate-spin" style="animation-duration: 8s;"></i>
+        <h1 class="text-lg font-bold tracking-wider text-sky-100">移住サバイバル：雪かきダッシュ</h1>
+      </div>
+      <div class="flex space-x-4 text-xs font-semibold text-slate-300">
+        <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+          ハイスコア: <span id="lg_headerHighScore" class="text-amber-400 font-bold">0</span>
+        </div>
+        <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+          クリア回数: <span id="lg_headerClearCount" class="text-sky-400 font-bold">0</span>回
+        </div>
+      </div>
+    </header>
+
+    <!-- メインスクリーンコンテナ -->
+    <main class="relative w-full aspect-[4/3] bg-slate-950 flex flex-col items-center justify-center overflow-hidden">
+
+      <!-- 1. タイトル画面 -->
+      <div id="lg_screenTitle" class="absolute inset-0 flex flex-col items-center justify-center p-6 bg-slate-950 z-20">
+        <div class="text-center mb-6">
+          <div class="inline-block p-4 bg-sky-500/10 rounded-full mb-3 border border-sky-500/30">
+            <i class="fa-solid fa-house-chimney-user text-sky-400 text-4xl"></i>
+          </div>
+          <h2 class="text-2xl font-black text-white mb-2">限界集落の朝は早い</h2>
+          <p class="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
+            積雪を素早く除雪し、定時までに在宅ワークのデスクへ辿り着け！地方移住のリアルな試練を体感せよ。
+          </p>
+        </div>
+
+        <div class="w-full max-w-sm mb-6">
+          <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider text-center">難易度を選択してください</label>
+          <div id="lg_difficultyContainer" class="grid grid-cols-1 gap-2">
+            <!-- 動的生成 -->
+          </div>
+        </div>
+
+        <button id="lg_btnStartGame" class="w-full max-w-sm bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-person-digging"></i>
+          <span>雪かき出動！</span>
+        </button>
+      </div>
+
+      <!-- 2. ゲームプレイ画面 -->
+      <div id="lg_screenGameplay" class="absolute inset-0 hidden flex-col z-10 bg-slate-950">
+        <!-- ステータスバー -->
+        <div class="flex justify-between items-center px-4 py-3 bg-slate-900/95 border-b border-slate-800 text-xs">
+          <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-1 text-red-400">
+              <i class="fa-solid fa-heart"></i>
+              <span id="lg_statStamina" class="font-bold text-sm">100</span>
+            </div>
+            <div class="w-24 bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+              <div id="lg_staminaBar" class="bg-red-500 h-full transition-all duration-200" style="width: 100%;"></div>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2 bg-slate-800 px-3 py-1 rounded-md border border-slate-700">
+            <i class="fa-solid fa-clock text-amber-400"></i>
+            <span id="lg_statTimer" class="font-bold text-amber-400 text-sm">30.0s</span>
+          </div>
+          <div class="flex items-center space-x-2 text-sky-400">
+            <i class="fa-solid fa-snowflake"></i>
+            <span id="lg_statSnow" class="font-bold text-sm">残り 20</span>
+          </div>
+        </div>
+
+        <!-- Canvas領域 -->
+        <div class="relative flex-1 w-full bg-slate-900 cursor-pointer">
+          <canvas id="lg_gameCanvas" class="w-full h-full block"></canvas>
+          <!-- スマホ用タッチ操作ガイド / コントローラー -->
+          <div class="absolute bottom-3 left-0 right-0 flex justify-between px-6 pointer-events-none md:hidden">
+            <button id="lg_btnLeft" class="pointer-events-auto bg-slate-800/80 hover:bg-slate-700 text-white w-14 h-14 rounded-full border border-slate-600 flex items-center justify-center text-xl shadow-lg active:bg-sky-600">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button id="lg_btnAction" class="pointer-events-auto bg-sky-600/90 hover:bg-sky-500 text-white px-6 h-14 rounded-2xl border border-sky-400 font-bold text-sm shadow-lg active:scale-95 flex items-center space-x-2">
+              <i class="fa-solid fa- shovel"></i>
+              <span>除雪！</span>
+            </button>
+            <button id="lg_btnRight" class="pointer-events-auto bg-slate-800/80 hover:bg-slate-700 text-white w-14 h-14 rounded-full border border-slate-600 flex items-center justify-center text-xl shadow-lg active:bg-sky-600">
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. リザルト画面 -->
+      <div id="lg_screenResult" class="absolute inset-0 hidden flex-col items-center justify-center p-6 bg-slate-950 z-30">
+        <div class="text-center mb-6">
+          <div id="lg_resultIconWrapper" class="inline-block p-4 rounded-full mb-3 border">
+            <i id="lg_resultIcon" class="text-4xl"></i>
+          </div>
+          <h2 id="lg_resultTitle" class="text-2xl font-black mb-1">判定結果</h2>
+          <p id="lg_resultMessage" class="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
+            ここに結果のメッセージが表示されます。
+          </p>
+        </div>
+
+        <div class="w-full max-w-sm bg-slate-900 p-4 rounded-xl border border-slate-800 mb-6 space-y-3 text-xs">
+          <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+            <span class="text-slate-400">スコア</span>
+            <span id="lg_resScore" class="text-lg font-black text-sky-400">0 pt</span>
+          </div>
+          <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+            <span class="text-slate-400">残り時間ボーナス</span>
+            <span id="lg_resTimeBonus" class="font-bold text-slate-200">0 pt</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400">ハイスコア</span>
+            <span id="lg_resHighScore" class="font-bold text-amber-400">0 pt</span>
+          </div>
+        </div>
+
+        <button id="lg_btnRetry" class="w-full max-w-sm bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>もう一度挑戦する</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- フッターインフォ -->
+    <footer class="bg-slate-900 px-6 py-3 border-t border-slate-700 text-center text-[10px] text-slate-500">
+      LEGRA Browser Game Engine v2.4 - Snow Shovel Dash Simulation
+    </footer>
+
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. 実用データセット定義（5段階の難易度設定、イベントセリフ・アイテム情報）
+    // -------------------------------------------------------------------------
+    const lg_difficultyData = [
+      {
+        id: 1,
+        name: "初級：陽気な移住者",
+        desc: "軽い積雪。初心者でも安心のまったり除雪モード。",
+        snowAmount: 12,
+        timeLimit: 35,
+        staminaDrain: 1.5,
+        scoreMultiplier: 1.0,
+        obstacleRate: 0.1
+      },
+      {
+        id: 2,
+        name: "中級：早起き生活",
+        desc: "少し冷え込んだ朝。凍結ブロックに注意が必要。",
+        snowAmount: 18,
+        timeLimit: 30,
+        staminaDrain: 2.0,
+        scoreMultiplier: 1.5,
+        obstacleRate: 0.25
+      },
+      {
+        id: 3,
+        name: "上級：豪雪サバイバル",
+        desc: "猛吹雪の翌朝。体力を消耗するハードな環境。",
+        snowAmount: 25,
+        timeLimit: 25,
+        staminaDrain: 3.0,
+        scoreMultiplier: 2.2,
+        obstacleRate: 0.4
+      },
+      {
+        id: 4,
+        name: "鬼級：限界集落の洗礼",
+        desc: "一晩で1メートル積もった雪。素早い判断が命綱。",
+        snowAmount: 32,
+        timeLimit: 22,
+        staminaDrain: 4.2,
+        scoreMultiplier: 3.0,
+        obstacleRate: 0.55
+      },
+      {
+        id: 5,
+        name: "神級：極北フリーズ",
+        desc: "氷点下20度。すべてのリソースが凍てつく究極の試練。",
+        snowAmount: 40,
+        timeLimit: 20,
+        staminaDrain: 5.5,
+        scoreMultiplier: 4.5,
+        obstacleRate: 0.7
+      }
+    ];
+
+    const lg_flavorDialogues = [
+      "「朝のコーヒーを淹れる暇すらない！」",
+      "「長靴の中に雪が入ってきた…冷たい！」",
+      "「隣のおじいさんの手際よさに脱帽する。」",
+      "「リモート会議の5分前に間に合うか！？」",
+      "「スコップが折れるか、私が折れるかだ。」",
+      "「フキノトウの芽はまだ雪の下らしい。」"
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. localStorage 管理モジュール
+    // -------------------------------------------------------------------------
+    const lg_StorageManager = {
+      prefix: 'legra_snow_',
+      getHighScore() {
+        try {
+          const val = localStorage.getItem(this.prefix + 'high_score');
+          return val ? parseInt(val, 10) : 0;
+        } catch (e) {
+          return 0;
+        }
+      },
+      setHighScore(score) {
+        try {
+          const current = this.getHighScore();
+          if (score > current) {
+            localStorage.setItem(this.prefix + 'high_score', score.toString());
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      },
+      getClearCount() {
+        try {
+          const val = localStorage.getItem(this.prefix + 'clear_count');
+          return val ? parseInt(val, 10) : 0;
+        } catch (e) {
+          return 0;
+        }
+      },
+      incrementClearCount() {
+        try {
+          const count = this.getClearCount() + 1;
+          localStorage.setItem(this.prefix + 'clear_count', count.toString());
+          return count;
+        } catch (e) {
+          return 0;
+        }
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. Web Audio API サウンド合成モジュール
+    // -------------------------------------------------------------------------
+    const lg_SoundManager = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+      },
+      playShovelSound() {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.1);
+        } catch (e) {}
+      },
+      playClearSound() {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          [440, 554.37, 659.25, 880].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.3);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.1);
+            osc.stop(now + idx * 0.1 + 0.3);
+          });
+        } catch (e) {}
+      },
+      playGameOverSound() {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, now);
+          osc.frequency.exponentialRampToValueAtTime(60, now + 0.5);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } catch (e) {}
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. ゲームエンジンコアロジック
+    // -------------------------------------------------------------------------
+    class lg_GameEngine {
+      constructor() {
+        this.selectedDifficulty = lg_difficultyData[0];
+        this.stamina = 100;
+        this.timer = 30.0;
+        this.snowRemaining = 15;
+        this.score = 0;
+        this.isPlaying = false;
+        this.animationFrameId = null;
+        
+        this.canvas = document.getElementById('lg_gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        
+        this.player = {
+          x: 200,
+          y: 250,
+          width: 40,
+          height: 50,
+          speed: 6,
+          direction: 1 // 1: 右, -1: 左
+        };
+
+        this.snowBlocks = [];
+        this.particles = [];
+        this.keys = {};
+
+        this.initEventListeners();
+      }
+
+      initEventListeners() {
+        window.addEventListener('keydown', (e) => {
+          this.keys[e.key] = true;
+          if ((e.key === ' ' || e.key === 'Enter') && this.isPlaying) {
+            this.lg_doShovelAction();
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          this.keys[e.key] = false;
+        });
+
+        document.getElementById('lg_btnLeft').addEventListener('pointerdown', () => { this.keys['ArrowLeft'] = true; });
+        document.getElementById('lg_btnLeft').addEventListener('pointerup', () => { this.keys['ArrowLeft'] = false; });
+        document.getElementById('lg_btnLeft').addEventListener('pointerleave', () => { this.keys['ArrowLeft'] = false; });
+
+        document.getElementById('lg_btnRight').addEventListener('pointerdown', () => { this.keys['ArrowRight'] = true; });
+        document.getElementById('lg_btnRight').addEventListener('pointerup', () => { this.keys['ArrowRight'] = false; });
+        document.getElementById('lg_btnRight').addEventListener('pointerleave', () => { this.keys['ArrowRight'] = false; });
+
+        document.getElementById('lg_btnAction').addEventListener('click', () => {
+          if (this.isPlaying) {
+            this.lg_doShovelAction();
+          }
+        });
+
+        this.canvas.addEventListener('click', () => {
+          if (this.isPlaying) {
+            this.lg_doShovelAction();
+          }
+        });
+      }
+
+      lg_start(difficulty) {
+        this.selectedDifficulty = difficulty;
+        this.stamina = 100;
+        this.timer = difficulty.timeLimit;
+        this.snowRemaining = difficulty.snowAmount;
+        this.score = 0;
+        this.isPlaying = true;
+
+        this.resizeCanvas();
+        this.player.x = this.canvas.width / 2 - this.player.width / 2;
+        this.player.y = this.canvas.height - 100;
+
+        this.snowBlocks = [];
+        for (let i = 0; i < difficulty.snowAmount; i++) {
+          this.snowBlocks.push({
+            x: Math.random() * (this.canvas.width - 50) + 25,
+            y: Math.random() * (this.canvas.height - 200) + 40,
+            radius: Math.random() * 12 + 14,
+            isIce: Math.random() < difficulty.obstacleRate,
+            alpha: 1.0
+          });
+        }
+
+        this.particles = [];
+        this.lastTimestamp = performance.now();
+        
+        if (this.animationFrameId) {
+          cancelAnimationFrame(this.animationFrameId);
+        }
+        this.lg_loop(this.lastTimestamp);
+      }
+
+      resizeCanvas() {
+        const parent = this.canvas.parentElement;
+        this.canvas.width = parent.clientWidth;
+        this.canvas.height = parent.clientHeight;
+      }
+
+      lg_doShovelAction() {
+        lg_SoundManager.playShovelSound();
+        this.stamina = Math.max(0, this.stamina - this.selectedDifficulty.staminaDrain);
+
+        // パーティクル発生
+        for (let i = 0; i < 8; i++) {
+          this.particles.push({
+            x: this.player.x + this.player.width / 2,
+            y: this.player.y + 20,
+            vx: (Math.random() - 0.5) * 8,
+            vy: (Math.random() - 0.8) * 6,
+            radius: Math.random() * 4 + 2,
+            alpha: 1.0
+          });
+        }
+
+        // 最寄りの雪ブロックを消去
+        let closestIdx = -1;
+        let minDist = 70;
+        this.snowBlocks.forEach((block, idx) => {
+          const dist = Math.hypot((this.player.x + this.player.width/2) - block.x, (this.player.y + this.player.height/2) - block.y);
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = idx;
+          }
+        });
+
+        if (closestIdx !== -1) {
+          const target = this.snowBlocks[closestIdx];
+          if (target.isIce) {
+            this.stamina = Math.max(0, this.stamina - 8); // 氷は追加ダメージ
+          }
+          this.snowBlocks.splice(closestIdx, 1);
+          this.snowRemaining = this.snowBlocks.length;
+          this.score += Math.round(10 * this.selectedDifficulty.scoreMultiplier);
+        }
+
+        if (this.snowRemaining <= 0) {
+          this.lg_endGame(true);
+        }
+      }
+
+      lg_loop(timestamp) {
+        if (!this.isPlaying) return;
+
+        const dt = (timestamp - this.lastTimestamp) / 1000;
+        this.lastTimestamp = timestamp;
+
+        this.timer = Math.max(0, this.timer - dt);
+
+        // プレイヤー移動処理
+        if (this.keys['ArrowLeft'] || this.keys['a'] || this.keys['A']) {
+          this.player.x = Math.max(10, this.player.x - this.player.speed);
+          this.player.direction = -1;
+        }
+        if (this.keys['ArrowRight'] || this.keys['d'] || this.keys['D']) {
+          this.player.x = Math.min(this.canvas.width - this.player.width - 10, this.player.x + this.player.speed);
+          this.player.direction = 1;
+        }
+
+        // 描画更新
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // 背景描画（冬景色グラデーション）
+        const bgGrad = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(1, '#1e293b');
+        this.ctx.fillStyle = bgGrad;
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // 地面ライン
+        this.ctx.strokeStyle = '#334155';
+        this.ctx.lineWidth = 4;
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, this.canvas.height - 40);
+        this.ctx.lineTo(this.canvas.width, this.canvas.height - 40);
+        this.ctx.stroke();
+
+        // 雪ブロック・氷ブロック描画
+        this.snowBlocks.forEach(block => {
+          this.ctx.save();
+          this.ctx.beginPath();
+          this.ctx.arc(block.x, block.y, block.radius, 0, Math.PI * 2);
+          this.ctx.fillStyle = block.isIce ? 'rgba(56, 189, 248, 0.85)' : 'rgba(241, 245, 249, 0.9)';
+          this.ctx.shadowColor = block.isIce ? '#38bdf8' : '#ffffff';
+          this.ctx.shadowBlur = 8;
+          this.ctx.fill();
+          this.ctx.restore();
+        });
+
+        // パーティクル描画
+        this.particles.forEach((p, index) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.03;
+          if (p.alpha <= 0) {
+            this.particles.splice(index, 1);
+            return;
+          }
+          this.ctx.save();
+          this.ctx.globalAlpha = p.alpha;
+          this.ctx.fillStyle = '#38bdf8';
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
+        });
+
+        // 主人公描画 (移住者キャラクター)
+        this.ctx.save();
+        this.ctx.fillStyle = '#0ea5e9';
+        this.ctx.roundRect(this.player.x, this.player.y, this.player.width, this.player.height, 8);
+        this.ctx.fill();
+        // 頭部
+        this.ctx.fillStyle = '#f8fafc';
+        this.ctx.beginPath();
+        this.ctx.arc(this.player.x + this.player.width / 2, this.player.y - 8, 14, 0, Math.PI * 2);
+        this.ctx.fill();
+        // マフラー
+        this.ctx.fillStyle = '#f59e0b';
+        this.ctx.fillRect(this.player.x + 4, this.player.y + 4, this.player.width - 8, 8);
+        this.ctx.restore();
+
+        // UIステータス同期
+        document.getElementById('lg_statStamina').textContent = Math.round(this.stamina);
+        document.getElementById('lg_staminaBar').style.width = Math.max(0, this.stamina) + '%';
+        document.getElementById('lg_statTimer').textContent = this.timer.toFixed(1) + 's';
+        document.getElementById('lg_statSnow').textContent = `残り ${this.snowRemaining}`;
+
+        // 終了判定
+        if (this.stamina <= 0 || this.timer <= 0) {
+          this.lg_endGame(false);
+          return;
+        }
+
+        this.animationFrameId = requestAnimationFrame((ts) => this.lg_loop(ts));
+      }
+
+      lg_endGame(isSuccess) {
+        this.isPlaying = false;
+        if (this.animationFrameId) {
+          cancelAnimationFrame(this.animationFrameId);
+        }
+
+        let finalScore = this.score;
+        if (isSuccess) {
+          const timeBonus = Math.round(this.timer * 15 * this.selectedDifficulty.scoreMultiplier);
+          finalScore += timeBonus;
+          lg_SoundManager.playClearSound();
+          lg_StorageManager.incrementClearCount();
+        } else {
+          lg_SoundManager.playGameOverSound();
+        }
+
+        const isNewHigh = lg_StorageManager.setHighScore(finalScore);
+        const highScore = lg_StorageManager.getHighScore();
+        const clearCount = lg_StorageManager.getClearCount();
+
+        // ヘルパー表示更新
+        document.getElementById('lg_headerHighScore').textContent = highScore;
+        document.getElementById('lg_headerClearCount').textContent = clearCount;
+
+        // リザルト画面描画
+        const resIconWrapper = document.getElementById('lg_resultIconWrapper');
+        const resIcon = document.getElementById('lg_resultIcon');
+        const resTitle = document.getElementById('lg_resultTitle');
+        const resMessage = document.getElementById('lg_resultMessage');
+
+        if (isSuccess) {
+          resIconWrapper.className = 'inline-block p-4 bg-sky-500/10 rounded-full mb-3 border border-sky-500/30';
+          resIcon.className = 'fa-solid fa-trophy text-sky-400 text-4xl';
+          resTitle.textContent = '雪かきミッション成功！';
+          resTitle.className = 'text-2xl font-black mb-1 text-sky-400';
+          resMessage.textContent = lg_flavorDialogues[Math.floor(Math.random() * lg_flavorDialogues.length)] + ' 在宅ワークの始業に間に合いました！';
+          document.getElementById('lg_resTimeBonus').textContent = '+' + Math.round(this.timer * 15 * this.selectedDifficulty.scoreMultiplier) + ' pt';
+        } else {
+          resIconWrapper.className = 'inline-block p-4 bg-red-500/10 rounded-full mb-3 border border-red-500/30';
+          resIcon.className = 'fa-solid fa-triangle-exclamation text-red-400 text-4xl';
+          resTitle.textContent = '体力限界・タイムオーバー';
+          resTitle.className = 'text-2xl font-black mb-1 text-red-400';
+          resMessage.textContent = '寒さと疲労で動けなくなってしまいました…地方移住の壁は高い！';
+          document.getElementById('lg_resTimeBonus').textContent = '0 pt (失敗)';
+        }
+
+        document.getElementById('lg_resScore').textContent = finalScore + ' pt';
+        document.getElementById('lg_resHighScore').textContent = highScore + ' pt' + (isNewHigh ? ' (新記録!)' : '');
+
+        // 画面切り替え
+        document.getElementById('lg_screenGameplay').classList.add('hidden');
+        document.getElementById('lg_screenGameplay').classList.remove('flex');
+        document.getElementById('lg_screenResult').classList.remove('hidden');
+        document.getElementById('lg_screenResult').classList.add('flex');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. UIレンダリング＆初期化コントローラ
+    // -------------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      // ヘッダー初期値設定
+      document.getElementById('lg_headerHighScore').textContent = lg_StorageManager.getHighScore();
+      document.getElementById('lg_headerClearCount').textContent = lg_StorageManager.getClearCount();
+
+      // 難易度選択ボタンの動的生成
+      const diffContainer = document.getElementById('lg_difficultyContainer');
+      let selectedDiffIndex = 0;
+
+      lg_difficultyData.forEach((diff, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${index === 0 ? 'bg-sky-600/20 border-sky-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'}`;
+        btn.innerHTML = `
+          <div>
+            <div class="font-bold text-xs">${diff.name}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${diff.desc}</div>
+          </div>
+          <div class="text-xs font-bold px-2 py-1 rounded bg-slate-800 text-sky-400 border border-slate-700">
+            ${diff.snowAmount}雪
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          selectedDiffIndex = index;
+          Array.from(diffContainer.children).forEach((child, cIdx) => {
+            child.className = `w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${cIdx === index ? 'bg-sky-600/20 border-sky-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'}`;
+          });
+        });
+        diffContainer.appendChild(btn);
+      });
+
+      const gameEngine = new lg_GameEngine();
+
+      // スタートボタン
+      document.getElementById('lg_btnStartGame').addEventListener('click', () => {
+        document.getElementById('lg_screenTitle').classList.add('hidden');
+        document.getElementById('lg_screenTitle').classList.remove('flex');
+        document.getElementById('lg_screenGameplay').classList.remove('hidden');
+        document.getElementById('lg_screenGameplay').classList.add('flex');
+
+        gameEngine.lg_start(lg_difficultyData[selectedDiffIndex]);
+      });
+
+      // リトライボタン
+      document.getElementById('lg_btnRetry').addEventListener('click', () => {
+        document.getElementById('lg_screenResult').classList.add('hidden');
+        document.getElementById('lg_screenResult').classList.remove('flex');
+        document.getElementById('lg_screenTitle').classList.remove('hidden');
+        document.getElementById('lg_screenTitle').classList.add('flex');
+      });
+    });
+  </script>
+</body>
+</html>
