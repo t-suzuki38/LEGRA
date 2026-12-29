@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>バズれ！炎上回避インフルエンサー生活</title>
+  <script src="[link removed]"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+    @keyframes legra_pulse_anim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.05); }
+    }
+    .legra_pulse_danger {
+      animation: legra_pulse_anim 0.8s infinite;
+    }
+    @keyframes legra_bounce_custom {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .legra_hover_pop:hover {
+      animation: legra_bounce_custom 0.4s ease infinite;
+    }
+    .legra_ticker_wrap {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .legra_ticker_item {
+      display: inline-block;
+      animation: legra_ticker 15s linear infinite;
+    }
+    @keyframes legra_ticker {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 flex justify-center items-center min-h-screen m-0 p-0">
+
+  <div id="legra_appContainer" class="w-full max-w-[600px] bg-slate-900 min-h-screen flex flex-col shadow-2xl relative overflow-hidden border-x border-slate-800">
+    
+    <!-- ヘッダーエリア（ステータスバー） -->
+    <header id="legra_statusBar" class="bg-slate-800 border-b border-slate-700 p-3 flex justify-between items-center z-20 hidden">
+      <div class="flex items-center space-x-3 text-xs sm:text-sm">
+        <div class="flex items-center space-x-1 bg-slate-900 px-2 py-1 rounded-full border border-slate-700">
+          <i class="fa-solid fa-users text-pink-500"></i>
+          <span id="legra_valFollowers" class="font-bold text-slate-100">1,000</span>人
+        </div>
+        <div class="flex items-center space-x-1 bg-slate-900 px-2 py-1 rounded-full border border-slate-700">
+          <i class="fa-solid fa-coins text-amber-400"></i>
+          <span id="legra_valMoney" class="font-bold text-slate-100">10,000</span>円
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 w-1/3 max-w-[140px]">
+        <div class="text-[10px] text-pink-400 font-bold whitespace-nowrap">炎上</div>
+        <div class="w-full bg-slate-900 rounded-full h-3 border border-slate-700 overflow-hidden">
+          <div id="legra_valHeatBar" class="bg-pink-500 h-full transition-all duration-300 w-0"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ライブコメントティッカー -->
+    <div id="legra_tickerArea" class="bg-slate-800/60 border-b border-slate-700/50 py-1 px-3 text-xs text-slate-300 overflow-hidden hidden relative z-10">
+      <div class="flex items-center space-x-2">
+        <span class="bg-pink-500 text-white text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">LIVE</span>
+        <div id="legra_tickerText" class="truncate font-medium text-pink-300">配信が開始されました！コメントを待っています...</div>
+      </div>
+    </div>
+
+    <!-- メインコンテンツエリア -->
+    <main class="flex-1 flex flex-col relative">
+
+      <!-- スタート画面 -->
+      <section id="legra_screenStart" class="flex-1 flex flex-col justify-between p-6">
+        <div class="flex flex-col items-center justify-center space-y-6 my-auto text-center">
+          <div class="w-24 h-24 bg-gradient-to-tr from-pink-500 to-amber-400 rounded-3xl flex items-center justify-center shadow-lg shadow-pink-500/30 legra_hover_pop">
+            <i class="fa-solid fa-bolt text-slate-900 text-5xl"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight mb-2">バズれ！炎上回避インフルエンサー生活</h1>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-sm mx-auto leading-relaxed">次々と舞い込む案件を賢く選び、炎上や納期遅れを回避しながらトップインフルエンサーを目指そう！</p>
+          </div>
+
+          <!-- スタッツパネル -->
+          <div class="w-full bg-slate-800 border border-slate-700 rounded-2xl p-4 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-900/50 p-2 rounded-xl border border-slate-700/50">
+              <div class="text-[10px] text-slate-400 mb-1">ハイスコア</div>
+              <div id="legra_statHighScore" class="text-sm sm:text-base font-extrabold text-pink-400">0人</div>
+            </div>
+            <div class="bg-slate-900/50 p-2 rounded-xl border border-slate-700/50">
+              <div class="text-[10px] text-slate-400 mb-1">総報酬額</div>
+              <div id="legra_statTotalRev" class="text-sm sm:text-base font-extrabold text-amber-400">0円</div>
+            </div>
+            <div class="bg-slate-900/50 p-2 rounded-xl border border-slate-700/50">
+              <div class="text-[10px] text-slate-400 mb-1">プレイ回数</div>
+              <div id="legra_statPlayCount" class="text-sm sm:text-base font-extrabold text-slate-200">0回</div>
+            </div>
+          </div>
+        </div>
+
+        <button id="legra_btnStartGame" class="w-full py-4 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-extrabold rounded-2xl shadow-lg shadow-pink-500/20 transition-all transform active:scale-95 text-center flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-play"></i>
+          <span>配信スタート</span>
+        </button>
+      </section>
+
+      <!-- ゲームプレイ画面 -->
+      <section id="legra_screenGame" class="flex-1 flex flex-col p-4 hidden space-y-4">
+        <!-- ターン・プログレス表示 -->
+        <div class="flex justify-between items-center bg-slate-800 border border-slate-700 px-4 py-2.5 rounded-xl text-xs">
+          <div class="flex items-center space-x-1.5 font-bold text-slate-300">
+            <i class="fa-solid fa-calendar-day text-amber-400"></i>
+            <span id="legra_valDayCount">DAY 1 / 10</span>
+          </div>
+          <div class="text-slate-400">案件を選んでスケジュールを消化せよ</div>
+        </div>
+
+        <!-- 案件カードコンテナ -->
+        <div id="legra_casesContainer" class="flex-1 flex flex-col space-y-3 overflow-y-auto pr-1">
+          <!-- 動的生成される案件カードがここに入る -->
+        </div>
+      </section>
+
+      <!-- リザルト画面 -->
+      <section id="legra_screenResult" class="flex-1 flex flex-col justify-between p-6 hidden">
+        <div class="flex flex-col items-center justify-center space-y-6 my-auto text-center">
+          <div id="legra_resultBadgeContainer" class="relative">
+            <!-- NEW RECORD バッジ -->
+            <div id="legra_newRecordBadge" class="absolute -top-4 -right-4 bg-amber-400 text-slate-900 font-black text-xs px-3 py-1 rounded-full shadow-lg transform rotate-12 hidden animate-bounce">
+              NEW RECORD!
+            </div>
+            <div id="legra_resultIconBg" class="w-24 h-24 bg-slate-800 border-2 border-pink-500 rounded-3xl flex items-center justify-center shadow-lg">
+              <i id="legra_resultIcon" class="fa-solid fa-trophy text-pink-500 text-4xl"></i>
+            </div>
+          </div>
+
+          <div>
+            <h2 id="legra_resultTitle" class="text-2xl font-extrabold text-slate-100 mb-1">配信終了！</h2>
+            <p id="legra_resultSubtitle" class="text-xs text-slate-400">あなたのインフルエンサー生活の結果が出ました</p>
+          </div>
+
+          <!-- スコアサマリーパネル -->
+          <div class="w-full bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between items-center text-sm border-b border-slate-700 pb-2">
+              <span class="text-slate-400">最終フォロワー数</span>
+              <span id="legra_resFollowers" class="font-extrabold text-pink-400">0人</span>
+            </div>
+            <div class="flex justify-between items-center text-sm border-b border-slate-700 pb-2">
+              <span class="text-slate-400">総報酬額</span>
+              <span id="legra_resRevenue" class="font-extrabold text-amber-400">0円</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400">クリアランク</span>
+              <span id="legra_resRank" class="font-extrabold text-slate-100">C</span>
+            </div>
+          </div>
+
+          <div id="legra_saveStatus" class="text-[10px] text-slate-400 bg-slate-800/50 px-3 py-1 rounded-full border border-slate-700">
+            <i class="fa-solid fa-floppy-disk text-emerald-400 mr-1"></i> ストレージに自動保存されました
+          </div>
+        </div>
+
+        <button id="legra_btnRetry" class="w-full py-4 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-extrabold rounded-2xl shadow-lg shadow-pink-500/20 transition-all transform active:scale-95 text-center flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>リトライする</span>
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // 1. 実用データセット定義（案件20件、コメント50件）
+    // -------------------------------------------------------------
+    const legra_casesData = [
+      {
+        id: 1,
+        title: "最新エナジードリンクPR案件",
+        desc: "発売前の新作ドリンクを紹介し、元気なリアクションでアピールしよう。",
+        reward: 12000,
+        followers: 450,
+        heat: 10,
+        reg: "「最高に美味い！」と必ず大声で叫ぶこと"
+      },
+      {
+        id: 2,
+        title: "美容オーガニックコスメ紹介",
+        desc: "お肌に優しい自然派クリームの使用感を丁寧な言葉でレビューする。",
+        reward: 18000,
+        followers: 600,
+        heat: 5,
+        reg: "成分についての誇大表現は一切禁止"
+      },
+      {
+        id: 3,
+        title: "深夜のホラーゲーム実況コラボ",
+        desc: "話題のインディーズホラーゲームを生配信でプレイし絶叫する。",
+        reward: 15000,
+        followers: 800,
+        heat: 25,
+        reg: "過度な暴言やパニック時の下品な態度は控えること"
+      },
+      {
+        id: 4,
+        title: "高級ご褒美スイーツ食レポ",
+        desc: "老舗洋菓子店の限定モンブランを味わい、優雅なティータイムを配信。",
+        reward: 9000,
+        followers: 300,
+        heat: 2,
+        reg: "一口食べた後の沈黙を5秒以上作らないこと"
+      },
+      {
+        id: 5,
+        title: "格安スマホプラン比較企画",
+        desc: "複雑な通信料金プランを初心者向けに分かりやすくフリップで解説。",
+        reward: 22000,
+        followers: 700,
+        heat: 8,
+        reg: "特定他社の悪口や不確実な噂話を言わないこと"
+      },
+      {
+        id: 6,
+        title: "激辛地獄ラーメン挑戦配信",
+        desc: "完食者続出の超激辛ラーメンに挑戦し、汗だくで完食を目指す。",
+        reward: 14000,
+        followers: 900,
+        heat: 30,
+        reg: "体調不良を感じたら無理せずリタイアを宣言すること"
+      },
+      {
+        id: 7,
+        title: "自宅デスクツアー＆ガジェット紹介",
+        desc: "こだわりの作業環境や愛用キーボード、モニター周りを詳しく紹介。",
+        reward: 11000,
+        followers: 500,
+        heat: 6,
+        reg: "価格やメーカー名を正確にテロップ表示すること"
+      },
+      {
+        id: 8,
+        title: "プログラミング学習アプリPR",
+        desc: "初心者向けのプログラミング入門サービスを実際に動かして解説。",
+        reward: 25000,
+        followers: 650,
+        heat: 7,
+        reg: "「誰でも3日でエンジニアになれる」等の断定を避けること"
+      },
+      {
+        id: 9,
+        title: "アパレルブランド新作コーデ",
+        desc: "カジュアルからフォーマルまで、今年のトレンド衣装を試着レビュー。",
+        reward: 16000,
+        followers: 750,
+        heat: 15,
+        reg: "サイズ感について個人の主観であることを明記する"
+      },
+      {
+        id: 10,
+        title: "睡眠改善まくら体験ライブ",
+        desc: "快眠を追求した高機能枕を使い、リラックスしたパジャマ姿で雑談。",
+        reward: 13000,
+        followers: 400,
+        heat: 4,
+        reg: "医療行為的な効果効能があると誤認させる表現の禁止"
+      },
+      {
+        id: 11,
+        title: "高速バスの旅ドキュメンタリー",
+        desc: "夜行バスに乗って地方都市へ向かうリアルな車内トーク配信。",
+        reward: 10000,
+        followers: 550,
+        heat: 12,
+        reg: "他の乗客のプライバシーや顔が映らないよう配慮する"
+      },
+      {
+        id: 12,
+        title: "フィットネス器具お試し運動",
+        desc: "自宅で手軽に腹筋を鍛えられる最新クッション型の器具を実践。",
+        reward: 17000,
+        followers: 620,
+        heat: 10,
+        reg: "腰痛持ちへの免責事項を概要欄に必ず記載すること"
+      },
+      {
+        id: 13,
+        title: "カプセルトイ100連ガチャ開封",
+        desc: "街で見つけた大量のカプセルトイをひたすら開封してコンプ狙い。",
+        reward: 20000,
+        followers: 1100,
+        heat: 20,
+        reg: "店舗の営業妨害にならないようマナーを厳守すること"
+      },
+      {
+        id: 14,
+        title: "時短クッキングレシピ実演",
+        desc: "たった10分で本格イタリアンが作れるお手軽パスタをキッチンで調理。",
+        reward: 12000,
+        followers: 480,
+        heat: 8,
+        reg: "火器の扱いには十分注意し安全第一で配信すること"
+      },
+      {
+        id: 15,
+        title: "オンライン英会話レッスン体験",
+        desc: "外国人の講師とリアルタイムで英会話レッスンを受けて英語力測定。",
+        reward: 19000,
+        followers: 580,
+        heat: 9,
+        reg: "レッスンの内容や講師へのリスペクトを欠かさないこと"
+      },
+      {
+        id: 16,
+        title: "中古レトロゲーム発掘ツアー",
+        desc: "リサイクルショップで懐かしの名作ソフトを探して購入し実機プレイ。",
+        reward: 15000,
+        followers: 850,
+        heat: 14,
+        reg: "著作権や違法コピー品に関する話題に触れないこと"
+      },
+      {
+        id: 17,
+        title: "お悩み相談お便りライブ",
+        desc: "ファンから募集した恋愛や仕事の悩みに真剣に答える深夜の生ラジオ。",
+        reward: 8000,
+        followers: 950,
+        heat: 35,
+        reg: "過激なアドバイスや法律に触れる助言をしないこと"
+      },
+      {
+        id: 18,
+        title: "プレミアムドッグフードPR",
+        desc: "愛犬と一緒に安心安全な無添加ドッグフードの食べ比べをレポート。",
+        reward: 14000,
+        followers: 720,
+        heat: 11,
+        reg: "ペットの体調やアレルギーに配慮した解説を行うこと"
+      },
+      {
+        id: 19,
+        title: "キャンプ道具一式設営チャレンジ",
+        desc: "初心者向けのワンタッチテントを公園で素早く組み立てられるか検証。",
+        reward: 21000,
+        followers: 880,
+        heat: 18,
+        reg: "公園の利用ルールやゴミの持ち帰りを徹底アピールする"
+      },
+      {
+        id: 20,
+        title: "大バズり間違いなし新曲ダンス",
+        desc: "SNSで流行中のキャッチーなダンスを覚えてキレキレで踊ってみた。",
+        reward: 30000,
+        followers: 1500,
+        heat: 40,
+        reg: "ケガをしないよう事前に十分なストレッチを行うこと"
+      }
+    ];
+
+    const legra_commentsData = [
+      "草", "ワロタ", "それな", "おつ！", "今日もかわいい", "声大きくて草", "草生える", "神回キタ", "応援してるよ！", "お疲れ様です",
+      "炎上するなよ〜", "報酬いくら？w", "いいね押した", "ナイス配信", "おもろい", "画質きれい", "草不可避", "ちょっと落ち着け", "治安悪くて草", "すこ",
+      "プロ意識高い", "最高かよ", "明日も頼む", "気をつけて", "草生い茂る", "草津温泉", "わかる", "確かに", "マジか", "神",
+      "天才現る", "面白いぞもっとやれ", "アンチ乙", "優良案件じゃん", "もっと稼げ", "炎上ゲージやばいぞ", "ハラハラするわ", "さすがやな", "尊い", "がんばれー",
+      "キレキレで草", "お腹すいた", "コーヒー飲も", "最高得点狙え", "すばらしい", "いいね100回押したい", "楽しそう", "次の案件は？", "レギュレーション守れよ", "大勝利！"
+    ];
+
+    // -------------------------------------------------------------
+    // 2. localStorage 管理モジュール
+    // -------------------------------------------------------------
+    const legra_storageKeyPrefix = "legra_influencer_game_";
+    const legra_storage = {
+      load: function(key, defaultVal) {
+        try {
+          const val = localStorage.getItem(legra_storageKeyPrefix + key);
+          return val !== null ? JSON.parse(val) : defaultVal;
+        } catch(e) {
+          console.error("Storage load error:", e);
+          return defaultVal;
+        }
+      },
+      save: function(key, val) {
+        try {
+          localStorage.setItem(legra_storageKeyPrefix + key, JSON.stringify(val));
+        } catch(e) {
+          console.error("Storage save error:", e);
+        }
+      }
+    };
+
+    // -------------------------------------------------------------
+    // 3. Web Audio API 合成効果音モジュール
+    // -------------------------------------------------------------
+    let legra_audioCtx = null;
+    function legra_initAudio() {
+      if (!legra_audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          legra_audioCtx = new AudioContext();
+        }
+      }
+    }
+
+    function legra_playSound(type) {
+      try {
+        legra_initAudio();
+        if (!legra_audioCtx) return;
+        if (legra_audioCtx.state === 'suspended') {
+          legra_audioCtx.resume();
+        }
+
+        const osc = legra_audioCtx.createOscillator();
+        const gain = legra_audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(legra_audioCtx.destination);
+
+        const now = legra_audioCtx.currentTime;
+
+        if (type === 'tap') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'danger') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(150, now + 0.15);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch(e) {
+        // Audio error suppression
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 4. ゲーム状態・コアロジック
+    // -------------------------------------------------------------
+    const legra_state = {
+      followers: 1000,
+      money: 10000,
+      heat: 0,
+      day: 1,
+      maxDays: 10,
+      currentCases: [],
+      tickerInterval: null,
+
+      init: function() {
+        this.followers = 1000;
+        this.money = 10000;
+        this.heat = 0;
+        this.day = 1;
+        this.loadStatsToUI();
+      },
+
+      loadStatsToUI: function() {
+        const highScore = legra_storage.load("high_score", 1000);
+        const totalRev = legra_storage.load("total_revenue", 0);
+        const playCount = legra_storage.load("play_count", 0);
+
+        document.getElementById("legra_statHighScore").innerText = highScore.toLocaleString() + "人";
+        document.getElementById("legra_statTotalRev").innerText = totalRev.toLocaleString() + "円";
+        document.getElementById("legra_statPlayCount").innerText = playCount.toLocaleString() + "回";
+      },
+
+      updateStatusBar: function() {
+        document.getElementById("legra_valFollowers").innerText = this.followers.toLocaleString();
+        document.getElementById("legra_valMoney").innerText = this.money.toLocaleString();
+        
+        const heatBar = document.getElementById("legra_valHeatBar");
+        heatBar.style.width = Math.min(this.heat, 100) + "%";
+        if (this.heat >= 70) {
+          heatBar.className = "bg-pink-500 h-full transition-all duration-300 legra_pulse_danger";
+        } else {
+          heatBar.className = "bg-pink-500 h-full transition-all duration-300";
+        }
+
+        document.getElementById("legra_valDayCount").innerText = `DAY ${this.day} / ${this.maxDays}`;
+      },
+
+      startTicker: function() {
+        if (this.tickerInterval) clearInterval(this.tickerInterval);
+        const tickerText = document.getElementById("legra_tickerText");
+        
+        this.tickerInterval = setInterval(() => {
+          const randomComment = legra_commentsData[Math.floor(Math.random() * legra_commentsData.length)];
+          const randomUser = "user_" + Math.floor(Math.random() * 9000 + 1000);
+          tickerText.innerText = `${randomUser}: ${randomComment}`;
+        }, 2500);
+      },
+
+      stopTicker: function() {
+        if (this.tickerInterval) {
+          clearInterval(this.tickerInterval);
+          this.tickerInterval = null;
+        }
+      },
+
+      generateDayCases: function() {
+        // ランダムに3件抽出
+        const shuffled = [...legra_casesData].sort(() => 0.5 - Math.random());
+        this.currentCases = shuffled.slice(0, 3);
+        legra_renderCases();
+      },
+
+      executeCase: function(index) {
+        legra_playSound('tap');
+        const selected = this.currentCases[index];
+
+        this.money += selected.reward;
+        this.followers += selected.followers;
+        this.heat += selected.heat;
+
+        // ランダムな変動要素
+        if (Math.random() < 0.3) {
+          const penalty = Math.floor(Math.random() * 300 + 100);
+          this.followers = Math.max(100, this.followers - penalty);
+          this.heat += 5;
+        }
+
+        // 炎上ゲームオーバー判定
+        if (this.heat >= 100) {
+          this.endGame(true);
+          return;
+        }
+
+        this.day++;
+        if (this.day > this.maxDays) {
+          this.endGame(false);
+        } else {
+          this.updateStatusBar();
+          this.generateDayCases();
+        }
+      },
+
+      endGame: function(isOverBusted) {
+        this.stopTicker();
+        legra_playSound(isOverBusted ? 'danger' : 'success');
+
+        // ストレージ保存処理
+        const prevHighScore = legra_storage.load("high_score", 1000);
+        const prevTotalRev = legra_storage.load("total_revenue", 0);
+        const prevPlayCount = legra_storage.load("play_count", 0);
+
+        const newPlayCount = prevPlayCount + 1;
+        const totalEarnedRev = this.money - 10000; // 差分
+        const newTotalRev = prevTotalRev + Math.max(0, totalEarnedRev);
+        
+        let isNewRecord = false;
+        if (this.followers > prevHighScore && !isOverBusted) {
+          isNewRecord = true;
+          legra_storage.save("high_score", this.followers);
+        }
+        legra_storage.save("total_revenue", newTotalRev);
+        legra_storage.save("play_count", newPlayCount);
+
+        // リザルト画面のDOM構築
+        document.getElementById("legra_statusBar").classList.add("hidden");
+        document.getElementById("legra_tickerArea").classList.add("hidden");
+        document.getElementById("legra_screenGame").classList.add("hidden");
+        document.getElementById("legra_screenResult").classList.remove("hidden");
+
+        document.getElementById("legra_resFollowers").innerText = this.followers.toLocaleString() + "人";
+        document.getElementById("legra_resRevenue",).innerText = Math.max(0, this.money).toLocaleString() + "円";
+
+        const titleElem = document.getElementById("legra_resultTitle");
+        const subtitleElem = document.getElementById("legra_resultSubtitle");
+        const iconElem = document.getElementById("legra_resultIcon");
+        const rankElem = document.getElementById("legra_resRank");
+        const badgeElem = document.getElementById("legra_newRecordBadge");
+
+        if (isOverBusted) {
+          titleElem.innerText = "大炎上により活動停止...";
+          subtitleElem.innerText = "炎上ゲージがMAXに達してしまいました";
+          iconElem.className = "fa-solid fa-triangle-exclamation text-pink-500 text-4xl";
+          rankElem.innerText = "E (炎上BAN)";
+          badgeElem.classList.add("hidden");
+        } else {
+          titleElem.innerText = "配信シーズン完走！";
+          subtitleElem.innerText = "無事にスケジュールを完遂しました";
+          iconElem.className = "fa-solid fa-trophy text-amber-400 text-4xl";
+          
+          let rank = "S";
+          if (this.followers < 3000) rank = "C";
+          else if (this.followers < 6000) rank = "B";
+          else if (this.followers < 10000) rank = "A";
+          rankElem.innerText = rank;
+
+          if (isNewRecord) {
+            badgeElem.classList.remove("hidden");
+          } else {
+            badgeElem.classList.add("hidden");
+          }
+        }
+      }
+    };
+
+    // -------------------------------------------------------------
+    // 5. UIレンダリング＆イベントハンドラ
+    // -------------------------------------------------------------
+    function legra_renderCases() {
+      const container = document.getElementById("legra_casesContainer");
+      container.innerHTML = "";
+
+      legra_state.currentCases.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "bg-slate-800 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-pink-500 transition-all shadow-md";
+        
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-1">
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-100">${item.title}</h3>
+              <span class="bg-pink-500/20 text-pink-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-pink-500/30">案件 #${item.id}</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed mb-2">${item.desc}</p>
+            <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-700/50 text-[11px] text-amber-300 flex items-center space-x-1.5">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span>レギュレーション: ${item.reg}</span>
+            </div>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-700/60">
+            <div class="flex space-x-3 text-xs">
+              <div class="text-amber-400 font-bold"><i class="fa-solid fa-coins mr-1"></i>+${item.reward.toLocaleString()}円</div>
+              <div class="text-pink-400 font-bold"><i class="fa-solid fa-users mr-1"></i>+${item.followers.toLocaleString()}人</div>
+            </div>
+            <button onclick="legra_state.executeCase(${index})" class="px-4 py-2 bg-pink-500 hover:bg-pink-600 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition-all flex items-center space-x-1">
+              <span>受託して実行</span>
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // イベントリスナー設定
+    document.getElementById("legra_btnStartGame").addEventListener("click", () => {
+      legra_playSound('tap');
+      legra_state.init();
+      
+      document.getElementById("legra_screenStart").classList.add("hidden");
+      document.getElementById("legra_statusBar").classList.remove("hidden");
+      document.getElementById("legra_tickerArea").classList.remove("hidden");
+      document.getElementById("legra_screenGame").classList.remove("hidden");
+
+      legra_state.updateStatusBar();
+      legra_state.startTicker();
+      legra_state.generateDayCases();
+    });
+
+    document.getElementById("legra_btnRetry").addEventListener("click", () => {
+      legra_playSound('tap');
+      document.getElementById("legra_screenResult").classList.add("hidden");
+      document.getElementById("legra_screenStart").classList.remove("hidden");
+      legra_state.loadStatsToUI();
+    });
+
+    // 初期化時のスタッツ読み込み
+    window.addEventListener("DOMContentLoaded", () => {
+      legra_state.loadStatsToUI();
+    });
+  </script>
+</body>
+</html>
