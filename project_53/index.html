@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>孤独のタスクバスター ～ひとり作業の誘惑を断ち切れ～</title>
+  <script src="[link removed]"></script>
+  <link rel="stylesheet" href="[link removed]">
+  <link href="[link removed]" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lg_retro_shadow {
+      box-shadow: 6px 6px 0px #0f172a;
+    }
+    .lg_retro_shadow_sm {
+      box-shadow: 3px 3px 0px #0f172a;
+    }
+    .lg_retro_btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+
+  <!-- メインアプリケーションフレーム -->
+  <div id="lg_app_root" class="w-full max-w-xl bg-slate-800 rounded-2xl lg_retro_shadow border-4 border-indigo-600 overflow-hidden flex flex-col relative h-[640px] sm:h-[680px]">
+    
+    <!-- ヘッダーエリア -->
+    <header class="bg-slate-900 px-4 py-3 border-b-4 border-indigo-600 flex items-center justify-between z-10">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white lg_retro_shadow_sm">
+          <i class="fa-solid fa-shield-cat text-sm"></i>
+        </div>
+        <h1 class="font-bold text-base sm:text-lg tracking-wider text-amber-400">孤独のタスクバスター</h1>
+      </div>
+      <div class="flex items-center space-x-3 text-xs sm:text-sm font-bold">
+        <div class="bg-slate-800 px-3 py-1 rounded-lg border-2 border-slate-700 text-slate-300">
+          BEST: <span id="lg_header_highscore" class="text-amber-400">0</span>
+        </div>
+        <button id="lg_header_retry_btn" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg lg_retro_btn transition-all">
+          <i class="fa-solid fa-rotate-right mr-1"></i>リトライ
+        </button>
+      </div>
+    </header>
+
+    <!-- スクリーンコンテナ -->
+    <main class="flex-1 relative overflow-hidden bg-slate-900/50 flex flex-col">
+
+      <!-- 1. スタート画面 -->
+      <div id="lg_start_screen" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-20 bg-slate-900">
+        <div class="w-20 h-20 bg-indigo-600 rounded-3xl lg_retro_shadow flex items-center justify-center text-amber-400 text-4xl mb-6 animate-bounce">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold mb-3 text-white">ひとり作業の誘惑を断ち切れ</h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-md mb-8 leading-relaxed">
+          在宅フリーランスに襲いかかるSNS通知や無限ネットサーフィンなどの「誘惑ノイズ」を、制限時間内にタップ・スワイプして撃退する爽快アクションパズル！
+        </p>
+        <button id="lg_start_btn" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-lg px-8 py-4 rounded-2xl lg_retro_shadow lg_retro_btn transition-all flex items-center space-x-3">
+          <i class="fa-solid fa-play"></i>
+          <span>タスクバスター起動</span>
+        </button>
+      </div>
+
+      <!-- 2. ゲーム画面 -->
+      <div id="lg_game_screen" class="absolute inset-0 flex flex-col hidden z-10">
+        <!-- ステータスバー -->
+        <div class="bg-slate-800/90 px-4 py-2 border-b-2 border-slate-700 flex items-center justify-between text-sm font-bold">
+          <div class="flex items-center space-x-4">
+            <span class="text-amber-400"><i class="fa-solid fa-clock mr-1"></i>残り時間: <span id="lg_timer_display">30</span>秒</span>
+            <span class="text-indigo-400"><i class="fa-solid fa-check-double mr-1"></i>クリア数: <span id="lg_cleared_count_display">0</span></span>
+          </div>
+          <div class="text-emerald-400 text-base">
+            SCORE: <span id="lg_score_display">0</span>
+          </div>
+        </div>
+        <!-- Canvasエリア -->
+        <div class="flex-1 relative cursor-crosshair">
+          <canvas id="lg_game_canvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. リザルト画面 -->
+      <div id="lg_result_screen" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center hidden z-20 bg-slate-900">
+        <div class="w-16 h-16 bg-amber-400 rounded-2xl lg_retro_shadow flex items-center justify-center text-slate-900 text-3xl mb-4">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h3 id="lg_result_title" class="text-xl sm:text-2xl font-bold mb-1 text-white">ミッション完了！</h3>
+        <p id="lg_result_score_text" class="text-amber-400 text-lg font-bold mb-4">獲得スコア: 0pt</p>
+        
+        <div class="bg-slate-800 border-2 border-slate-700 rounded-xl p-4 max-w-md w-full mb-6 lg_retro_shadow_sm">
+          <p class="text-xs text-indigo-300 font-bold mb-1"><i class="fa-solid fa-comment-dots mr-1"></i>タスクバスターからの労いメッセージ</p>
+          <p id="lg_result_message" class="text-xs sm:text-sm text-slate-200 leading-relaxed">お疲れ様でした！</p>
+        </div>
+
+        <div class="flex space-x-4">
+          <button id="lg_retry_btn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-3 rounded-xl lg_retro_shadow lg_retro_btn transition-all flex items-center space-x-2">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>もう一度出撃する</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- フッター情報 -->
+    <footer class="bg-slate-900 px-4 py-2 border-t-2 border-indigo-600/50 text-[10px] sm:text-xs text-slate-400 flex justify-between items-center z-10">
+      <span>総クリアタスク数: <span id="lg_total_tasks_display" class="text-indigo-400 font-bold">0</span></span>
+      <span>LEGRA Tech Studio</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. 実用データセット定義 (敵10件、メッセージ30件)
+    // -------------------------------------------------------------------------
+    const lg_enemy_data = [
+      { id: 1, name: "SNS通知の嵐", icon: "fa-bell", color: "#ec4899", points: 100, speed: 1.2 },
+      { id: 2, name: "無限動画ループ", icon: "fa-video", color: "#ef4444", points: 150, speed: 1.5 },
+      { id: 3, name: "ネットサーフィン", icon: "fa-compass", color: "#3b82f6", points: 120, speed: 1.1 },
+      { id: 4, name: "突然の睡魔", icon: "fa-bed", color: "#8b5cf6", points: 200, speed: 0.9 },
+      { id: 5, name: "模様替え衝動", icon: "fa-couch", color: "#10b981", points: 130, speed: 1.3 },
+      { id: 6, name: "オンライン通販", icon: "fa-shopping-cart", color: "#f59e0b", points: 140, speed: 1.4 },
+      { id: 7, name: "冷蔵庫パトロール", icon: "fa-utensils", color: "#06b6d4", points: 110, speed: 1.0 },
+      { id: 8, name: "謎のゲーム衝動", icon: "fa-gamepad", color: "#6366f1", points: 180, speed: 1.6 },
+      { id: 9, name: "黒歴史回想", icon: "fa-ghost", color: "#64748b", points: 250, speed: 0.8 },
+      { id: 10, name: "過剰な大掃除", icon: "fa-broom", color: "#84cc16", points: 160, speed: 1.2 }
+    ];
+
+    const lg_messages_data = [
+      "集中力の波に乗れましたね！この調子でタスクを粉砕しましょう。",
+      "素晴らしいスピードです！フリーランスの自由と責任を体現していますね。",
+      "小さな誘惑に負けず、よくやり遂げました！自分を褒めましょう。",
+      "画面の向こうの孤独なんて、あなたの指先で吹き飛びましたね！",
+      "お疲れ様です！コーヒーを一口飲んで、次のタスクへ向かいましょう。",
+      "ノイズを完全に駆逐しました！見事な集中力でした。",
+      "作業の合間のリフレッシュ完了！最高のパフォーマンスです。",
+      "途中の誘惑を華麗にかわしましたね。プロの仕事ぶりです！",
+      "マルチタスクの迷宮から見事に生還しました！",
+      "今日のあなたは誰にも止められない無敵のタスクバスターです。",
+      "素晴らしい反射神経と判断力でした！",
+      "孤独をエネルギーに変えて、見事なタスク消化でした。",
+      "一瞬の迷いを断ち切る力、それがプロの証です。",
+      "頭がクリアになりましたね。次の作業もサクサク進みそうです。",
+      "完璧なリズムでのタスク撃退でした！",
+      "日々の積み重ねがこの素早い判断力を生んでいますね。",
+      "お見事！誘惑のノイズも、あなたの前では形無しです。",
+      "素晴らしい集中セッションでした。少し休憩を挟みましょう。",
+      "自分のペースを守りながら、しっかりと成果を出せましたね。",
+      "サイバー空間の迷い人から、真のタスクマスターへ進化しました！",
+      "絶妙なタイミングでのタップでした。リズム感抜群ですね。",
+      "孤独を恐れず、自分のタスクと向き合う姿は最高にクールです。",
+      "次々と現れる敵をなぎ倒す姿は、まさに現代の戦士です。",
+      "お疲れ様でした！最高の達成感を味わえましたね。",
+      "思考のノイズがすっきりとクリアになりました。",
+      "この調子で、今日のスケジュールを完全に支配しましょう！",
+      "素晴らしい集中力です。脳内がすっきり整いましたね。",
+      "小さな成功体験の積み重ねが、大きな成果を作ります。",
+      "お疲れ様です！自分にご褒美のスイーツでもいかがですか？",
+      "タスクバスターとしての誇りを胸に、次のステージへ進みましょう！"
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. localStorage 管理モジュール
+    // -------------------------------------------------------------------------
+    const lg_storageManager = {
+      lg_prefix: "legra_task_buster_",
+      lg_get: function(key, defaultValue) {
+        try {
+          const item = localStorage.getItem(this.lg_prefix + key);
+          return item !== null ? JSON.parse(item) : defaultValue;
+        } catch (e) {
+          return defaultValue;
+        }
+      },
+      lg_set: function(key, value) {
+        try {
+          localStorage.setItem(this.lg_prefix + key, JSON.stringify(value));
+        } catch (e) {}
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. Web Audio API サウンド合成モジュール
+    // -------------------------------------------------------------------------
+    let lg_audioCtx = null;
+    function lg_playSound(frequency, type, duration) {
+      try {
+        if (!lg_audioCtx) {
+          lg_audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (lg_audioCtx.state === 'suspended') {
+          lg_audioCtx.resume();
+        }
+        const osc = lg_audioCtx.createOscillator();
+        const gain = lg_audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, lg_audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.2, lg_audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, lg_audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(lg_audioCtx.destination);
+        osc.start();
+        osc.stop(lg_audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. ゲームエンジン・コアロジック
+    // -------------------------------------------------------------------------
+    const lg_canvas = document.getElementById("lg_game_canvas");
+    const lg_ctx = lg_canvas.getContext("2d");
+
+    let lg_gameState = "start"; // start, playing, result
+    let lg_score = 0;
+    let lg_clearedCount = 0;
+    let lg_timeLeft = 30;
+    let lg_timerInterval = null;
+    let lg_animationFrameId = null;
+    let lg_enemies = [];
+    let lg_particles = [];
+
+    class LgEnemy {
+      constructor(canvasWidth, canvasHeight) {
+        const template = lg_enemy_data[Math.floor(Math.random() * lg_enemy_data.length)];
+        this.id = template.id;
+        this.name = template.name;
+        this.icon = template.icon;
+        this.color = template.color;
+        this.points = template.points;
+        
+        this.radius = 32;
+        this.x = Math.random() * (canvasWidth - this.radius * 2) + this.radius;
+        this.y = Math.random() * (canvasHeight - this.radius * 2) + this.radius;
+        
+        const angle = Math.random() * Math.PI * 2;
+        const speed = template.speed * (0.8 + Math.random() * 0.6);
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.canvasWidth = canvasWidth;
+        this.canvasHeight = canvasHeight;
+        this.scale = 0;
+        this.spawnTimer = 15;
+      }
+
+      lg_update() {
+        if (this.spawnTimer > 0) {
+          this.spawnTimer--;
+          this.scale = Math.min(1, this.scale + 0.1);
+        }
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x - this.radius < 0 || this.x + this.radius > this.canvasWidth) {
+          this.vx *= -1;
+          this.x = Math.max(this.radius, Math.min(this.canvasWidth - this.radius, this.x));
+        }
+        if (this.y - this.radius < 0 || this.y + this.radius > this.canvasHeight) {
+          this.vy *= -1;
+          this.y = Math.max(this.radius, Math.min(this.canvasHeight - this.radius, this.y));
+        }
+      }
+
+      lg_draw(context) {
+        context.save();
+        context.translate(this.x, this.y);
+        context.scale(this.scale, this.scale);
+
+        // 円形背景
+        context.beginPath();
+        context.arc(0, 0, this.radius, 0, Math.PI * 2);
+        context.fillStyle = this.color;
+        context.fill();
+        context.lineWidth = 3;
+        context.strokeStyle = "#ffffff";
+        context.stroke();
+
+        // アイコン文字描画の代わりに簡易絵文字やシャドウ
+        context.fillStyle = "#ffffff";
+        context.font = "bold 22px 'Font Awesome 6 Free'";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        
+        // FontAwesomeアイコンマッピングの簡略表示 (アイコン名に応じた文字描画)
+        let iconChar = "\uf0f3"; // bell
+        if (this.id === 2) iconChar = "\uf03d"; // video
+        else if (this.id === 3) iconChar = "\uf14e"; // compass
+        else if (this.id === 4) iconChar = "\uf236"; // bed
+        else if (this.id === 5) iconChar = "\uf4d3"; // couch
+        else if (this.id === 6) iconChar = "\uf07a"; // cart
+        else if (this.id === 7) iconChar = "\uf2e7"; // utensils
+        else if (this.id === 8) iconChar = "\uf11b"; // gamepad
+        else if (this.id === 9) iconChar = "\uf5e4"; // ghost
+        else if (this.id === 10) iconChar = "\uf51a"; // broom
+
+        context.fillText(iconChar, 0, 0);
+        context.restore();
+      }
+
+      lg_isClicked(mx, my) {
+        const dist = Math.hypot(this.x - mx, this.y - my);
+        return dist <= this.radius;
+      }
+    }
+
+    class LgParticle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 5 + 2;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.alpha = 1;
+        this.decay = Math.random() * 0.03 + 0.02;
+      }
+
+      lg_update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+      }
+
+      lg_draw(context) {
+        context.save();
+        context.globalAlpha = Math.max(0, this.alpha);
+        context.beginPath();
+        context.arc(this.x, this.y, 4, 0, Math.PI * 2);
+        context.fillStyle = this.color;
+        context.fill();
+        context.restore();
+      }
+    }
+
+    function lg_resizeCanvas() {
+      const parent = lg_canvas.parentElement;
+      lg_canvas.width = parent.clientWidth;
+      lg_canvas.height = parent.clientHeight;
+    }
+
+    function lg_initGame() {
+      lg_resizeCanvas();
+      lg_score = 0;
+      lg_clearedCount = 0;
+      lg_timeLeft = 30;
+      lg_enemies = [];
+      lg_particles = [];
+
+      document.getElementById("lg_score_display").textContent = lg_score;
+      document.getElementById("lg_cleared_count_display").textContent = lg_clearedCount;
+      document.getElementById("lg_timer_display").textContent = lg_timeLeft;
+
+      // 初期敵の生成 (4体)
+      for (let i = 0; i < 4; i++) {
+        lg_enemies.push(new LgEnemy(lg_canvas.width, lg_canvas.height));
+      }
+
+      // タイマー開始
+      if (lg_timerInterval) clearInterval(lg_timerInterval);
+      lg_timerInterval = setInterval(() => {
+        lg_timeLeft--;
+        document.getElementById("lg_timer_display").textContent = lg_timeLeft;
+        if (lg_timeLeft <= 0) {
+          lg_endGame();
+        }
+      }, 1000);
+
+      // 定期的に敵を追加
+      const enemySpawner = setInterval(() => {
+        if (lg_gameState !== "playing") {
+          clearInterval(enemySpawner);
+          return;
+        }
+        if (lg_enemies.length < 8) {
+          lg_enemies.push(new LgEnemy(lg_canvas.width, lg_canvas.height));
+        }
+      }, 2000);
+
+      lg_gameLoop();
+    }
+
+    function lg_gameLoop() {
+      if (lg_gameState !== "playing") return;
+
+      lg_ctx.clearRect(0, 0, lg_canvas.width, lg_canvas.height);
+
+      // パーティクル更新・描画
+      for (let i = lg_particles.length - 1; i >= 0; i--) {
+        lg_particles[i].lg_update();
+        lg_particles[i].lg_draw(lg_ctx);
+        if (lg_particles[i].alpha <= 0) {
+          lg_particles.splice(i, 1);
+        }
+      }
+
+      // 敵更新・描画
+      for (let i = 0; i < lg_enemies.length; i++) {
+        lg_enemies[i].lg_update();
+        lg_enemies[i].lg_draw(lg_ctx);
+      }
+
+      lg_animationFrameId = requestAnimationFrame(lg_gameLoop);
+    }
+
+    function lg_handlePointerDown(e) {
+      if (lg_gameState !== "playing") return;
+
+      const rect = lg_canvas.getBoundingClientRect();
+      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      if (clientX === undefined || clientY === undefined) return;
+
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+
+      for (let i = lg_enemies.length - 1; i >= 0; i--) {
+        if (lg_enemies[i].lg_isClicked(mx, my)) {
+          // 敵を撃退
+          lg_score += lg_enemies[i].points;
+          lg_clearedCount++;
+          
+          // 爆発エフェクト生成
+          for (let p = 0; p < 12; p++) {
+            lg_particles.push(new LgParticle(lg_enemies[i].x, lg_enemies[i].y, lg_enemies[i].color));
+          }
+
+          lg_playSound(587.33, 'triangle', 0.15); // ポップ音
+
+          // 敵削除＆新補充
+          lg_enemies.splice(i, 1);
+          lg_enemies.push(new LgEnemy(lg_canvas.width, lg_canvas.height));
+
+          // UI更新
+          document.getElementById("lg_score_display").textContent = lg_score;
+          document.getElementById("lg_cleared_count_display").textContent = lg_clearedCount;
+          break;
+        }
+      }
+    }
+
+    function lg_endGame() {
+      lg_gameState = "result";
+      clearInterval(lg_timerInterval);
+      cancelAnimationFrame(lg_animationFrameId);
+
+      lg_playSound(330, 'sawtooth', 0.4);
+
+      // ハイスコア・総クリアタスク数の保存
+      const currentHighScore = lg_storageManager.lg_get("highest_score", 0);
+      const currentTotalTasks = lg_storageManager.lg_get("total_cleared_tasks", 0);
+
+      const newHighScore = Math.max(currentHighScore, lg_score);
+      const newTotalTasks = currentTotalTasks + lg_clearedCount;
+
+      lg_storageManager.lg_set("highest_score", newHighScore);
+      lg_storageManager.lg_set("total_cleared_tasks", newTotalTasks);
+      lg_storageManager.lg_set("last_play_date", new Date().toISOString());
+
+      // リザルト画面描画
+      document.getElementById("lg_result_score_text").textContent = `獲得スコア: ${lg_score}pt`;
+      document.getElementById("lg_header_highscore").textContent = newHighScore;
+      document.getElementById("lg_total_tasks_display").textContent = newTotalTasks;
+
+      // ランダムメッセージ選出
+      const randomMsg = lg_messages_data[Math.floor(Math.random() * lg_messages_data.length)];
+      document.getElementById("lg_result_message").textContent = randomMsg;
+
+      // 画面切り替え
+      document.getElementById("lg_game_screen").classList.add("hidden");
+      document.getElementById("lg_result_screen").classList.remove("hidden");
+      document.getElementById("lg_header_retry_btn").classList.remove("hidden");
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. UIイベントハンドラ＆初期化
+    // -------------------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", () => {
+      // 初期ストレージ読み込み反映
+      const savedHighScore = lg_storageManager.lg_get("highest_score", 0);
+      const savedTotalTasks = lg_storageManager.lg_get("total_cleared_tasks", 0);
+      document.getElementById("lg_header_highscore").textContent = savedHighScore;
+      document.getElementById("lg_total_tasks_display").textContent = savedTotalTasks;
+
+      // スタートボタン
+      document.getElementById("lg_start_btn").addEventListener("click", () => {
+        lg_playSound(440, 'sine', 0.1);
+        document.getElementById("lg_start_screen").classList.add("hidden");
+        document.getElementById("lg_game_screen").classList.remove("hidden");
+        document.getElementById("lg_header_retry_btn").classList.remove("hidden");
+        lg_gameState = "playing";
+        lg_initGame();
+      });
+
+      // リトライボタン (ヘッダー＆リザルト共通)
+      const triggerRetry = () => {
+        lg_playSound(440, 'sine', 0.1);
+        document.getElementById("lg_start_screen").classList.add("hidden");
+        document.getElementById("lg_result_screen").classList.add("hidden");
+        document.getElementById("lg_game_screen").classList.remove("hidden");
+        document.getElementById("lg_header_retry_btn").classList.remove("hidden");
+        lg_gameState = "playing";
+        lg_initGame();
+      };
+
+      document.getElementById("lg_retry_btn").addEventListener("click", triggerRetry);
+      document.getElementById("lg_header_retry_btn").addEventListener("click", triggerRetry);
+
+      // Canvasイベントリスナー
+      lg_canvas.addEventListener("pointerdown", lg_handlePointerDown);
+
+      window.addEventListener("resize", () => {
+        if (lg_gameState === "playing") {
+          lg_resizeCanvas();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
