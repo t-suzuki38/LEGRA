@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>納期ラッシュと深夜のコーヒー：フリーランス防衛サバイバル</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="[link removed]"></script>
+  <!-- FontAwesome 6系 CDN -->
+  <link rel="stylesheet" href="[link removed]">
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link href="[link removed]" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            legra_bg: '#0f172a',
+            legra_card: 'rgba(30, 41, 59, 0.9)',
+            legra_primary: '#f59e0b',
+            legra_secondary: '#f43f5e',
+            legra_text: '#f1f5f9'
+          },
+          fontFamily: {
+            maru: ['"Zen Maru Gothic"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .legra_canvas_container {
+      touch-action: none;
+    }
+    @keyframes legra_pulse_red {
+      0%, 100% { background-color: rgba(244, 63, 94, 0); }
+      50% { background-color: rgba(244, 63, 94, 0.3); }
+    }
+    .legra_damage_flash {
+      animation: legra_pulse_red 0.2s ease-in-out 2;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center overflow-hidden font-maru">
+
+  <!-- メインアプリケーションコンテナ -->
+  <div id="legra_app" class="relative w-full max-w-md h-[100dvh] md:h-[800px] md:max-h-[90vh] bg-slate-900 md:rounded-2xl md:border-4 md:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+    
+    <!-- ヘッダーエリア -->
+    <header class="bg-slate-800/90 px-4 py-3 border-b border-slate-700 flex items-center justify-between z-10 shrink-0">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500">
+          <i class="fa-solid fa-mug-hot"></i>
+        </div>
+        <div>
+          <h1 class="text-xs font-bold leading-tight line-clamp-1">納期ラッシュと深夜のコーヒー</h1>
+          <p class="text-[10px] text-slate-400">フリーランス防衛サバイバル</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider">ハイスコア</div>
+        <div id="legra_header_highscore" class="text-sm font-black text-amber-500">0日</div>
+      </div>
+    </header>
+
+    <!-- スクリーンコンテナ -->
+    <main class="relative flex-1 flex flex-col overflow-hidden">
+
+      <!-- 1. スタート画面 -->
+      <div id="legra_start_screen" class="absolute inset-0 bg-slate-900/95 z-20 flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-20 h-20 bg-amber-500/20 rounded-3xl border-2 border-amber-500 flex items-center justify-center text-amber-500 text-4xl mb-6 shadow-lg shadow-amber-500/20 animate-bounce">
+          <i class="fa-solid fa-laptop-code"></i>
+        </div>
+        <h2 class="text-xl font-black mb-3 text-amber-400">深夜のデスマーチから生還せよ</h2>
+        <p class="text-xs text-slate-300 leading-relaxed mb-8 max-w-xs">
+          突然の仕様変更や無理な納期メールを華麗に避けながら、メンタルとコーヒーを維持して週末の休日を目指すアクションサバイバルゲーム！
+        </p>
+        <button id="legra_start_btn" class="w-full max-w-xs py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl shadow-lg transition transform active:scale-95 text-base flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-play"></i>
+          <span>業務開始（スタート）</span>
+        </button>
+        <div class="mt-6 text-[11px] text-slate-400">
+          <p><i class="fa-solid fa-circle-info mr-1"></i>PC: 矢印キー or A/Dキーで移動</p>
+          <p class="mt-1"><i class="fa-solid fa-mobile-screen mr-1"></i>スマホ: 画面下部の左右ボタンで操作</p>
+        </div>
+      </div>
+
+      <!-- 2. ゲームプレイ画面 -->
+      <div id="legra_gameplay_screen" class="absolute inset-0 flex flex-col hidden">
+        
+        <!-- リアルタイムステータスバー -->
+        <div class="bg-slate-800/80 px-4 py-2 border-b border-slate-700 flex items-center justify-between z-10 text-xs shrink-0">
+          <div class="flex items-center space-x-3">
+            <div>
+              <span class="text-slate-400 text-[10px] block">経過日数</span>
+              <span id="legra_stat_days" class="font-bold text-amber-400 text-sm">0日目</span>
+            </div>
+          </div>
+          <div class="flex-1 max-w-[120px] mx-4">
+            <div class="flex justify-between text-[10px] mb-0.5">
+              <span class="text-slate-400">メンタル</span>
+              <span id="legra_stat_mental_val" class="font-bold text-rose-400">100%</span>
+            </div>
+            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+              <div id="legra_stat_mental_bar" class="bg-rose-500 h-full w-full transition-all duration-200"></div>
+            </div>
+          </div>
+          <div>
+            <span class="text-slate-400 text-[10px] block">コーヒー残量</span>
+            <span id="legra_stat_coffee" class="font-bold text-amber-500 text-sm">☕ 3杯</span>
+          </div>
+        </div>
+
+        <!-- あるあるイベントテキスト通知領域 -->
+        <div id="legra_event_ticker" class="bg-slate-900/90 px-3 py-1.5 border-b border-slate-800 text-[11px] text-slate-300 truncate text-center z-10 shrink-0 h-7 flex items-center justify-center">
+          案件ガチャ待機中...
+        </div>
+
+        <!-- Canvasゲーム描画領域 -->
+        <div id="legra_canvas_wrapper" class="relative flex-1 bg-slate-950 legra_canvas_container overflow-hidden">
+          <canvas id="legra_game_canvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <!-- スマホ操作用仮想コントロール -->
+        <div class="bg-slate-900/95 p-3 border-t border-slate-800 flex justify-between items-center z-10 shrink-0">
+          <button id="legra_ctrl_left" class="flex-1 mr-2 py-4 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 rounded-xl font-black text-lg flex items-center justify-center shadow">
+            <i class="fa-solid fa-chevron-left mr-1"></i> 左移動
+          </button>
+          <button id="legra_ctrl_right" class="flex-1 ml-2 py-4 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 rounded-xl font-black text-lg flex items-center justify-center shadow">
+            右移動 <i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. ゲームオーバー画面 -->
+      <div id="legra_gameover_screen" class="absolute inset-0 bg-slate-900/95 z-20 flex flex-col items-center justify-center p-6 text-center hidden">
+        <div class="w-20 h-20 bg-rose-500/20 rounded-3xl border-2 border-rose-500 flex items-center justify-center text-rose-500 text-4xl mb-4 shadow-lg shadow-rose-500/20 animate-pulse">
+          <i class="fa-solid fa-skull-crossbones"></i>
+        </div>
+        <h2 class="text-xl font-black mb-1 text-rose-400">労働限界・燃え尽き発生</h2>
+        <p id="legra_gameover_flavor" class="text-xs text-slate-300 italic mb-6 max-w-xs">
+          徹夜の連チャンで意識がホワイトアウトしました...
+        </p>
+
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 w-full max-w-xs mb-6 shadow-inner space-y-3">
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-slate-400">今回の労働日数</span>
+            <span id="legra_result_days" class="font-black text-slate-100 text-base">0日</span>
+          </div>
+          <div class="border-t border-slate-700/60 pt-2 flex justify-between items-center text-sm">
+            <span class="text-slate-400">ハイスコア記録</span>
+            <span id="legra_result_highscore" class="font-black text-amber-500 text-base">0日</span>
+          </div>
+        </div>
+
+        <div class="w-full max-w-xs space-y-3">
+          <button id="legra_retry_btn" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl shadow-lg transition transform active:scale-95 text-sm flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>もう一度働く（リトライ）</span>
+          </button>
+          <button id="legra_share_btn" class="w-full py-3.5 bg-sky-600 hover:bg-sky-500 text-slate-100 font-bold rounded-xl shadow-lg transition transform active:scale-95 text-sm flex items-center justify-center space-x-2">
+            <i class="fa-brands fa-twitter"></i>
+            <span>Twitter/Xで労働成果をシェア</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 実用データセット定義（落下物15種、あるあるイベント50件）
+    // ==========================================
+    const lg_obstacle_types = [
+      { id: 1, name: "急な仕様変更メール", type: "hazard", damage: 25, icon: "fa-envelope-open-text", color: "#f43f5e", score: 10 },
+      { id: 2, name: "深夜のバグ報告書", type: "hazard", damage: 30, icon: "fa-bug", color: "#e11d48", score: 15 },
+      { id: 3, name: "無理な納期前倒し", type: "hazard", damage: 35, icon: "fa-clock", color: "#f43f5e", score: 20 },
+      { id: 4, name: "終わらない追加要件", type: "hazard", damage: 20, icon: "fa-file-circle-plus", color: "#fb7185", score: 10 },
+      { id: 5, name: "詳細不明の仕様書", type: "hazard", damage: 15, icon: "fa-file-lines", color: "#fb7185", score: 5 },
+      { id: 6, name: "サーバー緊急ダウン", type: "hazard", damage: 40, icon: "fa-server", color: "#9f1239", score: 25 },
+      { id: 7, name: "クライアントの無茶振り", type: "hazard", damage: 25, icon: "fa-comment-dots", color: "#f43f5e", score: 15 },
+      { id: 8, name: "フィードバック遅延", type: "hazard", damage: 15, icon: "fa-hourglass-half", color: "#fb7185", score: 5 },
+      { id: 9, name: "要件定義の抜け穴", type: "hazard", damage: 20, icon: "fa-triangle-exclamation", color: "#f43f5e", score: 10 },
+      { id: 10, name: "突貫デザイン変更", type: "hazard", damage: 20, icon: "fa-palette", color: "#fb7185", score: 10 },
+      { id: 11, name: "スコープクリープ", type: "hazard", damage: 30, icon: "fa-arrows-split-up-and-left", color: "#e11d48", score: 20 },
+      { id: 12, name: "仕様の致命的矛盾", type: "hazard", damage: 35, icon: "fa-code-merge", color: "#e11d48", score: 25 },
+      { id: 13, name: "緊急オンライン会議", type: "hazard", damage: 25, icon: "fa-video", color: "#f43f5e", score: 15 },
+      { id: 14, name: "丸投げ丸秘タスク", type: "hazard", damage: 30, icon: "fa-box-archive", color: "#e11d48", score: 20 },
+      { id: 15, name: "温かい特製コーヒー", type: "coffee", heal: 35, icon: "fa-mug-hot", color: "#f59e0b", score: 50 }
+    ];
+
+    const lg_freelance_events = [
+      "「取り急ぎ、フォントの色だけ全画面で調整できますか？」",
+      "「これまでの全仕様を白紙に戻して、モダンな感じにしましょう！」",
+      "「予算はそのままですが、機能だけ3倍に増えることって可能ですか？」",
+      "「本番環境で盛大にエラーが出ていますが、原因そちらで調査を...」",
+      "「週末のリリース予定ですが、仕様書の送付は日曜の深夜になります」",
+      "「クライアントから『なんか違う』というお言葉を頂いております」",
+      "「チャットの返信が丸一日途絶えたと思ったら、長文の仕様変更が飛んできた」",
+      "「見積もりの段階と実際の工数が、見事に3倍に膨れ上がりました」",
+      "「深夜3時に『おはようございます！起きてますか？』とチャットが鳴る」",
+      "「納品直前に『やっぱりこの部分は以前の仕様に戻します』と言われた」",
+      "「デザイナーとプログラマーの間で要件が完全に食い違っている」",
+      "「テスト環境で動いていたコードが本番環境で華麗にクラッシュする」",
+      "「クライアントの言う『簡単な修正』が、全モジュールのリライトだった」",
+      "「コーヒーメーカーの豆が切れた。まさに絶望のカウントダウン」",
+      "「フリーランス防衛サバイバル：今日も元気にデスマーチ進行中」",
+      "「『急ぎ案件です』という連絡ほど、納期が昨日だったりする」",
+      "「画面の向こうでクライアントが腕組みしている姿が目に浮かぶ」",
+      "「プルリクエストのレビューで、全行に赤入れ修正が飛んできた」",
+      "「深夜のオフィス、一人でコーヒーをすする音だけが響く」",
+      "「仕様書という名のポエムを解読するハッカソンが始まった」",
+      "「『すいません、これって今週中いけます？』の破壊力がすごい」",
+      "「バックアップを取る直前に、データベースが飛ぶ奇跡の瞬間」",
+      "「深夜テンションで書いたコードが、翌朝に見ると完全に謎の呪文」",
+      "「『直感的に使えるUI』という名の、要件定義がゼロの画面」",
+      "「納品完了メールを送った瞬間に、次の新規案件の相談が届く」",
+      "「コーヒーのカフェインが効きすぎて、心拍数がバグってきた」",
+      "「『ちょっと相談なんですが...』の枕詞から始まる恐怖の1時間」",
+      "「テストケースが100件追加されました。担当はあなた一人です」",
+      "「モバイル対応が急遽必須になり、CSSの海に溺れかけるフリーランス」",
+      "「『以前伝えたはずですが』と言われるが、完全なる初耳案件」",
+      "「納期直前の仕様変更メールを既読スルーしたい衝動に駆られる」",
+      "「Gitのコンフリクトを解消しているうちに、夜が明けて鳥が鳴く」",
+      "「クライアントの担当者が急に変わり、すべての折衝が振り出しに戻る」",
+      "「コーヒーブレイクのつもりが、そのまま2時間の深夜作業に突入」",
+      "「『お世話になっております、追加の修正依頼です』のコンボ攻撃」",
+      "「エラーログの海を泳ぎながら、バグの根源を探す孤独な夜」",
+      "「フリーランスの特権は自由な時間のはずが、気づけば24時間労働」",
+      "「『AIに聞けば一発ですよ』という無責任な助言が心に刺さる」",
+      "「リファクタリングする暇もなく、スパゲッティコードが育っていく」",
+      "「クライアントからの『お疲れ様です！』のトーンがやたら冷徹」",
+      "「睡眠時間を削って作った機能が、一瞬でボツになった夜」",
+      "「コーヒーの香りだけで生き延びているプログラマーの末路」",
+      "「『ここだけの話なんですが...』から始まる大いなるトラブル」",
+      "「納期に間に合わせるため、自分の限界値を超えた神コーディング発動」",
+      "「チャットの未読バッジが99+を突破し、現実逃避したくなる」",
+      "「『このボタン、押せなくしておいてください』の実装依頼が来る」",
+      "「深夜の静けさの中で、キーボードを叩く音だけが世界を救う」",
+      "「フリーランス防衛戦、コーヒー補給が勝敗を分ける鍵となる」",
+      "「ついに週末の休日が近づいてきた！あと少しで逃げ切れる...！」",
+      "「今日も明日も、フリーランスの孤独なデスマーチは続いていく」"
+    ];
+
+    // ==========================================
+    // 2. localStorage 管理モジュール
+    // ==========================================
+    const legra_storageKeyPrefix = "legra_freelance_survival_";
+    
+    function legra_loadStorage(legra_key, legra_defaultVal) {
+      try {
+        const legra_val = localStorage.getItem(legra_storageKeyPrefix + legra_key);
+        return legra_val !== null ? JSON.parse(legra_val) : legra_defaultVal;
+      } catch (legra_e) {
+        console.warn("Storage read error:", legra_e);
+        return legra_defaultVal;
+      }
+    }
+
+    function legra_saveStorage(legra_key, legra_val) {
+      try {
+        localStorage.setItem(legra_storageKeyPrefix + legra_key, JSON.stringify(legra_val));
+      } catch (legra_e) {
+        console.warn("Storage write error:", legra_e);
+      }
+    }
+
+    // ==========================================
+    // 3. Web Audio API 合成効果音モジュール
+    // ==========================================
+    let legra_audioCtx = null;
+
+    function legra_initAudio() {
+      if (!legra_audioCtx) {
+        const legra_AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (legra_AudioContext) {
+          legra_audioCtx = new legra_AudioContext();
+        }
+      }
+    }
+
+    function legra_playSound(legra_type) {
+      try {
+        legra_initAudio();
+        if (!legra_audioCtx) return;
+        if (legra_audioCtx.state === 'suspended') {
+          legra_audioCtx.resume();
+        }
+
+        const legra_osc = legra_audioCtx.createOscillator();
+        const legra_gain = legra_audioCtx.createGain();
+        legra_osc.connect(legra_gain);
+        legra_gain.connect(legra_audioCtx.destination);
+
+        const legra_now = legra_audioCtx.currentTime;
+
+        if (legra_type === 'damage') {
+          legra_osc.type = 'sawtooth';
+          legra_osc.frequency.setValueAtTime(150, legra_now);
+          legra_osc.frequency.exponentialRampToValueAtTime(40, legra_now + 0.2);
+          legra_gain.gain.setValueAtTime(0.3, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0.01, legra_now + 0.2);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.2);
+        } else if (legra_type === 'coffee') {
+          legra_osc.type = 'sine';
+          legra_osc.frequency.setValueAtTime(300, legra_now);
+          legra_osc.frequency.exponentialRampToValueAtTime(800, legra_now + 0.25);
+          legra_gain.gain.setValueAtTime(0.2, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0.01, legra_now + 0.25);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.25);
+        } else if (legra_type === 'start') {
+          legra_osc.type = 'triangle';
+          legra_osc.frequency.setValueAtTime(220, legra_now);
+          legra_osc.frequency.setValueAtTime(440, legra_now + 0.1);
+          legra_gain.gain.setValueAtTime(0.2, legra_now);
+          legra_gain.gain.linearRampToValueAtTime(0.01, legra_now + 0.3);
+          legra_osc.start(legra_now);
+          legra_osc.stop(legra_now + 0.3);
+        }
+      } catch (legra_e) {
+        // Audio policy ignore
+      }
+    }
+
+    // ==========================================
+    // 4. ゲームエンジン・コアロジック
+    // ==========================================
+    const legra_state = {
+      isStarted: false,
+      isGameOver: false,
+      scoreDays: 0,
+      mental: 100,
+      coffeeCount: 3,
+      player: { x: 0, y: 0, width: 50, height: 50, speed: 8, targetX: 0 },
+      obstacles: [],
+      spawnTimer: 0,
+      spawnInterval: 60,
+      gameFrame: 0,
+      highScore: legra_loadStorage("highscore", 0),
+      keys: { left: false, right: false },
+      touchLeft: false,
+      touchRight: false,
+      tickerTimer: 0,
+      currentTickerText: "深夜のデスマーチが始まろうとしている..."
+    };
+
+    const legra_canvas = document.getElementById("legra_game_canvas");
+    const legra_ctx = legra_canvas.getContext("2d");
+
+    function legra_resizeCanvas() {
+      const legra_wrapper = document.getElementById("legra_canvas_wrapper");
+      legra_canvas.width = legra_wrapper.clientWidth;
+      legra_canvas.height = legra_wrapper.clientHeight;
+      if (!legra_state.isStarted) {
+        legra_state.player.x = legra_canvas.width / 2 - legra_state.player.width / 2;
+        legra_state.player.targetX = legra_state.player.x;
+      }
+      legra_state.player.y = legra_canvas.height - 80;
+    }
+
+    window.addEventListener("resize", legra_resizeCanvas);
+
+    // ハイスコア初期表示更新
+    document.getElementById("legra_header_highscore").textContent = legra_state.highScore + "日";
+
+    // イベントリスナー設定
+    window.addEventListener("keydown", (legra_e) => {
+      if (legra_e.key === "ArrowLeft" || legra_e.key === "a" || legra_e.key === "A") {
+        legra_state.keys.left = true;
+      }
+      if (legra_e.key === "ArrowRight" || legra_e.key === "d" || legra_e.key === "D") {
+        legra_state.keys.right = true;
+      }
+    });
+
+    window.addEventListener("keyup", (legra_e) => {
+      if (legra_e.key === "ArrowLeft" || legra_e.key === "a" || legra_e.key === "A") {
+        legra_state.keys.left = false;
+      }
+      if (legra_e.key === "ArrowRight" || legra_e.key === "d" || legra_e.key === "D") {
+        legra_state.keys.right = false;
+      }
+    });
+
+    // タッチおよびマウス移動用仮想ボタン
+    const legra_btnLeft = document.getElementById("legra_ctrl_left");
+    const legra_btnRight = document.getElementById("legra_ctrl_right");
+
+    legra_btnLeft.addEventListener("touchstart", (e) => { e.preventDefault(); legra_state.touchLeft = true; });
+    legra_btnLeft.addEventListener("touchend", (e) => { e.preventDefault(); legra_state.touchLeft = false; });
+    legra_btnLeft.addEventListener("mousedown", () => { legra_state.touchLeft = true; });
+    legra_btnLeft.addEventListener("mouseup", () => { legra_state.touchLeft = false; });
+    legra_btnLeft.addEventListener("mouseleave", () => { legra_state.touchLeft = false; });
+
+    legra_btnRight.addEventListener("touchstart", (e) => { e.preventDefault(); legra_state.touchRight = true; });
+    legra_btnRight.addEventListener("touchend", (e) => { e.preventDefault(); legra_state.touchRight = false; });
+    legra_btnRight.addEventListener("mousedown", () => { legra_state.touchRight = true; });
+    legra_btnRight.addEventListener("mouseup", () => { legra_state.touchRight = false; });
+    legra_btnRight.addEventListener("mouseleave", () => { legra_state.touchRight = false; });
+
+    // マウス/タッチによる直接ドラッグ移動
+    legra_canvas.addEventListener("mousemove", (legra_e) => {
+      if (!legra_state.isStarted || legra_state.isGameOver) return;
+      const legra_rect = legra_canvas.getBoundingClientRect();
+      const legra_mouseX = legra_e.clientX - legra_rect.left;
+      legra_state.player.targetX = legra_mouseX - legra_state.player.width / 2;
+    });
+
+    legra_canvas.addEventListener("touchmove", (legra_e) => {
+      if (!legra_state.isStarted || legra_state.isGameOver) return;
+      const legra_rect = legra_canvas.getBoundingClientRect();
+      const legra_touchX = legra_e.touches[0].clientX - legra_rect.left;
+      legra_state.player.targetX = legra_touchX - legra_state.player.width / 2;
+      legra_e.preventDefault();
+    }, { passive: false });
+
+    // ゲーム開始ボタン
+    document.getElementById("legra_start_btn").addEventListener("click", () => {
+      legra_playSound('start');
+      document.getElementById("legra_start_screen").classList.add("hidden");
+      document.getElementById("legra_gameplay_screen").classList.remove("hidden");
+      legra_resizeCanvas();
+      legra_resetGame();
+      legra_state.isStarted = true;
+      requestAnimationFrame(legra_gameLoop);
+    });
+
+    // リトライボタン
+    document.getElementById("legra_retry_btn").addEventListener("click", () => {
+      legra_playSound('start');
+      document.getElementById("legra_gameover_screen").classList.add("hidden");
+      legra_resetGame();
+      legra_state.isStarted = true;
+      requestAnimationFrame(legra_gameLoop);
+    });
+
+    // シェアボタン
+    document.getElementById("legra_share_btn").addEventListener("click", () => {
+      const legra_shareText = encodeURIComponent(`フリーランス防衛サバイバルで ${legra_state.scoreDays}日 間生き延びました！ #納期ラッシュと深夜のコーヒー #LEGRA`);
+      window.open(`[link removed]{legra_shareText}`, '_blank');
+    });
+
+    function legra_resetGame() {
+      legra_state.isGameOver = false;
+      legra_state.scoreDays = 0;
+      legra_state.mental = 100;
+      legra_state.coffeeCount = 3;
+      legra_state.obstacles = [];
+      legra_state.spawnTimer = 0;
+      legra_state.spawnInterval = 50;
+      legra_state.gameFrame = 0;
+      legra_state.tickerTimer = 0;
+      legra_state.player.x = legra_canvas.width / 2 - legra_state.player.width / 2;
+      legra_state.player.targetX = legra_state.player.x;
+      document.getElementById("legra_stat_days").textContent = "0日目";
+      document.getElementById("legra_stat_mental_val").textContent = "100%";
+      document.getElementById("legra_stat_mental_bar").style.width = "100%";
+      document.getElementById("legra_stat_coffee").textContent = "☕ " + legra_state.coffeeCount + "杯";
+    }
+
+    function legra_triggerGameOver() {
+      legra_state.isGameOver = true;
+      legra_playSound('damage');
+      
+      // ハイスコア更新判定
+      if (legra_state.scoreDays > legra_state.highScore) {
+        legra_state.highScore = legra_state.scoreDays;
+        legra_saveStorage("highscore", legra_state.highScore);
+        document.getElementById("legra_header_highscore").textContent = legra_state.highScore + "日";
+      }
+
+      document.getElementById("legra_result_days").textContent = legra_state.scoreDays + "日";
+      document.getElementById("legra_result_highscore").textContent = legra_state.highScore + "日";
+      
+      const legra_flavorTexts = [
+        "徹夜の連チャンで意識がホワイトアウトしました...",
+        "クライアントからの無理な要求にメンタルが耐えきれませんでした。",
+        "コーヒーのストックが底をつき、そのまま椅子から崩れ落ちました。",
+        "無限の仕様変更の波に呑まれ、プロジェクトは暗礁に乗り上げました。"
+      ];
+      document.getElementById("legra_gameover_flavor").textContent = legra_flavorTexts[Math.floor(Math.random() * legra_flavorTexts.length)];
+      document.getElementById("legra_gameover_screen").classList.remove("hidden");
+    }
+
+    // ==========================================
+    // 5. メインゲームアップデート＆描画ループ
+    // ==========================================
+    function legra_gameLoop() {
+      if (!legra_state.isStarted || legra_state.isGameOver) return;
+
+      legra_state.gameFrame++;
+
+      // スコア（生存日数）加算（60フレーム = 1日）
+      if (legra_state.gameFrame % 60 === 0) {
+        legra_state.scoreDays++;
+        document.getElementById("legra_stat_days").textContent = legra_state.scoreDays + "日目";
+        
+        // 難易度調整（日数が経つとスポーンが早く、落下物が速くなる）
+        if (legra_state.spawnInterval > 20) {
+          legra_state.spawnInterval = Math.max(20, 50 - Math.floor(legra_state.scoreDays / 2));
+        }
+      }
+
+      // あるあるイベントティッカーの切り替え（約8秒ごと）
+      legra_state.tickerTimer++;
+      if (legra_state.tickerTimer % 480 === 0) {
+        const legra_randomEvent = lg_freelance_events[Math.floor(Math.random() * lg_freelance_events.length)];
+        document.getElementById("legra_event_ticker").textContent = legra_randomEvent;
+      }
+
+      // プレイヤー移動処理（キーボード・タッチボタン）
+      if (legra_state.keys.left || legra_state.touchLeft) {
+        legra_state.player.x -= legra_state.player.speed;
+        legra_state.player.targetX = legra_state.player.x;
+      }
+      if (legra_state.keys.right || legra_state.touchRight) {
+        legra_state.player.x += legra_state.player.speed;
+        legra_state.player.targetX = legra_state.player.x;
+      }
+
+      // マウス/タッチ追従の滑らかな補間
+      legra_state.player.x += (legra_state.player.targetX - legra_state.player.x) * 0.2;
+
+      // 画面端の制限
+      if (legra_state.player.x < 10) legra_state.player.x = 10;
+      if (legra_state.player.x > legra_canvas.width - legra_state.player.width - 10) {
+        legra_state.player.x = legra_canvas.width - legra_state.player.width - 10;
+      }
+
+      // 落下物の生成
+      legra_state.spawnTimer++;
+      if (legra_state.spawnTimer >= legra_state.spawnInterval) {
+        legra_state.spawnTimer = 0;
+        
+        // 15%の確率でコーヒー、85%の確率でハザード
+        let legra_selectedObj;
+        if (Math.random() < 0.18) {
+          legra_selectedObj = lg_obstacle_types.find(o => o.type === 'coffee');
+        } else {
+          const legra_hazards = lg_obstacle_types.filter(o => o.type === 'hazard');
+          legra_selectedObj = legra_hazards[Math.floor(Math.random() * legra_hazards.length)];
+        }
+
+        const legra_objWidth = 40;
+        const legra_objHeight = 40;
+        const legra_spawnX = Math.random() * (legra_canvas.width - legra_objWidth - 20) + 10;
+        const legra_fallSpeed = 3 + Math.random() * 2 + (legra_state.scoreDays * 0.15);
+
+        legra_state.obstacles.push({
+          x: legra_spawnX,
+          y: -50,
+          width: legra_objWidth,
+          height: legra_objHeight,
+          speed: legra_fallSpeed,
+          data: legra_selectedObj
+        });
+      }
+
+      // 落下物の更新と衝突判定
+      for (let legra_i = legra_state.obstacles.length - 1; legra_i >= 0; legra_i--) {
+        const legra_ob = legra_state.obstacles[legra_i];
+        legra_ob.y += legra_ob.speed;
+
+        // 画面外に出たオブジェクトの削除
+        if (legra_ob.y > legra_canvas.height + 60) {
+          legra_state.obstacles.splice(legra_i, 1);
+          continue;
+        }
+
+        // 自機との当たり判定 (AABB衝突判定)
+        const legra_p = legra_state.player;
+        if (
+          legra_p.x < legra_ob.x + legra_ob.width - 8 &&
+          legra_p.x + legra_p.width > legra_ob.x + 8 &&
+          legra_p.y < legra_ob.y + legra_ob.height - 8 &&
+          legra_p.y + legra_p.height > legra_ob.y + 8
+        ) {
+          // 衝突発生
+          if (legra_ob.data.type === 'coffee') {
+            legra_playSound('coffee');
+            legra_state.mental = Math.min(100, legra_state.mental + legra_ob.data.heal);
+            legra_state.coffeeCount++;
+            document.getElementById("legra_stat_coffee").textContent = "☕ " + legra_state.coffeeCount + "杯";
+          } else {
+            legra_playSound('damage');
+            legra_state.mental -= legra_ob.data.damage;
+            // 被ダメージ時の画面赤色点滅
+            const legra_container = document.getElementById("legra_app");
+            legra_container.classList.add("legra_damage_flash");
+            setTimeout(() => { legra_container.classList.remove("legra_damage_flash"); }, 400);
+          }
+
+          // UIステータス更新
+          document.getElementById("legra_stat_mental_val").textContent = Math.max(0, legra_state.mental) + "%";
+          const legra_bar = document.getElementById("legra_stat_mental_bar");
+          legra_bar.style.width = Math.max(0, legra_state.mental) + "%";
+          if (legra_state.mental <= 30) {
+            legra_bar.className = "bg-rose-600 h-full transition-all duration-200 animate-pulse";
+          } else {
+            legra_bar.className = "bg-rose-500 h-full transition-all duration-200";
+          }
+
+          // メンタル切れチェック
+          if (legra_state.mental <= 0) {
+            legra_state.obstacles.splice(legra_i, 1);
+            legra_triggerGameOver();
+            return;
+          }
+
+          legra_state.obstacles.splice(legra_i, 1);
+        }
+      }
+
+      // --- 描画処理 ---
+      legra_ctx.clearRect(0, 0, legra_canvas.width, legra_canvas.height);
+
+      // 背景のオフィスグリッド線を描画
+      legra_ctx.strokeStyle = "rgba(51, 65, 85, 0.4)";
+      legra_ctx.lineWidth = 1;
+      const legra_gridSize = 40;
+      for (let legra_x = 0; legra_x < legra_canvas.width; legra_x += legra_gridSize) {
+        legra_ctx.beginPath();
+        legra_ctx.moveTo(legra_x, 0);
+        legra_ctx.lineTo(legra_x, legra_canvas.height);
+        legra_ctx.stroke();
+      }
+      for (let legra_y = 0; legra_y < legra_canvas.height; legra_y += legra_gridSize) {
+        legra_ctx.beginPath();
+        legra_ctx.moveTo(0, legra_y);
+        legra_ctx.lineTo(legra_canvas.width, legra_y);
+        legra_ctx.stroke();
+      }
+
+      // 落下物の描画
+      for (let legra_i = 0; legra_i < legra_state.obstacles.length; legra_i++) {
+        const legra_ob = legra_state.obstacles[legra_i];
+        
+        legra_ctx.save();
+        legra_ctx.fillStyle = legra_ob.data.color;
+        legra_ctx.shadowColor = legra_ob.data.color;
+        legra_ctx.shadowBlur = 10;
+        
+        // カード風背景
+        legra_ctx.beginPath();
+        legra_ctx.roundRect(legra_ob.x, legra_ob.y, legra_ob.width, legra_ob.height, 8);
+        legra_ctx.fill();
+
+        // アイコン文字の描画（簡易プレースホルダーとして頭文字や記号）
+        legra_ctx.fillStyle = "#ffffff";
+        legra_ctx.font = "bold 16px sans-serif";
+        leg_text = legra_ob.data.type === 'coffee' ? "☕" : "⚡";
+        legra_ctx.fillText(leg_text, legra_ob.x + 10, legra_ob.y + 26);
+        
+        legra_ctx.restore();
+      }
+
+      // 自機（フリーランス）の描画
+      const legra_p = legra_state.player;
+      legra_ctx.save();
+      legra_ctx.fillStyle = "#f59e0b";
+      legra_ctx.shadowColor = "#f59e0b";
+      legra_ctx.shadowBlur = 15;
+      
+      // デスクに向かうフリーランス風のボディ
+      legra_ctx.beginPath();
+      legra_ctx.roundRect(legra_p.x, legra_p.y + 15, legra_p.width, legra_p.height - 15, 10);
+      legra_ctx.fill();
+
+      // 頭部
+      legra_ctx.fillStyle = "#fbbf24";
+      legra_ctx.beginPath();
+      legra_ctx.arc(legra_p.x + legra_p.width / 2, legra_p.y + 12, 14, 0, Math.PI * 2);
+      legra_ctx.fill();
+
+      // PCモニター
+      legra_ctx.fillStyle = "#334155";
+      legra_ctx.fillRect(legra_p.x - 5, legra_p.y - 12, legra_p.width + 10, 16);
+      legra_ctx.fillStyle = "#38bdf8";
+      legra_ctx.fillRect(legra_p.x - 2, legra_p.y - 10, legra_p.width + 4, 12);
+
+      legra_ctx.restore();
+
+      requestAnimationFrame(legra_gameLoop);
+    }
+
+    // 初回Canvas初期化
+    legra_resizeCanvas();
+  </script>
+</body>
+</html>
